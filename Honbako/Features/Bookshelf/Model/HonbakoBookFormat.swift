@@ -73,8 +73,8 @@ enum HonbakoLibrarySort: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .newChapters: String(localized: "Latest")
-        case .recentlyRead: String(localized: "Recent")
+        case .newChapters: String(localized: "Latest Update")
+        case .recentlyRead: String(localized: "Last Read")
         }
     }
 

@@ -676,23 +676,24 @@ struct HonbakoHomeSourcesTests {
         await model.load()
         await model.describing?.value
         #expect(model.offersSort && model.offersFilters)
-        #expect(model.sortFilters.map(\.id) == ["sort"])
         #expect(model.otherFilters.map(\.id) == ["status"])
-        #expect(model.sortValue(model.sortFilters[0]) == .init(id: "sort", index: 1, ascending: false), "The source's default")
-        await model.chooseSort(.init(id: "sort", index: 0, ascending: true))
-        await model.applyFilters([.select(id: "status", value: "Done")])
-        #expect(model.options.filters == [.sort(.init(id: "sort", index: 0, ascending: true)), .select(id: "status", value: "Done")])
-        #expect(model.isFiltered)
-        await model.chooseSort(.init(id: "sort", index: 1, ascending: false))
-        #expect(model.options.filters == [.select(id: "status", value: "Done")], "Back to the default sort, filter kept")
-        await model.applyFilters([])
+        #expect(model.orders.map(\.title) == ["Title", "Newest", "Popular", "Latest Update"])
+        #expect(model.order == .sort(id: "sort", index: 1) && !model.isAscending("sort"), "The source's default")
+        let done = HonbakoKit.FilterValue.select(id: "status", value: "Done")
+        await model.show(.sort(id: "sort", index: 0), ascending: true, filters: [done])
+        #expect(model.options.filters == [.sort(.init(id: "sort", index: 0, ascending: true)), done])
+        #expect(model.isFiltered && model.order == .sort(id: "sort", index: 0) && model.isAscending("sort"))
+        #expect(await runner.searches.last?.filters.count == 2, "Asked for in one request")
+        await model.show(.sort(id: "sort", index: 1), ascending: false, filters: [done])
+        #expect(model.options.filters == [done], "Back to the default sort, filter kept")
+        await model.show(.sort(id: "sort", index: 1), ascending: true, filters: [])
+        #expect(model.isAscending("sort") && !model.startsAscending("sort"), "Reset has the source's direction to go back to")
+        await model.show(model.startOrder, ascending: false, filters: [])
         #expect(model.options.isDefault)
-        await model.chooseSort(.init(id: "sort", index: 0, ascending: false))
-        await model.chooseListing("latest")
-        #expect(model.options == .init(listingID: "latest"))
+        await model.show(.listing("latest"), ascending: false, filters: [done])
+        #expect(model.options == .init(listingID: "latest"), "A listing can't be filtered")
+        #expect(model.order == .listing("latest"))
         #expect(model.books.map(\.id.mangaKey) == ["9"])
-        let last = try #require(await runner.searches.last)
-        #expect(last.filters == [.sort(.init(id: "sort", index: 0, ascending: false))])
     }
 
     @Test("The books are asked for before what else a source offers, which doesn't wait long for slow ones")
@@ -811,16 +812,6 @@ struct HonbakoHomeSourcesTests {
         #expect(restored.changed == state.changed, "The sheet reopens on what is applied")
         state.reset()
         #expect(state.changed.isEmpty)
-    }
-
-    @Test("The bar shortens the orders every source has, and leaves the others as the source says them")
-    func shortSortNames() {
-        for name in ["Latest", "Latest Uploaded Chapter", "Recently Added", "Newest", "Last Update"] {
-            #expect(HonbakoSourceSortName.short(name) == "Latest")
-        }
-        #expect(HonbakoSourceSortName.short("Most Popular") == "Popular")
-        #expect(HonbakoSourceSortName.short("Title") == "Title")
-        #expect(HonbakoSourceSortName.short("人気順") == "人気順")
     }
 
     @Test("A saved title keeps its reading state in a source's grid")

@@ -271,39 +271,59 @@ final class HonbakoSourceBrowseModel: ObservableObject {
         }
     }
 
-    var sortFilters: [HonbakoKit.Filter] { filters.filter(\.sorts) }
+    enum Order: Hashable {
+        case all
+        case listing(String)
+        case sort(id: String, index: Int)
+    }
+
+    private var sortFilters: [HonbakoKit.Filter] { filters.filter(\.sorts) }
     var otherFilters: [HonbakoKit.Filter] { filters.filter { !$0.sorts } }
     var offersFilters: Bool { !otherFilters.isEmpty }
-    var offersSort: Bool { !listings.isEmpty || !sortFilters.isEmpty }
-    var sortTitle: String {
-        if let listing, !options.searches { return listing.name }
-        for filter in sortFilters {
-            if case .sort(let orders, _) = filter.kind, let index = sortValue(filter)?.index, orders.indices.contains(index) { return orders[index] }
-        }
-        return String(localized: "All Titles")
-    }
+    var offersSort: Bool { orders.count > 1 }
     var filterCount: Int { options.filters.count { !$0.sorts } }
     var isFiltered: Bool { filterCount > 0 }
 
-    func sortValue(_ filter: HonbakoKit.Filter) -> SortChoice? {
-        for value in options.filters { if case .sort(let sort) = value, sort.id == filter.id { return sort } }
-        if case .sort(let sort)? = filter.start { return sort }
-        return nil
+    var orders: [(order: Order, title: String)] {
+        var orders = sortFilters.flatMap { filter -> [(order: Order, title: String)] in
+            guard case .sort(let titles, _) = filter.kind else { return [] }
+            return titles.enumerated().map { (.sort(id: filter.id, index: $0.offset), $0.element) }
+        }
+        if orders.isEmpty {
+            orders = [(.all, Self.answersEmptySearchWithPopular(source.key) ? String(localized: "Popular") : String(localized: "All Titles"))]
+        }
+        return orders + listings.map { (.listing($0.id), $0.id == "latest" ? String(localized: "Latest Update") : $0.name) }
     }
 
-    func chooseListing(_ id: String?) async {
-        await apply(.init(listingID: id))
+    var order: Order {
+        if let listing, !options.searches { return .listing(listing.id) }
+        return defaultOrder(applied: options.filters)
+    }
+    var startOrder: Order { defaultOrder(applied: []) }
+
+    private func defaultOrder(applied: [HonbakoKit.FilterValue]) -> Order {
+        for value in applied { if case .sort(let sort) = value { return .sort(id: sort.id, index: sort.index) } }
+        for filter in sortFilters { if case .sort(let sort)? = filter.start { return .sort(id: sort.id, index: sort.index) } }
+        return .all
     }
 
-    func chooseSort(_ value: SortChoice) async {
-        guard sortFilters.contains(where: { $0.id == value.id }) else { return }
-        var state = HonbakoSourceFilterState(filters: filters, applied: options.filters)
-        state.set(.sort(value))
-        await apply(.init(listingID: nil, query: options.query, filters: state.changed))
+    func isAscending(_ id: String) -> Bool {
+        for value in options.filters { if case .sort(let sort) = value, sort.id == id { return sort.ascending } }
+        return startsAscending(id)
     }
 
-    func applyFilters(_ values: [HonbakoKit.FilterValue]) async {
-        let state = HonbakoSourceFilterState(filters: filters, applied: options.filters.filter(\.sorts) + values.filter { !$0.sorts })
+    func startsAscending(_ id: String) -> Bool {
+        if case .sort(let sort)? = sortFilters.first(where: { $0.id == id })?.start { return sort.ascending }
+        return false
+    }
+
+    func show(_ order: Order, ascending: Bool, filters values: [HonbakoKit.FilterValue]) async {
+        var state = HonbakoSourceFilterState(filters: filters, applied: values.filter { !$0.sorts })
+        switch order {
+        case .listing(let id): return await apply(.init(listingID: id))
+        case .sort(let id, let index): state.set(.sort(.init(id: id, index: index, ascending: ascending)))
+        case .all: break
+        }
         await apply(.init(listingID: nil, query: options.query, filters: state.changed))
     }
 

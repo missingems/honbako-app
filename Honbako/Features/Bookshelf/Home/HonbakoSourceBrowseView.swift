@@ -201,56 +201,6 @@ struct HonbakoSourceBrowseView: View {
     }
 }
 
-struct HonbakoSourceSortMenu: View {
-    @ObservedObject var model: HonbakoSourceBrowseModel
-
-    var body: some View {
-        Menu {
-            if !model.listings.isEmpty {
-                Picker(selection: Binding(get: { model.options.searches ? "" : model.options.listingID ?? "" },
-                                          set: { id in Task { await model.chooseListing(id.isEmpty ? nil : id) } })) {
-                    Text("All Titles").tag("")
-                    ForEach(model.listings) { listing in Text(verbatim: listing.name).tag(listing.id) }
-                } label: { Text("Show") }
-                .pickerStyle(.inline)
-            }
-            ForEach(model.sortFilters) { filter in
-                if case .sort(let orders, _) = filter.kind, let current = model.sortValue(filter) {
-                    let showsListing = model.options.listingID != nil && !model.options.searches
-                    Picker(selection: Binding(get: { showsListing ? -1 : current.index }, set: { index in
-                        Task { await model.chooseSort(.init(id: filter.id, index: index, ascending: current.ascending)) }
-                    })) {
-                        ForEach(orders.indices, id: \.self) { index in Text(verbatim: orders[index]).tag(index) }
-                    } label: {
-                        Text(verbatim: filter.title)
-                    }
-                    .pickerStyle(.inline)
-                    Picker(selection: Binding(get: { showsListing ? nil : current.ascending }, set: { ascending in
-                        guard let ascending else { return }
-                        Task { await model.chooseSort(.init(id: filter.id, index: current.index, ascending: ascending)) }
-                    })) {
-                        Label("Ascending", systemImage: "arrow.up").tag(Optional(true))
-                        Label("Descending", systemImage: "arrow.down").tag(Optional(false))
-                    } label: { Text("Order") }
-                    .pickerStyle(.inline)
-                }
-            }
-        } label: { HonbakoMenuTitle(title: HonbakoSourceSortName.short(model.sortTitle)) }
-        .accessibilityLabel("Sort By")
-        .accessibilityValue(Text(verbatim: model.sortTitle))
-        .accessibilityIdentifier("Honbako.Source.Sort.Menu")
-    }
-}
-
-enum HonbakoSourceSortName {
-    static func short(_ name: String) -> String {
-        let words = name.lowercased()
-        if ["latest", "newest", "recent", "last update", "new chapter"].contains(where: words.contains) { return String(localized: "Latest") }
-        if words.contains("popular") { return String(localized: "Popular") }
-        return name
-    }
-}
-
 struct HonbakoSourceFiltersButton: View {
     @ObservedObject var model: HonbakoSourceBrowseModel
     @Binding var isPresented: Bool
@@ -258,7 +208,7 @@ struct HonbakoSourceFiltersButton: View {
     var body: some View {
         Button { isPresented = true } label: { HonbakoFilterMark(isOn: model.isFiltered) }
             .honbakoTint(isOn: model.isFiltered)
-            .disabled(!model.offersFilters)
+            .disabled(!model.offersFilters && !model.offersSort)
             .accessibilityValue(model.isFiltered ? String(localized: "Filters: \(model.filterCount)") : "")
             .accessibilityIdentifier("Honbako.Source.Filters.Button")
     }

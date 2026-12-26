@@ -84,7 +84,6 @@ struct HonbakoGridTitle {
     let header: HonbakoHomeHeader
     let grid: HonbakoHomeHeader.Grid
     let title: String
-    var sort: AnyView?
 }
 
 extension EnvironmentValues {
@@ -108,7 +107,6 @@ struct HonbakoGridTitleRow: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("Honbako.Home.Title")
                 Spacer(minLength: 0)
-                title.sort
             }
             .frame(minHeight: 48)
             .padding(.horizontal, HonbakoVolumeGridLayout.margin)

@@ -5,18 +5,52 @@ struct HonbakoSourceOptionsSheet: View {
     @ObservedObject var model: HonbakoSourceBrowseModel
     @Environment(\.dismiss) private var dismiss
     @State private var state: HonbakoSourceFilterState
+    @State private var order: HonbakoSourceBrowseModel.Order
+    @State private var ascending: Bool
 
     init(model: HonbakoSourceBrowseModel) {
         self.model = model
         _state = State(initialValue: HonbakoSourceFilterState(filters: model.otherFilters, applied: model.options.filters))
+        _order = State(initialValue: model.order)
+        _ascending = State(initialValue: Self.ascending(model.order, in: model))
     }
+
+    private static func ascending(_ order: HonbakoSourceBrowseModel.Order, in model: HonbakoSourceBrowseModel) -> Bool {
+        if case .sort(let id, _) = order { model.isAscending(id) } else { false }
+    }
+
+    private var startAscending: Bool {
+        if case .sort(let id, _) = model.startOrder { model.startsAscending(id) } else { false }
+    }
+    private var isUntouched: Bool {
+        state.changed.isEmpty && order == model.startOrder && (!isSort || ascending == startAscending)
+    }
+
+    private var isListing: Bool { if case .listing = order { true } else { false } }
+    private var isSort: Bool { if case .sort = order { true } else { false } }
 
     var body: some View {
         NavigationStack {
             Form {
                 Group {
-                    Section {
-                        ForEach(state.filters) { row(for: $0) }
+                    if model.offersSort {
+                        Section {
+                            Picker("Sort By", selection: $order) {
+                                ForEach(model.orders, id: \.order) { Text(verbatim: $0.title) }
+                            }
+                            .accessibilityIdentifier("Honbako.Source.Sort")
+                            if isSort {
+                                Picker("Order", selection: $ascending) {
+                                    Text("Ascending").tag(true)
+                                    Text("Descending").tag(false)
+                                }
+                            }
+                        }
+                    }
+                    if !state.filters.isEmpty {
+                        Section {
+                            ForEach(state.filters) { row(for: $0) }
+                        }
                     }
                 }
                 .honbakoPaperRows()
@@ -26,8 +60,8 @@ struct HonbakoSourceOptionsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Reset", systemImage: "arrow.counterclockwise") { state.reset() }
-                        .disabled(state.changed.isEmpty)
+                    Button("Reset", systemImage: "arrow.counterclockwise") { reset() }
+                        .disabled(isUntouched)
                         .accessibilityIdentifier("Honbako.Source.Filters.Reset")
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -38,12 +72,24 @@ struct HonbakoSourceOptionsSheet: View {
         }
         .presentationDetents([.medium, .large])
         .accessibilityIdentifier("Honbako.Source.Filters")
+        .onChange(of: order) { if isListing { state.reset() } }
+        .onChange(of: state.changed) { _, changed in if !changed.isEmpty, isListing { order = model.startOrder } }
+        .onChange(of: model.otherFilters.map(\.id)) {
+            state = HonbakoSourceFilterState(filters: model.otherFilters, applied: state.changed + model.options.filters)
+            if order == .all { order = model.order }
+        }
+    }
+
+    private func reset() {
+        state.reset()
+        order = model.startOrder
+        ascending = startAscending
     }
 
     private func apply() {
-        let values = state.changed
+        let (order, ascending, values) = (order, ascending, state.changed)
         dismiss()
-        Task { await model.applyFilters(values) }
+        Task { await model.show(order, ascending: ascending, filters: values) }
     }
 
     @ViewBuilder private func row(for filter: HonbakoKit.Filter) -> some View {

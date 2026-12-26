@@ -66,8 +66,7 @@ struct HonbakoMainView: View {
                     importBooks: importBooks, openBook: openBook, scrollToTop: tabs.libraryResets, isOnTop: showsShelf)
                     .equatable()
                     .environment(\.honbakoBookTagging, tagging)
-                    .environment(\.honbakoGridTitle, .init(header: header, grid: .shelf, title: shelfTitle,
-                        sort: hasOwnSortMenu && offersShelfMenus ? AnyView(sortMenu.honbakoGlassMenu()) : nil))
+                    .environment(\.honbakoGridTitle, .init(header: header, grid: .shelf, title: shelfTitle))
                     .honbakoCoverTint(of: contents.tintBooks(tag: selectedTag), isActive: browsed == nil && contents.loadState == .loaded,
                                       asksForCovers: true, into: $tint)
                     .opacity(showsShelf ? 1 : 0)
@@ -77,8 +76,7 @@ struct HonbakoMainView: View {
                     HonbakoSourceBrowseView(model: browsed, opening: opening, insertion: insertion, tint: $tint,
                         showsOptions: $filtersSource, isOnTop: !showsResults, savedIDs: savedIDs, add: { await store.add(book: $0) },
                         openBook: openBook, importBooks: { importPlace = $0 })
-                        .environment(\.honbakoGridTitle, .init(header: header, grid: .source(browsed.source.key), title: home.title(of: browsed.source),
-                            sort: hasOwnSortMenu && offers.sort ? AnyView(HonbakoSourceSortMenu(model: browsed).honbakoGlassMenu()) : nil))
+                        .environment(\.honbakoGridTitle, .init(header: header, grid: .source(browsed.source.key), title: home.title(of: browsed.source)))
                         .id(browsed.source.key)
                         .opacity(showsResults ? 0 : 1)
                         .allowsHitTesting(!showsResults)
@@ -106,6 +104,7 @@ struct HonbakoMainView: View {
                 HonbakoHomeHeaderBar(header: header) {
                     if searchesInRow {
                         HonbakoDuoSearchField(query: $search.query, wantsKeyboard: search.requestsKeyboard)
+                            .frame(height: max(50, header.titleHeight), alignment: .top)
                     }
                     if chips.count > 1 {
                         HonbakoHomeChipsBar(chips: chips, selectionID: highlightedChipID, select: select)
@@ -129,18 +128,12 @@ struct HonbakoMainView: View {
                 if barNamesGrid, !searchesInRow {
                     ToolbarItem(placement: .principal) { HonbakoBarTitle(header: header, title: highlightedChip.gridTitle) }
                 }
-                if offers.sort, !hasOwnSortMenu, !searchesInRow {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Group { if let browsed { HonbakoSourceSortMenu(model: browsed) } else { sortMenu } }
-                            .disabled(showsResults)
-                    }
-                }
                 if !searchesInRow {
                     ToolbarItem(placement: .topBarTrailing) {
                         HonbakoImportMenu(isInBar: true, isBusy: isPreparingImport) { importPlace = $0 }.tint(Color.primary)
                     }
                 }
-                if offers.filters, !searchesInRow {
+                if offers.sort || offers.filters, !searchesInRow {
                     ToolbarItem(placement: .topBarTrailing) {
                         Group {
                             if let browsed { HonbakoSourceFiltersButton(model: browsed, isPresented: $filtersSource) } else { filterMenu }
@@ -166,7 +159,6 @@ struct HonbakoMainView: View {
     }
 
     private static let hasOwnSearchField = HonbakoDeviceModel.isPhoneDuo || !HonbakoSystemLooks.hasGlass
-    private var hasOwnSortMenu: Bool { HonbakoDeviceModel.isPhoneDuo && !barNamesGrid }
     private var barNamesGrid: Bool {
         guard UIDevice.current.userInterfaceIdiom == .phone else { return false }
         return !HonbakoDeviceModel.isPhoneDuo || (widthClass == .regular && screen.height > screen.width)
@@ -301,24 +293,19 @@ struct HonbakoMainView: View {
             || !contents.userTags.isEmpty || !formatChoice.isEmpty || selectedTag != nil
     }
 
-    private var sortMenu: some View {
-        let sort = HonbakoLibrarySort(rawValue: sortChoice) ?? .newChapters
-        return Menu {
-            Picker("Sort By", selection: Binding(get: { sort }, set: { sortChoice = $0.rawValue })) {
-                ForEach(HonbakoLibrarySort.allCases) { Label($0.title, systemImage: $0.systemImage).tag($0) }
-            }
-            .pickerStyle(.inline)
-        } label: { HonbakoMenuTitle(title: sort.title) }
-        .accessibilityLabel("Sort By")
-        .accessibilityValue(Text(verbatim: sort.title))
-        .accessibilityIdentifier("Honbako.Library.Sort")
-    }
-
     private var filterMenu: some View {
         let formats = contents.formats
         let selectedFormat = HonbakoBookFormat(rawValue: formatChoice)
         let selectedTag = selectedTag
         return Menu {
+            Section("Sort By") {
+                Picker("Sort By", selection: Binding(get: { HonbakoLibrarySort(rawValue: sortChoice) ?? .newChapters },
+                                                     set: { sortChoice = $0.rawValue })) {
+                    ForEach(HonbakoLibrarySort.allCases) { Label($0.title, systemImage: $0.systemImage).tag($0) }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+            }
             if formats.count > 1 || selectedFormat != nil {
                 Picker("Format", selection: $formatChoice) {
                     Label("All Books", systemImage: "books.vertical").tag("")
