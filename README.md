@@ -1,26 +1,21 @@
 # Honbako
 
-A manga reader for iPhone, iPad and Mac. Books open, and their pages turn, like
-paper.
+A manga and comic reader for iPhone, iPad and Mac.
 
-- **Your own books.** Read comic archives and EPUB files from the device, or
-  connect your own Komga, Kavita or Suwayomi server.
-- **A page that behaves like one.** Paged reading with a real page curl and
-  two-page spreads, a scrolling reader for webtoons, a text reader, and Panel by
-  Panel, which finds the panels on the device.
-- **Your place, kept.** Library, history and downloads, with iCloud sync, backups
-  and Home Screen widgets.
-- **Open to your tools.** An optional MCP server lets an AI app you choose see
-  your library.
+- Opens CBZ, ZIP and EPUB files, and Komga, Kavita and Suwayomi servers
+- Paged, scrolling and text readers, two-page spreads, and panel-by-panel view
+- Library, reading history and downloads
+- iCloud sync, backups and widgets
+- Optional MCP server, so AI apps can connect to your library
 
-Honbako needs iOS or iPadOS 18, and runs on Macs with Apple silicon. The interface is in
-English, Japanese, French, Simplified Chinese and Traditional Chinese.
+Requires iOS or iPadOS 18, or a Mac with Apple silicon. Available in English,
+Japanese, French, Simplified Chinese and Traditional Chinese.
 
-The app is on the App Store. Help and contact:
-[honbako.xyz](https://honbako.xyz) and jun@honbako.xyz.
+Honbako is on the App Store. Website: [honbako.xyz](https://honbako.xyz). Contact:
+jun@honbako.xyz.
 
-Honbako comes with no books and no list of places to get them. It gives nobody
-the right to read or copy a work: that is up to the work's owner and your law.
+Honbako does not include or link to any content. You are responsible for having
+the right to read what you add.
 
 ## Build it
 
