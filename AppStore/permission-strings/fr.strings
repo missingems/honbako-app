@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Honbako";
+"NSCameraUsageDescription" = "Honbako utilise l’appareil photo pendant la lecture pour afficher la couverture du manga sur l’écran extérieur. Aucune photo ni vidéo n’est enregistrée ni conservée.";
+"NSFaceIDUsageDescription" = "Utilisez Face ID pour déverrouiller les fonctionnalités protégées de l’app.";
+"NSLocalNetworkUsageDescription" = "Connectez-vous aux serveurs de mangas personnels que vous choisissez sur votre réseau local.";
+"NSPhotoLibraryUsageDescription" = "Enregistrez des pages de manga dans votre photothèque.";

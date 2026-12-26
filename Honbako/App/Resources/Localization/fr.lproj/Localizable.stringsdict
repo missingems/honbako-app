@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld Downloads Failed</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@downloads@</string>
+		<key>downloads</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Échec de %lld téléchargement</string>
+			<key>other</key>
+			<string>Échec de %lld téléchargements</string>
+		</dict>
+	</dict>
+	<key>%lld unread chapters</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@unread@</string>
+		<key>unread</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld chapitre non lu</string>
+			<key>other</key>
+			<string>%lld chapitres non lus</string>
+		</dict>
+	</dict>
+	<key>Downloading %lld Chapters</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@chapters@</string>
+		<key>chapters</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Téléchargement de %lld chapitre</string>
+			<key>other</key>
+			<string>Téléchargement de %lld chapitres</string>
+		</dict>
+	</dict>
+	<key>There are %lld earlier unread chapters in this language.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@chapters@</string>
+		<key>chapters</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Il y a %lld chapitre précédent non lu dans cette langue.</string>
+			<key>other</key>
+			<string>Il y a %lld chapitres précédents non lus dans cette langue.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>
