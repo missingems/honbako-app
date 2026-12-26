@@ -1,0 +1,145 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+
+jobs:
+  package:
+    name: HonbakoKit
+    if: ${{ !github.event.repository.private || vars.RUN_WHILE_PRIVATE == 'true' }}
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: swift test --package-path Packages/HonbakoKit
+
+  build:
+    name: Build the app and its tests
+    if: ${{ !github.event.repository.private || vars.RUN_WHILE_PRIVATE == 'true' }}
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/packages
+          key: packages-${{ hashFiles('Honbako.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+      - name: Build
+        run: |
+          set -o pipefail
+          for scheme in Honbako HonbakoStoreKitTests; do
+            xcodebuild build-for-testing \
+              -project Honbako.xcodeproj -scheme "$scheme" \
+              -destination 'generic/platform=iOS Simulator' \
+              -derivedDataPath ~/derived \
+              -clonedSourcePackagesDirPath ~/packages \
+              -testProductsPath ~/products/"$scheme".xctestproducts \
+              -onlyUsePackageVersionsFromResolvedFile \
+              CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=NO ARCHS=arm64 \
+              COMPILER_INDEX_STORE_ENABLE=NO \
+              -quiet
+          done
+      - run: tar -C ~/products -czf ~/products.tar.gz .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: products
+          path: ~/products.tar.gz
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  app:
+    name: App tests, ${{ matrix.part }}
+    needs: build
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1', '2', '3', '4', 'StoreKit']
+    env:
+      PARTS: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: products
+          path: ${{ runner.temp }}
+      - name: Test
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          mkdir -p ~/products
+          tar -C ~/products -xzf "$RUNNER_TEMP/products.tar.gz"
+          rm "$RUNNER_TEMP/products.tar.gz"
+          device=$(xcrun simctl list devices available --json \
+            | python3 scripts/ci/pick_simulator.py "$(xcrun --sdk iphonesimulator --show-sdk-version)")
+          if [ "$PART" = StoreKit ]; then
+            scheme=HonbakoStoreKitTests
+            chosen=(-only-testing:HonbakoTests/HonbakoStoreKitIntegrationTests)
+          else
+            scheme=Honbako
+            chosen=()
+            while IFS= read -r line; do chosen+=("$line"); done \
+              < <(python3 scripts/ci/test_shards.py --part "$PART" --of "$PARTS")
+            [ ${#chosen[@]} -gt 0 ]
+          fi
+          xcrun simctl bootstatus "$device" -b
+          for name in AccessibilityEnabled ApplicationAccessibilityEnabled; do
+            xcrun simctl spawn "$device" defaults write com.apple.Accessibility "$name" -bool true
+          done
+          xcodebuild test-without-building \
+            -testProductsPath ~/products/"$scheme".xctestproducts \
+            -destination "id=$device" \
+            -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/results.xcresult" \
+            "${chosen[@]}"
+      - name: How many ran
+        if: ${{ !cancelled() }}
+        run: |
+          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/results.xcresult" --compact > summary.json
+          python3 - <<'PYTHON'
+          import json, sys
+          s = json.load(open("summary.json"))
+          ran = s["passedTests"] + s["failedTests"]
+          print(f"{s['passedTests']} passed, {s['failedTests']} failed, {s['skippedTests']} skipped")
+          sys.exit("No test ran." if not ran else 0)
+          PYTHON
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ failure() }}
+        with:
+          name: results-${{ matrix.part }}
+          path: ${{ runner.temp }}/results.xcresult
+          retention-days: 7
+
+  all:
+    name: All tests
+    needs: [package, build, app]
+    if: ${{ always() && (!github.event.repository.private || vars.RUN_WHILE_PRIVATE == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do [ "$result" = success ] || exit 1; done
