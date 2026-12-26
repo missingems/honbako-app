@@ -4,7 +4,11 @@ import Combine
 final class HonbakoGridOpeningState: ObservableObject {
     @Published var bookID: String?
     @Published var chapterKey: String?
-    @Published var heldSeriesID: String?
+    @Published var heldSeriesID: String? {
+        didSet { if heldSeriesID == nil { liftedSeriesID = nil } }
+    }
+    @Published private(set) var liftedSeriesID: String?
+    func liftSeries() { liftedSeriesID = heldSeriesID }
     @Published var returningBookID: String?
     @Published var returnRequest = 0
     @Published var inboxRequested = false

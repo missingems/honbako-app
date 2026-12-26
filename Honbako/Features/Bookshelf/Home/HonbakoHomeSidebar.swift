@@ -2,35 +2,68 @@ import HonbakoKit
 import SwiftUI
 
 struct HonbakoHomeSidebar: View, Equatable {
+    enum Place: Hashable {
+        case tab(HonbakoAppTab)
+        case chip(String)
+    }
+
     let chips: [HonbakoHomeChip]
-    let selectionID: String
-    let select: (HonbakoHomeChip) -> Void
+    let selection: Place
+    let notifications: Int
+    let select: (Place) -> Void
+    let chooseLanguage: (HonbakoHomeChip) -> Void
+    let hide: () -> Void
+
+    private var canHide: Bool { if case .chip = selection { true } else { false } }
 
     nonisolated static func == (one: Self, other: Self) -> Bool {
-        one.selectionID == other.selectionID && one.chips == other.chips
+        one.selection == other.selection && one.chips == other.chips && one.notifications == other.notifications
     }
 
     var body: some View {
-        List(selection: Binding<String?>(get: { selectionID }, set: { id in
-            if let chip = chips.first(where: { $0.id == id }) { select(chip) }
-        })) {
+        List(selection: Binding<Place?>(get: { selection }, set: { if let place = $0 { select(place) } })) {
             rows(chips.filter { $0 == .library })
+            row(.notifications, badge: notifications)
+            row(.settings)
             let tags = chips.filter { $0.tagName != nil }
             if !tags.isEmpty { Section("Tags") { rows(tags) }.textCase(nil) }
             let sources = chips.filter { $0.sourceKey != nil }
             if !sources.isEmpty { Section("Sources") { rows(sources) }.textCase(nil) }
         }
-        .modifier(HonbakoPadSidebar(isUnderBar: true) { Color.clear })
+        .modifier(HonbakoPadSidebar {
+            if canHide {
+                Button("Hide Sidebar", systemImage: "sidebar.leading", action: hide)
+                    .labelStyle(.iconOnly)
+                    .font(.title3)
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+                    .buttonStyle(.plain)
+                    .hoverEffect()
+                    .accessibilityIdentifier("Honbako.Sidebar.Hide")
+            }
+        })
         .accessibilityIdentifier("Honbako.Home.Sidebar")
     }
 
     private func rows(_ chips: [HonbakoHomeChip]) -> some View {
         ForEach(chips) { chip in
             row(chip)
-                .tag(chip.id)
-                .listRowBackground(HonbakoPadSidebarMark(isShown: chip.id == selectionID))
+                .tag(Place.chip(chip.id))
+                .listRowBackground(HonbakoPadSidebarMark(isShown: isChosen(chip)))
                 .listRowSeparator(.hidden)
         }
+    }
+
+    private func isChosen(_ chip: HonbakoHomeChip) -> Bool { selection == .chip(chip.id) }
+
+    private func row(_ tab: HonbakoAppTab, badge: Int = 0) -> some View {
+        Label(tab.title, systemImage: tab.systemImage)
+            .badge(badge)
+            .tag(Place.tab(tab))
+            .listRowBackground(HonbakoPadSidebarMark(isShown: selection == .tab(tab)))
+            .listRowSeparator(.hidden)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier(tab.accessibilityIdentifier)
     }
 
     private func row(_ chip: HonbakoHomeChip) -> some View {
@@ -39,7 +72,7 @@ struct HonbakoHomeSidebar: View, Equatable {
                 Text(verbatim: chip.title).lineLimit(1).truncationMode(chip.sourceKey == nil ? .tail : .middle)
             } icon: { Image(systemName: Self.symbol(for: chip)) }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(chip.id == selectionID ? [.isButton, .isSelected] : .isButton)
+                .accessibilityAddTraits(isChosen(chip) ? [.isButton, .isSelected] : .isButton)
                 .accessibilityIdentifier("Honbako.Home.Chip.\(chip.id)")
             if case .site(let site) = chip { languages(site, of: chip) }
         }
@@ -48,7 +81,7 @@ struct HonbakoHomeSidebar: View, Equatable {
     private func languages(_ site: HonbakoHomeSite, of chip: HonbakoHomeChip) -> some View {
         Menu {
             ForEach(site.languages) { language in
-                Toggle(isOn: Binding(get: { language.key == site.key }, set: { _ in select(.site(site.read(in: language))) })) {
+                Toggle(isOn: Binding(get: { language.key == site.key }, set: { _ in chooseLanguage(.site(site.read(in: language))) })) {
                     Text(verbatim: language.name)
                 }
             }
@@ -86,35 +119,61 @@ struct HonbakoHomeSidebar: View, Equatable {
     }
 }
 
-struct HonbakoBesideSidebar: ViewModifier {
-    let sidebar: HonbakoHomeSidebar?
+let HonbakoPadSidebarWidth: CGFloat = 300
+
+struct HonbakoPadWindow: ViewModifier {
+    @Binding var isRoomy: Bool
 
     func body(content: Content) -> some View {
         if UIDevice.current.userInterfaceIdiom == .pad {
-            HStack(spacing: 0) {
-                sidebar?.equatable()
-                content
-            }
+            content.onGeometryChange(for: Bool.self) { $0.size.width >= 700 } action: { isRoomy = $0 }
         } else { content }
     }
 }
 
-struct HonbakoPadSidebar<Paper: View>: ViewModifier {
-    var isUnderBar = false
-    @ViewBuilder let paper: Paper
+struct HonbakoPadSidebar<Accessory: View>: ViewModifier {
+    var clearsTabs = false
+    @ViewBuilder let accessory: Accessory
 
     func body(content: Content) -> some View {
         content
             .listStyle(.sidebar)
             .listSectionSpacing(.compact)
-            .contentMargins(.top, isUnderBar ? (HonbakoSystemLooks.hasGlass ? 34 : 23) : 88, for: .scrollContent)
+            .contentMargins(.top, clearsTabs ? 88 : 0, for: .scrollContent)
             .scrollContentBackground(.hidden)
+            .honbakoSafeAreaBar(edge: .top) {
+                if !clearsTabs {
+                    HStack {
+                        Spacer(minLength: 0)
+                        accessory
+                    }
+                    .frame(height: HonbakoSystemLooks.hasGlass ? 44 : 50)
+                    .padding(.bottom, HonbakoSystemLooks.hasGlass ? 10 : 4)
+                    .padding(.trailing, 8)
+                }
+            }
             .background {
-                paper.overlay(Color.primary.opacity(0.04))
+                Color.primary.opacity(0.04)
                     .overlay(alignment: .trailing) { Color.primary.opacity(0.1).frame(width: 1) }
                     .ignoresSafeArea()
             }
-            .frame(width: 300)
+            .frame(width: HonbakoPadSidebarWidth)
+    }
+}
+
+private struct HonbakoReadableWidth: ViewModifier {
+    @State private var width: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .contentMargins(.horizontal, width > 720 ? (width - 680) / 2 : nil, for: .scrollContent)
+    }
+}
+
+extension View {
+    @ViewBuilder func honbakoReadableWidth() -> some View {
+        if UIDevice.current.userInterfaceIdiom == .pad { modifier(HonbakoReadableWidth()) } else { self }
     }
 }
 

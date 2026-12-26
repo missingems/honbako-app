@@ -74,7 +74,7 @@ struct HonbakoLibrarySearchView: View {
     }
 
     private func tile(_ book: HonbakoBook, offersAdd: Bool) -> some View {
-        HonbakoSourceBrowseTile(book: book, openingBookID: opening.bookID ?? opening.heldSeriesID, insertion: insertion,
+        HonbakoSourceBrowseTile(book: book, openingBookID: opening.bookID ?? opening.liftedSeriesID, insertion: insertion,
             isInLibrary: savedIDs.contains(book.id),
             source: offersAdd ? store.searchedSource(for: book.sourceKey) : nil, offersLanguages: true,
             add: offersAdd ? { touched.insert($0.id); await store.add(book: $0) } : nil,

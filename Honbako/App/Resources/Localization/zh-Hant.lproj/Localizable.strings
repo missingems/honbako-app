@@ -962,6 +962,8 @@
 
 "Tags" = "標籤";
 "Sources" = "書源";
+"Show Sidebar" = "顯示側邊欄";
+"Hide Sidebar" = "隱藏側邊欄";
 "New Tag…" = "新增標籤…";
 "New Tag" = "新增標籤";
 "Edit Tags…" = "編輯標籤…";

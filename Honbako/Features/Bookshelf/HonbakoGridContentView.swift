@@ -58,7 +58,7 @@ struct HonbakoGridContentView: View, Equatable {
                             } else {
                                 VStack {
                                     HonbakoLibraryShelvesView(shelves: shelves, columns: columns,
-                                        hideFinished: false, openingBookID: opening.bookID ?? opening.heldSeriesID,
+                                        hideFinished: false, openingBookID: opening.bookID ?? opening.liftedSeriesID,
                                         openBook: openBook, tileAppeared: tileAppeared,
                                         setRead: { book, read in Task { await store.setRead(read, book: book) } },
                                         remove: { removing = $0 })

@@ -98,6 +98,7 @@ struct HonbakoInboxView: View {
                 Button("Clear All", role: .destructive) { inbox.clear() }
             }
         }
+        .honbakoReadableWidth()
         .honbakoTint()
         .task(id: isShowing) {
             guard isShowing else { return }

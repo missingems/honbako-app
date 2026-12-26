@@ -238,6 +238,7 @@ final class HonbakoGridViewController: UIViewController {
         opening.heldSeriesID = book.presentation.id
         UIAccessibility.post(notification: .screenChanged, argument: picker.view)
         guard let origin, !origin.isEmpty, !UIAccessibility.isReduceMotionEnabled else {
+            opening.liftSeries()
             UIView.animate(withDuration: 0.25, animations: { picker.view.alpha = 1 }) { _ in source?.finish() }
             return
         }
@@ -273,12 +274,14 @@ final class HonbakoGridViewController: UIViewController {
         let stack = model.stack(limit: HonbakoVolumeStackTransition.stackLimit)
         let cards = stack.map { HonbakoVolumeStackTransition.Card(key: $0.chapter.key, image: model.cover(for: $0)) }
         guard let top = cards.first else {
+            opening.liftSeries()
             await Self.fade(picker.view, to: 1)
             return
         }
         model.arrivingKeys = Set(cards.map(\.key))
         model.focusKey = top.key
         let targets = await picker.tileFrames(for: cards.map(\.key), in: view, waitingForLayout: true)
+        opening.liftSeries()
         shelfBook?.alpha = 0
         await transition.open(cards, from: origin, seriesImage: image, into: targets, revealing: picker.view)
         model.arrivingKeys = []

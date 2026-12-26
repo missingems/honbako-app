@@ -940,6 +940,8 @@
 
 "Tags" = "Tags";
 "Sources" = "Sources";
+"Show Sidebar" = "Afficher la barre latérale";
+"Hide Sidebar" = "Masquer la barre latérale";
 "New Tag…" = "Nouveau tag…";
 "New Tag" = "Nouveau tag";
 "Edit Tags…" = "Modifier les tags…";

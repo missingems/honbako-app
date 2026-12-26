@@ -962,6 +962,8 @@
 
 "Tags" = "タグ";
 "Sources" = "ソース";
+"Show Sidebar" = "サイドバーを表示";
+"Hide Sidebar" = "サイドバーを隠す";
 "New Tag…" = "新規タグ…";
 "New Tag" = "新規タグ";
 "Edit Tags…" = "タグを編集…";

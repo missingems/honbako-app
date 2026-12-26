@@ -123,7 +123,7 @@ struct HonbakoSourceBrowseView: View {
         GeometryReader { geometry in
             let layout = HonbakoVolumeGridLayout(geometry: geometry, accessibilitySize: dynamicTypeSize.isAccessibilitySize)
             let screenful = layout.screenful(height: geometry.size.height)
-            let openingBookID = opening.bookID ?? opening.heldSeriesID
+            let openingBookID = opening.bookID ?? opening.liftedSeriesID
             let _ = lookahead.show(model.books, columns: layout.columns.count, screenful: screenful,
                                    isOnTop: isOnTop && opening.isAtRest)
             ScrollView {

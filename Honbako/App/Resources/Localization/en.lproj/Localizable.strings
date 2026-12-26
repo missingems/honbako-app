@@ -1142,6 +1142,8 @@
 "Tag Name" = "Tag Name";
 "Tags" = "Tags";
 "Sources" = "Sources";
+"Show Sidebar" = "Show Sidebar";
+"Hide Sidebar" = "Hide Sidebar";
 "Tap the sides to move. Pinch to stop." = "Tap the sides to move. Pinch to stop.";
 "The Authorization header still protects the connection when OAuth sign-in is skipped. Never remove the header or paste the phone’s pairing code into it." = "The Authorization header still protects the connection when OAuth sign-in is skipped. Never remove the header or paste the phone’s pairing code into it.";
 "The URL must end in /mcp and be reachable online. A localhost or Wi-Fi address on your Mac will not work for a cloud AI." = "The URL must end in /mcp and be reachable online. A localhost or Wi-Fi address on your Mac will not work for a cloud AI.";

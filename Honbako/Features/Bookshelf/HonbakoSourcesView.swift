@@ -6,11 +6,11 @@ struct HonbakoSourcesView: View {
         case reading, sources, extensions, server, iCloud, widgets, automation, about
     }
 
+    var leave: (() -> Void)?
     @State private var chosen: Page?
     @State private var columns = NavigationSplitViewVisibility.all
     @State private var narrowColumn = NavigationSplitViewColumn.sidebar
     @State private var isSnug = false
-    @State private var pageWidth: CGFloat = 0
     @State private var proPresented = false
     @Environment(\.horizontalSizeClass) private var widthClass
     @ObservedObject private var pro = HonbakoProStore.shared
@@ -40,8 +40,7 @@ struct HonbakoSourcesView: View {
         HStack(spacing: 0) {
             list
             NavigationStack { detail }.id(page)
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
-                .contentMargins(.horizontal, pageWidth > 720 ? (pageWidth - 680) / 2 : nil, for: .scrollContent)
+                .honbakoReadableWidth()
         }
     }
 
@@ -62,7 +61,7 @@ struct HonbakoSourcesView: View {
     @ViewBuilder private var list: some View {
         let places = List(selection: Binding(get: { isWide ? page : chosen }, set: { chosen = $0 })) { places }
         if isWide, isPad {
-            places.modifier(HonbakoPadSidebar { HonbakoPaperBackground() })
+            places.modifier(HonbakoPadSidebar(clearsTabs: leave == nil) { EmptyView() }).background { HonbakoPaperBackground().ignoresSafeArea() }
         } else if isWide {
             places
                 .listStyle(.sidebar)
@@ -93,6 +92,12 @@ struct HonbakoSourcesView: View {
     }
 
     @ViewBuilder private var places: some View {
+        if let leave {
+            Button(action: leave) { Label("Library", systemImage: "chevron.backward") }
+                .listRowBackground(rowBackground())
+                .listRowSeparator(.hidden)
+                .accessibilityIdentifier("Honbako.Settings.Leave")
+        }
         if !automation.pendingApprovals.isEmpty {
             Section {
                 ForEach(automation.pendingApprovals) { approval in
