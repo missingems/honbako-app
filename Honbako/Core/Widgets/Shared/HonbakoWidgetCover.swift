@@ -14,35 +14,8 @@ struct HonbakoWidgetCover: View {
                         .resizable()
                         .widgetAccentedRenderingMode(.fullColor)
                         .scaledToFill()
-                } else if book?.sourceID == "preview" {
-                    ZStack {
-                        HonbakoPalette.action
-                        Circle().stroke(.white.opacity(0.9), lineWidth: 2)
-                            .frame(width: geometry.size.width * 0.6)
-                            .offset(x: geometry.size.width * 0.2, y: -geometry.size.height * 0.2)
-                        Path { path in
-                            path.move(to: CGPoint(x: 0, y: geometry.size.height * 0.7))
-                            path.addLine(to: CGPoint(x: geometry.size.width * 0.5, y: geometry.size.height * 0.32))
-                            path.addLine(to: CGPoint(x: geometry.size.width, y: geometry.size.height * 0.7))
-                            path.addLine(to: CGPoint(x: geometry.size.width, y: geometry.size.height))
-                            path.addLine(to: CGPoint(x: 0, y: geometry.size.height))
-                            path.closeSubpath()
-                        }.fill(.white.opacity(0.18))
-                        Text(book?.title ?? "")
-                            .font(.system(size: geometry.size.width * 0.16, weight: .bold))
-                            .foregroundStyle(.white)
-                            .multilineTextAlignment(.center)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.5)
-                            .padding(max(2, min(10, geometry.size.width * 0.08)))
-                    }
                 } else {
-                    ZStack {
-                        HonbakoPalette.accent.opacity(0.18)
-                        Image(systemName: "book.closed.fill")
-                            .font(.largeTitle)
-                            .foregroundStyle(HonbakoPalette.accent)
-                    }
+                    plain(width: geometry.size.width)
                 }
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
@@ -52,6 +25,21 @@ struct HonbakoWidgetCover: View {
         .clipShape(.rect(cornerRadius: 4))
         .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.5) }
         .accessibilityHidden(true)
+    }
+
+    private func plain(width: CGFloat) -> some View {
+        ZStack(alignment: .leading) {
+            Color(red: 0.95, green: 0.945, blue: 0.93)
+            Text(width < 40 ? "" : book?.title ?? "")
+                .font(.system(size: width * 0.14, weight: .semibold))
+                .foregroundStyle(Color(white: 0.12))
+                .multilineTextAlignment(.center)
+                .lineLimit(4).minimumScaleFactor(0.6)
+                .padding(width * 0.07)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.leading, width * 0.1)
+            Color(white: 0.28).frame(width: width * 0.1)
+        }
     }
 }
 
