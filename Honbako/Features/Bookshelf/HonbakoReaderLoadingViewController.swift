@@ -573,7 +573,7 @@ final class HonbakoReaderLoadingViewController: UIViewController, UIGestureRecog
         solidAwaitsFirstFrame = true
         _ = stage.draw(clock: 0, source: frame)
         rehearseSolid()
-        let link = CADisplayLink(target: self, selector: #selector(stepSolid(_:)))
+        let link = CADisplayLink.following(view, target: self, selector: #selector(stepSolid(_:)))
         link.add(to: .main, forMode: .common)
         solidClock = link
         return true
@@ -707,7 +707,7 @@ final class HonbakoReaderLoadingViewController: UIViewController, UIGestureRecog
         retreatDrawn = retreat?.remaining ?? 1
         solidStart = nil
         if solidClock == nil {
-            let link = CADisplayLink(target: self, selector: #selector(stepSolid(_:)))
+            let link = CADisplayLink.following(view, target: self, selector: #selector(stepSolid(_:)))
             link.add(to: .main, forMode: .common)
             solidClock = link
         }

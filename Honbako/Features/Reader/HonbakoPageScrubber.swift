@@ -602,7 +602,7 @@ final class HonbakoPageScrubber: UIControl, UICollectionViewDataSource, UICollec
             guard !Task.isCancelled, token == id else { return false }
             if isLandingReady?(page) ?? true {
                 landingSurface?()?.layoutIfNeeded()
-                let rendered = await HonbakoReaderFrameFence.wait()
+                let rendered = await HonbakoReaderFrameFence.wait(in: landingSurface?())
                 guard !Task.isCancelled, token == id else { return false }
                 if rendered, isLandingReady?(page) ?? true { return true }
             }

@@ -8,21 +8,21 @@ final class HonbakoReaderFrameFence: NSObject {
     private var remaining = 2
     private var finished = false
 
-    static func wait() async -> Bool {
+    static func wait(in view: UIView? = nil) async -> Bool {
         let fence = HonbakoReaderFrameFence()
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 fence.continuation = continuation
                 if Task.isCancelled { fence.finish(false) }
-                else { fence.start() }
+                else { fence.start(in: view) }
             }
         } onCancel: {
             Task { @MainActor in fence.finish(false) }
         }
     }
 
-    private func start() {
-        let link = CADisplayLink(target: self, selector: #selector(frame(_:)))
+    private func start(in view: UIView?) {
+        let link = CADisplayLink.following(view, target: self, selector: #selector(frame(_:)))
         self.link = link
         link.add(to: .main, forMode: .common)
         timeout = Task { [weak self] in

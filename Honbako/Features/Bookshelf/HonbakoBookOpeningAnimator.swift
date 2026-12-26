@@ -238,7 +238,7 @@ final class HonbakoBookOpeningAnimator: NSObject, UIViewControllerAnimatedTransi
                 self.finish(completed: self.completesWhenCutShort)
             }
         }
-        let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
+        let link = CADisplayLink.following(container, target: self, selector: #selector(tick(_:)))
         let displayMaximum = container.window?.windowScene?.screen.maximumFramesPerSecond ?? 60
         let maximum = ProcessInfo.processInfo.isLowPowerModeEnabled ? min(60, displayMaximum) : displayMaximum
         link.preferredFrameRateRange = ReaderPageTurnCadence.preferredRange(maximumFramesPerSecond: maximum)
@@ -630,7 +630,6 @@ final class HonbakoBookOpeningAnimator: NSObject, UIViewControllerAnimatedTransi
         }
         return .white
     }
-
 
     deinit { clock?.invalidate(); if let observer { NotificationCenter.default.removeObserver(observer) } }
 }

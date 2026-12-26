@@ -96,7 +96,7 @@ extension StripViewController {
 
     private func glide(to path: IndexPath, while isOn: @escaping () -> Bool) async -> Bool {
         let start = CACurrentMediaTime(), from = scrollView.contentOffset.y
-        return await FrameByFrame.run(on: view.window?.windowScene?.screen) { [weak self] time in
+        return await FrameByFrame.run(in: view) { [weak self] time in
             guard let self, isOn(), !scrollView.isTracking, let end = top(of: path) else { return false }
             let part = min(1, max(0, (time - start) / 0.35))
             jump(to: from + (end - from) * part * part * (3 - 2 * part))
@@ -142,12 +142,12 @@ private final class FrameByFrame: NSObject {
 
     private init(_ work: @escaping (CFTimeInterval) -> Bool?) { self.work = work }
 
-    static func run(on screen: UIScreen?, _ work: @escaping (CFTimeInterval) -> Bool?) async -> Bool {
+    static func run(in view: UIView, _ work: @escaping (CFTimeInterval) -> Bool?) async -> Bool {
         let frames = FrameByFrame(work)
         return await withCheckedContinuation { ended in
             frames.ended = ended
-            let link = CADisplayLink(target: frames, selector: #selector(frame(_:)))
-            let most = Float(screen?.maximumFramesPerSecond ?? 60)
+            let link = CADisplayLink.following(view, target: frames, selector: #selector(frame(_:)))
+            let most = Float(view.window?.windowScene?.screen.maximumFramesPerSecond ?? 60)
             link.preferredFrameRateRange = CAFrameRateRange(minimum: min(60, most), maximum: most, preferred: most)
             link.add(to: .main, forMode: .common)
         }

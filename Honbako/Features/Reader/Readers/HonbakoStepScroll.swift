@@ -26,7 +26,7 @@ final class HonbakoStepScroll: NSObject {
             place = scroll.contentOffset.y
             placed = place
             last = CACurrentMediaTime()
-            let link = CADisplayLink(target: Target(self), selector: #selector(Target.tick(_:)))
+            let link = CADisplayLink.following(scroll, target: Target(self), selector: #selector(Target.tick(_:)))
             let maximum = Float(scroll.window?.windowScene?.screen.maximumFramesPerSecond ?? 60)
             link.preferredFrameRateRange = CAFrameRateRange(minimum: min(60, maximum), maximum: maximum, preferred: maximum)
             link.add(to: .main, forMode: .common)

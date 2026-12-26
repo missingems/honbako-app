@@ -53,7 +53,7 @@ final class HonbakoPlaceholderPress: NSObject {
         guard !orders.contains(where: { $0.tile === tile }) else { return }
         orders.append(Order(tile: tile, due: CACurrentMediaTime() + delay))
         guard frames == nil else { return }
-        let frames = CADisplayLink(target: self, selector: #selector(nextFrame))
+        let frames = CADisplayLink.following(tile, target: self, selector: #selector(nextFrame))
         frames.add(to: .main, forMode: .common)
         self.frames = frames
     }

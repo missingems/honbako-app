@@ -249,7 +249,7 @@ private final class ReaderBookGIFFrameMirror: NSObject {
 
     func start() {
         guard displayLink == nil, let imageView, imageView.window != nil, imageView.isAnimatingGIF else { return }
-        let link = CADisplayLink(target: self, selector: #selector(updateFrame))
+        let link = CADisplayLink.following(imageView, target: self, selector: #selector(updateFrame))
         displayLink = link
         link.add(to: .main, forMode: .common)
         updateFrame()

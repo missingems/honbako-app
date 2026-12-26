@@ -459,7 +459,7 @@ final class HonbakoBookPileView: UIView, UIGestureRecognizerDelegate {
         accessibilityValue = String(localized: "Moving books")
         if displayLink == nil {
             let target = HonbakoPileDisplayLinkTarget(view: self)
-            let link = CADisplayLink(target: target, selector: #selector(HonbakoPileDisplayLinkTarget.tick(_:)))
+            let link = CADisplayLink.following(self, target: target, selector: #selector(HonbakoPileDisplayLinkTarget.tick(_:)))
             link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 120, preferred: 120)
             displayLinkTarget = target
             displayLink = link
