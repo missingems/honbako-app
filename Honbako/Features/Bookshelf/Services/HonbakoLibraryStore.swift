@@ -667,8 +667,8 @@ final class HonbakoLibraryStore: ObservableObject {
         beginLoading()
         defer { endLoading() }
         await Shelf.add(detailed.manga, chapters: detailed.manga.chapters ?? [])
-        await HonbakoChapterAlerts.shared.didAddToLibrary(book.id)
         await refresh()
+        Task { await HonbakoChapterAlerts.shared.didAddToLibrary(book.id) }
     }
 
     func remove(book: HonbakoBook) async {
