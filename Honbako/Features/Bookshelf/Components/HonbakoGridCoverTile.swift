@@ -99,23 +99,16 @@ private struct HonbakoSeriesMenu<Actions: View>: ViewModifier {
 struct HonbakoUnreadCountBadge: View {
     let count: Int
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    private static let tint = UIColor(red: 0.68, green: 0.13, blue: 0.21, alpha: 1)
-    private static let glassTint = tint.withAlphaComponent(0.8)
+    private static let tint = Color(uiColor: UIColor(red: 0.68, green: 0.13, blue: 0.21, alpha: 1))
 
     var body: some View {
-        let label = Text(count, format: .number)
+        Text(count, format: .number)
             .font(.caption.bold()).padding(.horizontal, 7).padding(.vertical, 4)
             .foregroundStyle(.white)
-        Group {
-            if reduceTransparency {
-                label.background(Color(uiColor: Self.tint), in: .capsule)
-            } else {
-                label.background { HonbakoTileGlass(tint: Self.glassTint) }
-            }
-        }
-        .padding(5)
-        .accessibilityHidden(true)
-        .allowsHitTesting(false)
+            .background(Self.tint.opacity(reduceTransparency ? 1 : 0.88), in: .capsule)
+            .padding(5)
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
     }
 }
 
