@@ -39,6 +39,7 @@ struct HonbakoHomeSidebar: View, Equatable {
                     .contentShape(.rect)
                     .buttonStyle(.plain)
                     .hoverEffect()
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .accessibilityIdentifier("Honbako.Sidebar.Hide")
             }
         })
@@ -66,19 +67,32 @@ struct HonbakoHomeSidebar: View, Equatable {
             .accessibilityIdentifier(tab.accessibilityIdentifier)
     }
 
-    private func row(_ chip: HonbakoHomeChip) -> some View {
-        HStack(spacing: 8) {
-            Label {
-                Text(verbatim: chip.title).lineLimit(1).truncationMode(chip.sourceKey == nil ? .tail : .middle)
-            } icon: { Image(systemName: Self.symbol(for: chip)) }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(isChosen(chip) ? [.isButton, .isSelected] : .isButton)
-                .accessibilityIdentifier("Honbako.Home.Chip.\(chip.id)")
-            if case .site(let site) = chip { languages(site, of: chip) }
+    @ViewBuilder private func row(_ chip: HonbakoHomeChip) -> some View {
+        if case .site(let site) = chip {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    name(of: chip).fixedSize(horizontal: true, vertical: false).frame(maxWidth: .infinity, alignment: .leading)
+                    languages(site, of: chip, namesOne: true)
+                }
+                HStack(spacing: 8) {
+                    name(of: chip).frame(maxWidth: .infinity, alignment: .leading)
+                    languages(site, of: chip, namesOne: false)
+                }
+            }
+        } else {
+            name(of: chip).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    private func languages(_ site: HonbakoHomeSite, of chip: HonbakoHomeChip) -> some View {
+    private func name(of chip: HonbakoHomeChip) -> some View {
+        Label {
+            Text(verbatim: chip.title).lineLimit(1).truncationMode(chip.sourceKey == nil ? .tail : .middle)
+        } icon: { Image(systemName: Self.symbol(for: chip)) }
+            .accessibilityAddTraits(isChosen(chip) ? [.isButton, .isSelected] : .isButton)
+            .accessibilityIdentifier("Honbako.Home.Chip.\(chip.id)")
+    }
+
+    private func languages(_ site: HonbakoHomeSite, of chip: HonbakoHomeChip, namesOne: Bool) -> some View {
         Menu {
             ForEach(site.languages) { language in
                 Toggle(isOn: Binding(get: { language.key == site.key }, set: { _ in chooseLanguage(.site(site.read(in: language))) })) {
@@ -87,16 +101,17 @@ struct HonbakoHomeSidebar: View, Equatable {
             }
         } label: {
             HStack(spacing: 4) {
-                Text(verbatim: site.language?.name ?? "").lineLimit(1)
+                if namesOne { Text(verbatim: site.language?.name ?? "").lineLimit(1) }
                 Image(systemName: "chevron.up.chevron.down").imageScale(.small)
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)
-            .frame(maxWidth: 110, minHeight: 44, alignment: .trailing)
             .fixedSize(horizontal: true, vertical: false)
+            .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .padding(.vertical, -11)
         .accessibilityLabel("Language")
         .accessibilityValue(Text(verbatim: site.language?.name ?? ""))
         .accessibilityIdentifier("Honbako.Home.Language.\(chip.id)")

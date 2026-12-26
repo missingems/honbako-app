@@ -153,6 +153,22 @@ struct HonbakoHomeSourcesRenderTests {
         }
     }
 
+    @Test("The iPad sidebar holds many sources, long names and large text", arguments: [
+        ("sidebar-many-light", false, DynamicTypeSize.large), ("sidebar-many-dark", true, .large),
+        ("sidebar-many-large-text", false, .accessibility3)
+    ])
+    func sidebar(name: String, dark: Bool, text: DynamicTypeSize) async throws {
+        let site = HonbakoHomeSite(id: "site.sample", name: "Sample Site With a Long Name",
+                                   languages: [.init(key: "en", name: "English"), .init(key: "pt", name: "Português (Brasil)")], key: "pt")
+        let short = HonbakoHomeSite(id: "site.short", name: "Sample Site", languages: [.init(key: "s.en", name: "English"), .init(key: "s.fr", name: "Français")], key: "s.en")
+        let sources = (1...30).map { HonbakoHomeChip.source(key: "sample.\($0)", name: $0 == 2 ? "A Very Long Source Name That Cannot Fit" : "Source \($0)") }
+        let chips = [.library, .tag("Favourites"), .tag("A tag with a rather long name too"), .site(site), .site(short)] + sources
+        let view = HonbakoHomeSidebar(chips: chips, selection: .chip(site.id), notifications: 12, select: { _ in }, chooseLanguage: { _ in }, hide: {})
+            .dynamicTypeSize(text)
+            .background(Color(uiColor: .systemBackground))
+        _ = try await render(view, size: CGSize(width: HonbakoPadSidebarWidth, height: 1000), dark: dark, name: name)
+    }
+
     private func render<Content: View>(_ content: Content, size: CGSize, dark: Bool, name: String,
                                        until isReady: (UIImage) -> Bool = { _ in true }) async throws -> UIImage {
         let host = UIHostingController(rootView: content)
