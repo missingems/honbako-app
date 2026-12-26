@@ -36,6 +36,15 @@ picture, with a font the extension brings; text isn't broken into lines.
 There is no web view and no JavaScript engine for extensions. One that asks for
 either fails, and the app says the source only works in a web browser.
 
+Many extensions open an empty page under their site's name only to look for a
+login the reader left there. `BlankPage.java` answers that Honbako has none. It
+is Java alone: it opens no address, runs no script and keeps nothing, and refuses
+anything more than that question.
+
+A site's check for people is the reader's to answer. When one stands in the way
+(Cloudflare's, or Amazon's), the request ends and the app shows the reader the
+site (`HonbakoCloudflareCheck`).
+
 A page picture whose address has a note after `#` is fetched by the extension
 (`JavaExtensionPicture`), since many sites send pages scrambled. After six in
 a row that it leaves unchanged, others with that kind of note come straight

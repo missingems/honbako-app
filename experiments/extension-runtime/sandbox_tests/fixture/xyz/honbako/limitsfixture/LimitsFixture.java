@@ -94,6 +94,25 @@ public final class LimitsFixture extends HttpSource {
                 try { return answer.get(5, java.util.concurrent.TimeUnit.SECONDS); }
                 catch (java.util.concurrent.ExecutionException failure) { throw failure.getCause(); }
             }
+            case "empty page": {
+                String[] parts = argument.split("\\|", 2);
+                java.util.concurrent.CompletableFuture<String> answer = new java.util.concurrent.CompletableFuture<>();
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    try {
+                        android.webkit.WebView page = new android.webkit.WebView(application());
+                        page.getSettings().setJavaScriptEnabled(true);
+                        page.setWebViewClient(new android.webkit.WebViewClient() {
+                            @Override public void onPageFinished(android.webkit.WebView view, String url) {
+                                try { view.evaluateJavascript(parts[1], value -> { view.destroy(); answer.complete(value + " at " + url); }); }
+                                catch (Throwable failure) { answer.completeExceptionally(failure); }
+                            }
+                        });
+                        page.loadDataWithBaseURL("https://a.example/", parts[0], "text/html", "utf-8", null);
+                    } catch (Throwable failure) { answer.completeExceptionally(failure); }
+                });
+                try { return answer.get(5, java.util.concurrent.TimeUnit.SECONDS); }
+                catch (java.util.concurrent.ExecutionException failure) { throw failure.getCause(); }
+            }
             case "text": {
                 android.graphics.Bitmap page = android.graphics.Bitmap.createBitmap(40, 40, android.graphics.Bitmap.Config.ARGB_8888);
                 page.eraseColor(0xffffffff);

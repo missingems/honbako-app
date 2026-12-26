@@ -24,6 +24,6 @@ public final class AndroidMain {
         thread.setContextClassLoader(AndroidMain.class.getClassLoader());
         thread.start();
         try { running.await(); } catch (InterruptedException stopped) { Thread.currentThread().interrupt(); }
-        android.webkit.WebView.setProviderFactory(view -> { throw noBrowser(); });
+        android.webkit.WebView.setProviderFactory(BlankPage::provider);
     }
 }

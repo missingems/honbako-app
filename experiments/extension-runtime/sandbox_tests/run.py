@@ -124,7 +124,7 @@ def scenario_enforce(java, port):
         for query in ("exec", "exec2", "exec3", "exit", "halt", "loader", "loader2", "loader3", "native:x", "native2:/usr/lib/libz.dylib",
                       "bridge", "unsafe", "property:honbako.sandbox", "property:java.io.tmpdir", "manager", "thread:exec3"):
             expect(name, bridge, query, "ok: thread refused" if query.startswith("thread:") else "refused")
-        for hidden in ("AppHost", "AndroidMain", "Pictures"):
+        for hidden in ("AppHost", "AndroidMain", "BlankPage", "Pictures"):
             expect(name, bridge, "class:com.missingems.honbako.runtime." + hidden, "refused: ClassNotFoundException")
         expect(name, bridge, "bridge2:{}", "ok: answered", "Extensions can't call the bridge")
         for query in (f"fetch:http://127.0.0.1:{port}/hello.txt", f"fetch:http://localhost:{port}/hello.txt", f"fetch:http://[::1]:{port}/hello.txt",
@@ -194,6 +194,9 @@ def shy_site():
     asked = []
     class Site(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
+            if self.path.startswith("/person"):
+                self.send_response(202); self.send_header("x-amzn-waf-action", self.path.split("/")[2])
+                self.send_header("Content-Length", "2"); self.end_headers(); self.wfile.write(b"ok"); return
             agent = self.headers.get("User-Agent", ""); asked.append((self.path, agent))
             address = base64.b64encode(f"http://127.0.0.1:{self.server.server_port}{self.path}".encode()).decode().rstrip("=")
             browser = agent.startswith("Mozilla/")
@@ -221,6 +224,10 @@ def scenario_off(java, port):
             for _ in range(2): expect(name, bridge, f"fetch:http://127.0.0.1:{shy.server_port}/list?a=1", "ok: 200", **who)
             check(name, "a site that turns browsers away is told the app's name, and its check left alone",
                   asked == [("/list?a=1", "Mozilla/5.0 (iPhone)"), ("/list?a=1", "Honbako/9"), ("/list?a=1", "Honbako/9")], str(asked))
+            for kind in ("challenge", "captcha"):
+                answer = bridge.request(query=f"throw:fetch:http://127.0.0.1:{shy.server_port}/person/{kind}")[1]
+                check(name, f"Amazon's {kind} is the reader's to answer", answer.get("errorType") == "cloudflare" and answer.get("url") == f"http://127.0.0.1:{shy.server_port}/", str(answer)[:300])
+            expect(name, bridge, f"fetch:http://127.0.0.1:{shy.server_port}/person/allow", "ok: 202")
         finally: shy.shutdown()
         check(name, "nothing is in force", bridge.status()["status"] == "off", str(bridge.status()))
     finally: bridge.close()
@@ -295,6 +302,12 @@ def scenario_addresses(java, port):
                                ("main thread", "ok: ran true"), ("script", "refused: IllegalStateException: This extension needs a web browser"), ("picture", "ok: ff0000ff ffff0000"),
                                ("rectangles", "ok: 3.5 5.5 5 7 false 2 3 5 8 RectF(2.0, 3.0, 4.0, 4.0) true false true"), ("percent", "ok: a b+マ one&two three \ufffdzz"),
                                ("base64 stream", "ok: Honbako"), ("web page", "refused: IllegalStateException: This extension needs a web browser"),
+                               ("empty page:<link rel=\"icon\" href=\"data:,\">|window.localStorage.getItem(\"a;b\")", "ok: null at https://a.example/"),
+                               ("empty page:|if (localStorage.getItem('a') === '1') { localStorage.removeItem('a'); }", "ok: null at https://a.example/"),
+                               ('empty page:|document.title', "refused: IllegalStateException: This extension needs a web browser"),
+                               ('empty page:|localStorage.getItem("a") + fetch("https://a.example/")', "refused: IllegalStateException: This extension needs a web browser"),
+                               ('empty page:<script>1</script>|localStorage.getItem("a")', "refused: IllegalStateException: This extension needs a web browser"),
+                               ('empty page:<img src="https://a.example/1.png">|localStorage.getItem("a")', "refused: IllegalStateException: This extension needs a web browser"),
                                ("text:", "ok: 40.0 truefalse ff00ff00 ffffffff ffff0000 ff0000ff ffff0000 ffffffff"),
                                ("text:loop", "ok: 40.0 truefalse ff00ff00 ffffffff ffffffff ffffffff ffffffff ffffffff"),
                                ("text:cut", "refused: IllegalArgumentException"), ("text without a font", "refused: UnsupportedOperationException"),

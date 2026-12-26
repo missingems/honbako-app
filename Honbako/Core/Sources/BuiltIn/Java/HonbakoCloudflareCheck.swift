@@ -9,7 +9,7 @@ final class HonbakoCloudflareCheck: UIViewController, WKNavigationDelegate {
     @TaskLocal nonisolated static var mayInterrupt = true
     private static var closed: [String: Date] = [:]
     private static let closedFor: TimeInterval = 8
-    private static let passes: Set = ["cf_clearance", "waf_pass"]
+    private static let passes: Set = ["cf_clearance", "waf_pass", "aws-waf-token"]
 
     static func pass(url: URL, userAgent: String?) async -> Bool {
         guard mayInterrupt else { return false }

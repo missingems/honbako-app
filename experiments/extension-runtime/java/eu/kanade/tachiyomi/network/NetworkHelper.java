@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.network;
 import com.missingems.honbako.runtime.ExtensionSandbox;
 import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor;
 import eu.kanade.tachiyomi.network.interceptor.OwnNameInterceptor;
+import eu.kanade.tachiyomi.network.interceptor.SiteCheckInterceptor;
 import eu.kanade.tachiyomi.network.interceptor.UncaughtExceptionInterceptor;
 import eu.kanade.tachiyomi.network.interceptor.UserAgentInterceptor;
 import java.util.ArrayList;
@@ -43,6 +44,7 @@ public final class NetworkHelper {
         .addInterceptor(new CloudflareInterceptor(ignored -> kotlin.Unit.INSTANCE))
         .addInterceptor(new OwnNameInterceptor(false))
         .addNetworkInterceptor(new OwnNameInterceptor(true))
+        .addNetworkInterceptor(new SiteCheckInterceptor())
         .build();
 
     public OkHttpClient getClient() { return client; }
