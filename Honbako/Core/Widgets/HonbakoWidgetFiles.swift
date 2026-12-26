@@ -1,0 +1,95 @@
+import CryptoKit
+import Foundation
+import UIKit
+
+enum HonbakoWidgetFiles {
+    static let coverSize = CGSize(width: 480, height: 720)
+
+    struct Cover: Sendable {
+        let bookID: String
+        let name: String
+
+        init?(_ book: HonbakoBook) {
+            guard let cover = book.coverURL else { return nil }
+            bookID = book.id.sourceKey + "\u{0}" + book.id.mangaKey
+            let identity = bookID + "\u{0}" + cover.absoluteString + (book.coverVolume.map { "\u{0}" + $0.key } ?? "")
+                + "\u{0}\(Int(coverSize.width))x\(Int(coverSize.height))"
+            name = SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined() + ".jpg"
+        }
+    }
+
+    struct Written: Sendable {
+        let snapshot: HonbakoWidgetSnapshot
+        let changedKinds: Set<String>
+        let accessChanged: Bool
+    }
+
+    private static func coverFolder(in directory: URL) -> URL {
+        directory.appendingPathComponent("covers", isDirectory: true)
+    }
+
+    static func missing(_ covers: [Cover], in directory: URL) -> Set<String> {
+        let folder = coverFolder(in: directory)
+        return Set(covers.map(\.name).filter { !FileManager.default.fileExists(atPath: folder.appendingPathComponent($0).path) })
+    }
+
+    static func write(_ captured: HonbakoWidgetSnapshot, covers: [Cover], images: [String: UIImage],
+                      replacing previous: HonbakoWidgetSnapshot?, in directory: URL) throws -> Written {
+        let files = FileManager.default
+        let old = previous ?? HonbakoWidgetSnapshot.read(from: directory)
+        let folder = coverFolder(in: directory)
+        try files.createDirectory(at: folder, withIntermediateDirectories: true)
+        var coverFiles: [String: String] = [:]
+        for cover in covers {
+            let destination = folder.appendingPathComponent(cover.name)
+            if !files.fileExists(atPath: destination.path), let image = images[cover.name], let data = jpeg(of: image) {
+                try data.write(to: destination, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            }
+            if files.fileExists(atPath: destination.path) {
+                coverFiles[cover.bookID] = cover.name
+            } else {
+                let oldFile = ([old.resume].compactMap { $0 } + old.updates).first { $0.id == cover.bookID }?.coverFile
+                if let oldFile, let url = HonbakoWidgetSnapshot.coverURL(file: oldFile, directory: directory),
+                   files.fileExists(atPath: url.path) { coverFiles[cover.bookID] = oldFile }
+            }
+        }
+        var snapshot = captured
+        if var resume = snapshot.resume {
+            resume.coverFile = coverFiles[resume.id]
+            snapshot.resume = resume
+        }
+        for index in snapshot.updates.indices { snapshot.updates[index].coverFile = coverFiles[snapshot.updates[index].id] }
+        snapshot = snapshot.removingLockedData(at: .now)
+        var comparable = snapshot
+        comparable.generatedAt = old.generatedAt
+        let accessChanged = old.proExpiresAt != snapshot.proExpiresAt
+        var changedKinds: Set<String> = []
+        if old.resume != snapshot.resume { changedKinds.insert(HonbakoWidgetSnapshot.resumeKind) }
+        if accessChanged || old.readingDays != snapshot.readingDays { changedKinds.insert(HonbakoWidgetSnapshot.timeKind) }
+        if accessChanged || old.updates != snapshot.updates || old.libraryCheckedAt != snapshot.libraryCheckedAt {
+            changedKinds.insert(HonbakoWidgetSnapshot.updatesKind)
+        }
+        if comparable != old {
+            try JSONEncoder().encode(snapshot).write(to: directory.appendingPathComponent(HonbakoWidgetSnapshot.fileName),
+                options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        }
+        let retained = Set(([snapshot.resume?.coverFile] + snapshot.updates.map(\.coverFile)).compactMap { $0 })
+        for file in (try? files.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+            where !retained.contains(file.lastPathComponent) {
+            try? files.removeItem(at: file)
+        }
+        return Written(snapshot: comparable != old ? snapshot : old, changedKinds: changedKinds, accessChanged: accessChanged)
+    }
+
+    private static func jpeg(of image: UIImage) -> Data? {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let scaled = UIGraphicsImageRenderer(size: coverSize, format: format).image { _ in
+            let scale = max(coverSize.width / max(1, image.size.width), coverSize.height / max(1, image.size.height))
+            let target = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+            image.draw(in: CGRect(x: (coverSize.width - target.width) / 2, y: (coverSize.height - target.height) / 2,
+                                  width: target.width, height: target.height))
+        }
+        return scaled.jpegData(compressionQuality: 0.85)
+    }
+}
