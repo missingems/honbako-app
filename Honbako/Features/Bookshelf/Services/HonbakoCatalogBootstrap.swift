@@ -1,0 +1,34 @@
+import Combine
+import Foundation
+
+@MainActor
+final class HonbakoCatalogBootstrap: ObservableObject {
+    static let shared = HonbakoCatalogBootstrap()
+
+    enum State: Equatable { case idle, preparing, ready, failed(String) }
+    typealias SourceLoader = @MainActor @Sendable () async -> [String]
+    @Published private(set) var state: State = .idle
+    @Published private(set) var availableSourceKeys: [String] = []
+    @Published private(set) var failures: [String: String] = [:]
+    private let sourceLoader: SourceLoader
+    private var preparation: Task<Void, Never>?
+
+    init(sourceLoader: SourceLoader? = nil) {
+        self.sourceLoader = sourceLoader ?? {
+            await SourceList.shared.ready()
+            return await SourceList.shared.sources().map(\.key)
+        }
+    }
+
+    func prepare() async {
+        if let preparation { await preparation.value; return }
+        state = .preparing
+        let task = Task {
+            availableSourceKeys = await sourceLoader().sorted()
+            state = .ready
+        }
+        preparation = task
+        await task.value
+        preparation = nil
+    }
+}
