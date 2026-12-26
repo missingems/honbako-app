@@ -1,0 +1,4 @@
+{"data":{"fetchSourceManga":{"hasNextPage":true,"mangas":[
+  {"id":70,"title":"Harbor Lights","thumbnailUrl":"/api/v1/manga/70/thumbnail","author":"Ines Duarte","artist":null,"url":"/title/harbor-lights","realUrl":"https://comics.example.test/title/harbor-lights"},
+  {"id":71,"title":null,"thumbnailUrl":null,"author":null,"artist":null,"url":"/title/untitled","realUrl":null}
+]}}}

@@ -1,0 +1,8 @@
+[
+  {"number": 1, "fileName": "001.jpg", "mediaType": "image/jpeg", "width": 1200, "height": 1800, "sizeBytes": 310000, "size": "302.7 KiB"},
+  {"number": 2, "fileName": "002.webp", "mediaType": "image/webp", "width": 1200, "height": 1800, "sizeBytes": 210000, "size": "205.1 KiB"},
+  {"number": 3, "fileName": "003.avif", "mediaType": "image/avif", "width": 1200, "height": 1800, "sizeBytes": 110000, "size": "107.4 KiB"},
+  {"number": 4, "fileName": "004.png", "mediaType": "image/png", "width": 1200, "height": 1800, "sizeBytes": 910000, "size": "888.7 KiB"},
+  {"number": 5, "fileName": "005.jxl", "mediaType": "image/jxl", "width": 1200, "height": 1800, "sizeBytes": 90000, "size": "87.9 KiB"},
+  {"number": 6, "fileName": "006.gif", "mediaType": "image/gif", "width": 600, "height": 900, "sizeBytes": 50000, "size": "48.8 KiB"}
+]

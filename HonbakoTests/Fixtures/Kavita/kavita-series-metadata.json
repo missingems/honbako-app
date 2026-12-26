@@ -1,0 +1,22 @@
+{
+  "id": 30,
+  "summary": "A long summary.\nWith two lines.",
+  "genres": [{"id": 4, "title": "Fantasy"}, {"id": 7, "title": "Comedy"}],
+  "tags": [{"id": 9, "title": "Magic"}],
+  "writers": [{"id": 101, "name": "Ana Author", "description": "", "asin": "", "aniListId": 0, "malId": 0, "hardcoverId": "", "coverImage": null, "coverImageLocked": false, "primaryColor": "", "secondaryColor": ""}],
+  "coverArtists": [],
+  "publishers": [{"id": 300, "name": "Example Press"}],
+  "characters": [],
+  "pencillers": [{"id": 102, "name": "Pat Penciller"}, {"id": 103, "name": "Quinn Penciller"}],
+  "inkers": [], "imprints": [], "colorists": [], "letterers": [], "editors": [], "translators": [], "teams": [], "locations": [],
+  "ageRating": 9,
+  "releaseYear": 2019,
+  "language": "ja",
+  "maxCount": 0,
+  "totalCount": 0,
+  "publicationStatus": 0,
+  "webLinks": "",
+  "summaryLocked": false, "genresLocked": false, "tagsLocked": false, "writerLocked": false, "pencillerLocked": false,
+  "ageRatingLocked": false, "publicationStatusLocked": false, "releaseYearLocked": false, "languageLocked": false,
+  "seriesId": 12
+}

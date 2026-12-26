@@ -1,0 +1,42 @@
+{
+  "id": 501,
+  "range": "11",
+  "number": "11",
+  "minNumber": 11,
+  "maxNumber": 11,
+  "sortOrder": 11,
+  "pages": 30,
+  "isSpecial": false,
+  "title": "11",
+  "titleName": "The Eleventh",
+  "files": [
+    {
+      "id": 9001,
+      "filePath": "/manga/Read Your Way/Read Your Way c011.cbz",
+      "pages": 30,
+      "bytes": 12000000,
+      "format": 1,
+      "created": "2024-03-01T12:34:56",
+      "extension": "cbz"
+    }
+  ],
+  "pagesRead": 30,
+  "lastReadingProgressUtc": "2024-04-10T20:30:40.1234567",
+  "lastReadingProgress": "2024-04-10T20:30:40.1234567",
+  "coverImageLocked": false,
+  "volumeId": 50,
+  "createdUtc": "2024-03-01T12:34:56.1234567",
+  "lastModifiedUtc": "2024-03-01T12:34:56.1234567",
+  "created": "2024-03-01T12:34:56.1234567",
+  "releaseDate": "0001-01-01T00:00:00",
+  "summary": "",
+  "ageRating": 0,
+  "wordCount": 0,
+  "volumeTitle": "",
+  "minHoursToRead": 0,
+  "maxHoursToRead": 1,
+  "avgHoursToRead": 0.5,
+  "language": "ja",
+  "webLinks": "",
+  "isbn": ""
+}

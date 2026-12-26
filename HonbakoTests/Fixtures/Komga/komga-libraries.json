@@ -1,0 +1,4 @@
+[
+  {"id": "0KLIBRARY0001", "name": "Manga", "root": "/data/manga", "importComicInfoBook": true, "importComicInfoSeries": true, "importEpubBook": true, "scanForceModifiedTime": false, "scanInterval": "EVERY_6H", "seriesCover": "FIRST", "hashFiles": true, "unavailable": false},
+  {"id": "0KLIBRARY0002", "name": "Comics", "root": "/data/comics", "importComicInfoBook": true, "importComicInfoSeries": true, "importEpubBook": true, "scanForceModifiedTime": false, "scanInterval": "EVERY_6H", "seriesCover": "FIRST", "hashFiles": true, "unavailable": false}
+]

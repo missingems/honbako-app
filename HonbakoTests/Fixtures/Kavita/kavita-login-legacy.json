@@ -1,0 +1,10 @@
+{
+  "username": "reader",
+  "email": "reader@example.test",
+  "token": "placeholder.legacy.jwt",
+  "refreshToken": "placeholder-legacy-refresh",
+  "apiKey": "placeholder-legacy-api-key",
+  "preferences": {"readingDirection": 0, "locale": "en"},
+  "ageRestriction": {"ageRating": 0, "includeUnknowns": true},
+  "kavitaVersion": "0.7.14.0"
+}

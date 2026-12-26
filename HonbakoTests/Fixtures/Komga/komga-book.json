@@ -1,0 +1,31 @@
+{
+  "id": "0KBOOK0000003",
+  "seriesId": "0KSERIES00001",
+  "seriesTitle": "Contract Series",
+  "libraryId": "0KLIBRARY0001",
+  "name": "Contract Series v03",
+  "url": "/data/manga/Contract Series/Contract Series v03.cbz",
+  "number": 3,
+  "created": "2024-02-01T00:00:00Z",
+  "lastModified": "2024-02-01T00:00:00Z",
+  "fileLastModified": "2024-02-01T00:00:00Z",
+  "sizeBytes": 52428800,
+  "size": "50 MiB",
+  "media": {"status": "READY", "mediaType": "application/zip", "mediaProfile": "DIVINA", "pagesCount": 180, "comment": "", "epubDivinaCompatible": false, "epubIsKepub": false},
+  "metadata": {
+    "title": "Volume 3", "titleLock": false,
+    "summary": "", "summaryLock": false,
+    "number": "3", "numberLock": false,
+    "numberSort": 3.0, "numberSortLock": false,
+    "releaseDate": "2021-06-15", "releaseDateLock": false,
+    "authors": [], "authorsLock": false,
+    "tags": [], "tagsLock": false,
+    "isbn": "", "isbnLock": false,
+    "links": [], "linksLock": false,
+    "created": "2024-02-01T00:00:00Z", "lastModified": "2024-02-01T00:00:00Z"
+  },
+  "readProgress": null,
+  "deleted": false,
+  "fileHash": "a1b2c3",
+  "oneshot": false
+}

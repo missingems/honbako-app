@@ -1,0 +1,14 @@
+{
+  "username": "reader",
+  "email": "reader@example.test",
+  "token": "placeholder.jwt.token",
+  "refreshToken": "placeholder-refresh-token",
+  "apiKey": "placeholder-legacy-api-key",
+  "preferences": {"readingDirection": 0, "scalingOption": 0, "pageSplitOption": 0, "readerMode": 0, "layoutMode": 1, "emulateBook": false, "backgroundColor": "#000000", "swipeToPaginate": false, "autoCloseMenu": true, "showScreenHints": true, "allowAutomaticWebtoonReaderDetection": true, "locale": "en", "noTransitions": false, "collapseSeriesRelationships": false, "shareReviews": false},
+  "ageRestriction": {"ageRating": 0, "includeUnknowns": true},
+  "kavitaVersion": "0.8.8.0",
+  "authKeys": [
+    {"id": 1, "key": "placeholder-default-auth-key", "name": "default", "createdAtUtc": "2024-01-01T00:00:00"},
+    {"id": 2, "key": "placeholder-opds-key", "name": "opds", "createdAtUtc": "2024-01-01T00:00:00"}
+  ]
+}

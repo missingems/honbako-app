@@ -1,0 +1,64 @@
+{
+  "data": {
+    "mangas": {
+      "nodes": [
+        {
+          "artist": "Ren Sato",
+          "author": "Aki Mori",
+          "id": 11,
+          "inLibraryAt": "1714000000",
+          "thumbnailUrl": "/api/v1/manga/11/thumbnail",
+          "title": "Blue Lantern",
+          "chapters": { "totalCount": 30 },
+          "latestUploadedChapter": { "uploadDate": "1716000000000" },
+          "latestFetchedChapter": { "fetchedAt": "1716100000" },
+          "lastReadChapter": { "lastReadAt": "1716900000" },
+          "unreadCount": 5,
+          "downloadCount": 0
+        },
+        {
+          "artist": null,
+          "author": null,
+          "id": 12,
+          "inLibraryAt": "1713000000",
+          "thumbnailUrl": "https://covers.example.test/clockwork.jpg",
+          "title": "Clockwork Garden",
+          "chapters": { "totalCount": 12 },
+          "latestUploadedChapter": { "uploadDate": "1713000000000" },
+          "latestFetchedChapter": { "fetchedAt": "1713100000" },
+          "lastReadChapter": { "lastReadAt": "1715000000" },
+          "unreadCount": 20,
+          "downloadCount": 3
+        },
+        {
+          "artist": "",
+          "author": "Mina Kurosawa",
+          "id": 13,
+          "inLibraryAt": "1712000000",
+          "thumbnailUrl": null,
+          "title": "Amber Road",
+          "chapters": { "totalCount": 48 },
+          "latestUploadedChapter": { "uploadDate": "1714000000000" },
+          "latestFetchedChapter": null,
+          "lastReadChapter": { "lastReadAt": "1714000000" },
+          "unreadCount": 0,
+          "downloadCount": 48
+        },
+        {
+          "artist": "Nobody",
+          "author": "Nobody",
+          "id": 14,
+          "inLibraryAt": "1711000000",
+          "thumbnailUrl": "/api/v1/manga/14/thumbnail",
+          "title": null,
+          "chapters": { "totalCount": 1 },
+          "latestUploadedChapter": null,
+          "latestFetchedChapter": null,
+          "lastReadChapter": null,
+          "unreadCount": 1,
+          "downloadCount": 0
+        }
+      ]
+    }
+  }
+}

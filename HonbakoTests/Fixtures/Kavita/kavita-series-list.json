@@ -1,0 +1,20 @@
+[
+  {
+    "id": 12, "name": "Read Your Way", "originalName": "Read Your Way", "localizedName": "", "sortName": "Read Your Way",
+    "pages": 540, "coverImageLocked": false, "pagesRead": 120, "latestReadDate": "2024-04-10T20:30:40.1234567",
+    "lastChapterAdded": "2024-03-03T09:10:11", "userRating": 0, "hasUserRated": false, "totalReads": 1, "format": 1,
+    "created": "2024-03-01T12:34:56.1234567", "nameLocked": false, "sortNameLocked": false, "localizedNameLocked": false,
+    "wordCount": 0, "libraryId": 2, "libraryName": "Manga", "minHoursToRead": 2, "maxHoursToRead": 3, "avgHoursToRead": 2.5,
+    "folderPath": "/manga/Read Your Way", "lowestFolderPath": "/manga/Read Your Way", "lastFolderScanned": "2024-03-03T09:10:11",
+    "dontMatch": false, "isBlacklisted": false, "coverImage": "series12.png", "primaryColor": "", "secondaryColor": ""
+  },
+  {
+    "id": 13, "name": "Side Quest", "originalName": "Side Quest", "localizedName": "サイドクエスト", "sortName": "Side Quest",
+    "pages": 96, "coverImageLocked": false, "pagesRead": 0, "latestReadDate": "0001-01-01T00:00:00",
+    "lastChapterAdded": "2024-02-02T02:02:02", "userRating": 0, "hasUserRated": false, "totalReads": 0, "format": 0,
+    "created": "2024-02-02T02:02:02", "nameLocked": false, "sortNameLocked": false, "localizedNameLocked": false,
+    "wordCount": 0, "libraryId": 3, "libraryName": "Comics", "minHoursToRead": 0, "maxHoursToRead": 1, "avgHoursToRead": 0.5,
+    "folderPath": "/comics/Side Quest", "lowestFolderPath": "/comics/Side Quest", "lastFolderScanned": "2024-02-02T02:02:02",
+    "dontMatch": false, "isBlacklisted": false, "coverImage": "series13.png", "primaryColor": "", "secondaryColor": ""
+  }
+]

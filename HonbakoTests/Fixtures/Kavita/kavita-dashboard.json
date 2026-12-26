@@ -1,0 +1,7 @@
+[
+  {"id": 1, "name": "on-deck", "isProvided": true, "smartFilterId": 0, "smartFilterEncoded": null, "streamType": 1, "order": 0, "visible": true},
+  {"id": 2, "name": "recently-updated", "isProvided": true, "smartFilterId": 0, "smartFilterEncoded": null, "streamType": 2, "order": 1, "visible": true},
+  {"id": 3, "name": "newly-added", "isProvided": true, "smartFilterId": 0, "smartFilterEncoded": null, "streamType": 3, "order": 2, "visible": true},
+  {"id": 4, "name": "Unread Fantasy", "isProvided": false, "smartFilterId": 7, "smartFilterEncoded": "name=Unread%20Fantasy&stmts=comparison%3D5%2Cfield%3D18%2Cvalue%3D4&sortOptions=sortField%3D1%2CisAscending%3DTrue&limitTo=0&combination=1", "streamType": 4, "order": 3, "visible": true},
+  {"id": 5, "name": "more-in-genre", "isProvided": true, "smartFilterId": 0, "smartFilterEncoded": null, "streamType": 5, "order": 4, "visible": true}
+]

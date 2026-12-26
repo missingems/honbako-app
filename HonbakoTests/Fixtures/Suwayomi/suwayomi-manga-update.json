@@ -1,0 +1,50 @@
+{
+  "data": {
+    "manga": {
+      "artist": "Ren Sato",
+      "author": "Aki Mori",
+      "description": "A lantern that never goes out.\nSecond line.",
+      "id": 11,
+      "status": "ONGOING",
+      "thumbnailUrl": "/api/v1/manga/11/thumbnail",
+      "title": "Blue Lantern",
+      "url": "/series/blue-lantern",
+      "genre": ["Fantasy", "Drama"],
+      "realUrl": "https://books.example.test/series/blue-lantern"
+    },
+    "chapters": {
+      "nodes": [
+        {
+          "id": 1103,
+          "url": "/series/blue-lantern/3",
+          "chapterNumber": 3,
+          "name": "Chapter 3: Embers",
+          "uploadDate": "1714900000000",
+          "scanlator": "Lamplight Scans",
+          "sourceOrder": 3,
+          "mangaId": 11
+        },
+        {
+          "id": 1102,
+          "url": "https://books.example.test/series/blue-lantern/2.5",
+          "chapterNumber": 2.5,
+          "name": "",
+          "uploadDate": "1714800000",
+          "scanlator": "",
+          "sourceOrder": 2,
+          "mangaId": 11
+        },
+        {
+          "id": 1101,
+          "url": null,
+          "chapterNumber": -1,
+          "name": null,
+          "uploadDate": "0",
+          "scanlator": null,
+          "sourceOrder": 1,
+          "mangaId": 11
+        }
+      ]
+    }
+  }
+}

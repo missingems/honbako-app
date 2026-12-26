@@ -1,0 +1,14 @@
+{
+  "chapterNumber" : 1.5,
+  "dateUploaded" : 1700000000,
+  "key" : "ch-1",
+  "language" : "en",
+  "locked" : true,
+  "scanlators" : [
+    "Group"
+  ],
+  "thumbnail" : "https:\/\/example.com\/t.jpg",
+  "title" : "Opening",
+  "url" : "https:\/\/example.com\/c\/1",
+  "volumeNumber" : 2
+}

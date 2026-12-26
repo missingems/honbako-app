@@ -1,0 +1,4 @@
+[
+  {"id": 2, "name": "Manga", "lastScanned": "2024-04-10T20:30:40", "type": 0, "coverImage": null, "folderWatching": true, "includeInDashboard": true, "includeInRecommended": true, "manageCollections": true, "manageReadingLists": true, "includeInSearch": true, "allowScrobbling": true, "folders": ["/manga"], "collapseSeriesRelationships": false, "libraryFileTypes": [1, 2], "excludePatterns": []},
+  {"id": 3, "name": "Comics", "lastScanned": "2024-04-10T20:30:40", "type": 1, "coverImage": null, "folderWatching": true, "includeInDashboard": true, "includeInRecommended": true, "manageCollections": true, "manageReadingLists": true, "includeInSearch": true, "allowScrobbling": true, "folders": ["/comics"], "collapseSeriesRelationships": false, "libraryFileTypes": [1], "excludePatterns": []}
+]

@@ -1,0 +1,24 @@
+{
+  "artists" : [
+    "Artist"
+  ],
+  "authors" : [
+    "Author"
+  ],
+  "contentRating" : 2,
+  "cover" : "https:\/\/example.com\/c.jpg",
+  "description" : "About",
+  "key" : "m-1",
+  "nextUpdateTime" : 1700000100,
+  "sourceKey" : {
+
+  },
+  "status" : 1,
+  "tags" : [
+    "Tag"
+  ],
+  "title" : "Title",
+  "updateStrategy" : 1,
+  "url" : "https:\/\/example.com\/m\/1",
+  "viewer" : 2
+}
