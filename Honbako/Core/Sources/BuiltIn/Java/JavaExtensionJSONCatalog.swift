@@ -67,7 +67,8 @@ enum JavaExtensionJSONCatalog {
                   apk.lowercased().hasSuffix(".apk") else { throw Catalog.ParseError.invalidField("apk") }
             let versionParts = version.split(separator: ".", omittingEmptySubsequences: false)
             let library = versionParts.dropLast().joined(separator: ".")
-            return try .init(name: name, packageName: pkg, extensionLib: library,
+            let ownName = name.hasPrefix("Tachiyomi: ") ? String(name.dropFirst("Tachiyomi: ".count)) : name
+            return try .init(name: ownName.isEmpty ? name : ownName, packageName: pkg, extensionLib: library,
                 versionCode: code, versionName: version, language: lang,
                 contentWarning: nsfw == 1 ? 3 : 1,
                 iconURL: Catalog.resolvedURL("icon/\(pkg).png", relativeTo: indexURL),

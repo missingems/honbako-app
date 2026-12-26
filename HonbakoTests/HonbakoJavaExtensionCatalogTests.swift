@@ -16,6 +16,7 @@ struct HonbakoJavaExtensionCatalogTests {
         let catalog = try JavaExtensionCatalog.parse(data, indexURL: indexURL)
         let package = try #require(catalog.packages.first)
         #expect(catalog.format == .legacyJSON)
+        #expect(catalog.packages.first?.name == "Example", "The words before every name are left out")
         #expect(catalog.metadata == nil)
         #expect(package.sources.map(\.id) == ["9007199254740993", "9223372036854775807", "-9223372036854775808"])
         #expect(package.sources.map(\.language) == ["en", "ja", "zh-Hant"])
