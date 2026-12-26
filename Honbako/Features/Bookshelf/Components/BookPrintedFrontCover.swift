@@ -9,7 +9,7 @@ struct BookPrintedFrontCover: View {
             let titleSize = Self.titleSize(forWidth: width)
             VStack(spacing: titleSize * 0.5) {
                 Text(book.title)
-                    .font(.system(size: titleSize, weight: .semibold, design: .serif))
+                    .font(.system(size: titleSize, weight: .semibold))
                     .lineLimit(5)
                     .minimumScaleFactor(0.75)
                     .multilineTextAlignment(.center)
