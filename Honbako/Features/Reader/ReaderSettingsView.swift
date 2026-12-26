@@ -64,7 +64,6 @@ struct ReaderSettingsView: View {
                     Section {
                         NavigationLink("More") { more }.accessibilityIdentifier("Honbako.Reader.MoreOptions")
                     }
-                    if let series { HonbakoReaderSeriesActions(model: series, requestPro: { requestedPro = $0 }) }
                 }
                 .honbakoPaperRows()
             }
@@ -78,8 +77,6 @@ struct ReaderSettingsView: View {
             }
         }
         .sheet(item: $requestedPro) { feature in HonbakoProView(feature: feature) }
-        .task { await series?.configure() }
-        .onDisappear { series?.cancel() }
     }
 
     @ViewBuilder private var main: some View {

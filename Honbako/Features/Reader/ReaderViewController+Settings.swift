@@ -47,10 +47,6 @@ extension ReaderViewController {
             switchLanguage: { [weak self] language, chapters, translated in
                 self?.session.choose(language, from: chapters)
                 self?.selectChapter(translated, resume: true)
-            },
-            showChapters: { [weak self] language in
-                self?.chapterListLanguage = language
-                self?.dismiss(animated: true) { self?.openChapterPicker() }
             })
     }
 }

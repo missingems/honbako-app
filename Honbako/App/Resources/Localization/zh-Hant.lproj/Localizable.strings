@@ -1137,12 +1137,12 @@
 "A repository is a list of extensions that someone shares as a link. You add the link, then choose which extensions to install." = "存放庫是別人以連結形式分享的擴充功能列表。加入連結後，再選擇要安裝的擴充功能。";
 "How do I add a repository?" = "如何加入存放庫？";
 "Copy the repository’s link. It usually ends in index.min.json." = "拷貝存放庫的連結。它通常以 index.min.json 結尾。";
-"In Repositories, tap the + button, paste the link and tap Add. Honbako checks the link first. Then open the repository and install the extensions you want." = "在「存放庫」中點一下 + 按鈕，貼上連結並點一下「加入」。Honbako 會先檢查連結。然後打開存放庫，安裝你需要的擴充功能。";
+"In Extensions, tap the + button, paste the link and tap Add. Honbako checks the link first. Then install the extensions you want from the list." = "在「擴充功能」中點一下 + 按鈕，貼上連結並點一下「加入」。Honbako 會先檢查連結。接著從列表中安裝所需的擴充功能。";
 "Honbako doesn’t include or recommend any repositories. Add only repositories you trust and have the right to use." = "Honbako 不包含也不推薦任何存放庫。只加入你信任且有權使用的存放庫。";
 "Where do extensions run?" = "擴充功能在哪裡執行？";
 "Installed extensions appear as sources in Search, wherever they run." = "無論在哪裡執行，已安裝的擴充功能都會作為來源顯示在「搜尋」中。";
 "What does Show 18+ Extensions do?" = "「顯示 18+ 擴充功能」有什麼作用？";
-"It’s the first row in Repositories and in each repository." = "它是「存放庫」和每個存放庫中的第一列。";
+"It’s in Extensions, above the list." = "它在「擴充功能」中，位於列表上方。";
 "When it’s off, extensions marked 18+ are hidden, and their sources stay out of Search. Turning it on asks you to confirm that you’re 18 or older." = "關閉時，標示為 18+ 的擴充功能會被隱藏，其來源也不會出現在「搜尋」中。開啟時會要求你確認已年滿 18 歲。";
 "Some extensions that match your search are marked 18+, so they’re hidden." = "部分符合搜尋的擴充功能帶有 18+ 標示，因此已隱藏。";
 "The 18+ mark comes from each extension’s author. It can be wrong or missing, so adult content can still appear." = "18+ 標示來自每個擴充功能的作者。它可能有誤或缺漏，因此仍可能出現成人內容。";
@@ -1240,3 +1240,9 @@
 "A server that isn’t set up" = "未設定的伺服器";
 "Books in your library came with it. Add its repository and install it again to go on reading them." = "書庫中有書來自這個擴充功能。請加入它的存放庫並重新安裝，以繼續閱讀。";
 "Details" = "詳細資訊";
+"Appearance and Reading" = "外觀與閱讀";
+"Show More" = "顯示更多";
+"Show Less" = "收合";
+"Couldn’t read its list: %@" = "無法讀取其列表：%@";
+"Latest Update" = "最近更新";
+"Last Read" = "最近閱讀";

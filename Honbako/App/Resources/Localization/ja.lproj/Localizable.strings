@@ -1137,12 +1137,12 @@
 "A repository is a list of extensions that someone shares as a link. You add the link, then choose which extensions to install." = "リポジトリは、誰かがリンクとして共有する拡張機能のリストです。リンクを追加してから、インストールする拡張機能を選びます。";
 "How do I add a repository?" = "リポジトリを追加するには？";
 "Copy the repository’s link. It usually ends in index.min.json." = "リポジトリのリンクをコピーします。通常は index.min.json で終わります。";
-"In Repositories, tap the + button, paste the link and tap Add. Honbako checks the link first. Then open the repository and install the extensions you want." = "「リポジトリ」で＋ボタンをタップし、リンクをペーストして「追加」をタップします。Honbakoが先にリンクを確認します。その後リポジトリを開き、必要な拡張機能をインストールします。";
+"In Extensions, tap the + button, paste the link and tap Add. Honbako checks the link first. Then install the extensions you want from the list." = "「拡張機能」で＋ボタンをタップし、リンクをペーストして「追加」をタップします。リンクは先にHonbakoが確認します。そのあと、リストから使いたい拡張機能をインストールします。";
 "Honbako doesn’t include or recommend any repositories. Add only repositories you trust and have the right to use." = "Honbakoはリポジトリを同梱も推奨もしていません。信頼でき、利用する権利のあるリポジトリだけを追加してください。";
 "Where do extensions run?" = "拡張機能はどこで動作しますか？";
 "Installed extensions appear as sources in Search, wherever they run." = "インストールした拡張機能は、どこで動作していても「検索」にソースとして表示されます。";
 "What does Show 18+ Extensions do?" = "「18+の拡張機能を表示」とは？";
-"It’s the first row in Repositories and in each repository." = "「リポジトリ」と各リポジトリの一番上の行にあります。";
+"It’s in Extensions, above the list." = "「拡張機能」のリストの上にあります。";
 "When it’s off, extensions marked 18+ are hidden, and their sources stay out of Search. Turning it on asks you to confirm that you’re 18 or older." = "オフのときは、18+と表示された拡張機能は隠れ、そのソースも「検索」に出ません。オンにするときは、18歳以上であることの確認を求められます。";
 "Some extensions that match your search are marked 18+, so they’re hidden." = "検索に一致する拡張機能の一部に18+の表示があるため、非表示になっています。";
 "The 18+ mark comes from each extension’s author. It can be wrong or missing, so adult content can still appear." = "18+の表示は各拡張機能の作者が付けています。誤っていたり付いていなかったりすることがあるため、成人向けコンテンツが表示される場合があります。";
@@ -1240,3 +1240,9 @@
 "A server that isn’t set up" = "設定されていないサーバー";
 "Books in your library came with it. Add its repository and install it again to go on reading them." = "ライブラリの本の一部はこの拡張機能のものです。続きを読むには、リポジトリを追加してもう一度インストールしてください。";
 "Details" = "詳細";
+"Appearance and Reading" = "外観と読書";
+"Show More" = "さらに表示";
+"Show Less" = "表示を減らす";
+"Couldn’t read its list: %@" = "リストを読み込めませんでした：%@";
+"Latest Update" = "更新日";
+"Last Read" = "最後に読んだ日";

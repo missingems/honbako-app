@@ -1137,12 +1137,12 @@
 "A repository is a list of extensions that someone shares as a link. You add the link, then choose which extensions to install." = "仓库是别人以链接形式分享的扩展列表。添加链接后，再选择要安装的扩展。";
 "How do I add a repository?" = "如何添加仓库？";
 "Copy the repository’s link. It usually ends in index.min.json." = "复制仓库的链接。它通常以 index.min.json 结尾。";
-"In Repositories, tap the + button, paste the link and tap Add. Honbako checks the link first. Then open the repository and install the extensions you want." = "在“仓库”中轻点 + 按钮，粘贴链接并轻点“添加”。Honbako 会先检查链接。然后打开仓库，安装你需要的扩展。";
+"In Extensions, tap the + button, paste the link and tap Add. Honbako checks the link first. Then install the extensions you want from the list." = "在“扩展”中轻点 + 按钮，粘贴链接并轻点“添加”。Honbako 会先检查链接。然后从列表中安装所需的扩展。";
 "Honbako doesn’t include or recommend any repositories. Add only repositories you trust and have the right to use." = "Honbako 不包含也不推荐任何仓库。只添加你信任且有权使用的仓库。";
 "Where do extensions run?" = "扩展在哪里运行？";
 "Installed extensions appear as sources in Search, wherever they run." = "无论在哪里运行，已安装的扩展都会作为来源显示在“搜索”中。";
 "What does Show 18+ Extensions do?" = "“显示 18+ 扩展”有什么作用？";
-"It’s the first row in Repositories and in each repository." = "它是“仓库”和每个仓库中的第一行。";
+"It’s in Extensions, above the list." = "它在“扩展”中，位于列表上方。";
 "When it’s off, extensions marked 18+ are hidden, and their sources stay out of Search. Turning it on asks you to confirm that you’re 18 or older." = "关闭时，标记为 18+ 的扩展会被隐藏，其来源也不会出现在“搜索”中。开启时会要求你确认已年满 18 岁。";
 "Some extensions that match your search are marked 18+, so they’re hidden." = "部分与搜索匹配的扩展带有 18+ 标记，因此已隐藏。";
 "The 18+ mark comes from each extension’s author. It can be wrong or missing, so adult content can still appear." = "18+ 标记来自每个扩展的作者。它可能有误或缺失，因此仍可能出现成人内容。";
@@ -1240,3 +1240,9 @@
 "A server that isn’t set up" = "未设置的服务器";
 "Books in your library came with it. Add its repository and install it again to go on reading them." = "书库中有书来自这个扩展。请添加它的仓库并重新安装，以继续阅读。";
 "Details" = "详细信息";
+"Appearance and Reading" = "外观与阅读";
+"Show More" = "显示更多";
+"Show Less" = "收起";
+"Couldn’t read its list: %@" = "无法读取其列表：%@";
+"Latest Update" = "最近更新";
+"Last Read" = "最近阅读";

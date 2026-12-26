@@ -50,7 +50,7 @@ final class HonbakoReaderSheetsDuoTests: XCTestCase {
         }
         try await keep(window, name: "duo-\(display)-reader-settings-scrolled")
         let lowerText = try recognizedText(window)
-        XCTAssertTrue((settingsText + lowerText).contains("language"), settingsText + lowerText)
+        XCTAssertFalse((settingsText + lowerText).contains("offlinereading"), "The settings are only about how it reads: \(lowerText)")
         if HonbakoDeviceModel.isPhoneDuo {
             XCTAssertTrue((settingsText + lowerText).contains("covermode"),
                           "Cover Mode belongs in Reader Settings on a Duo: \(lowerText)")
@@ -65,8 +65,12 @@ final class HonbakoReaderSheetsDuoTests: XCTestCase {
         let labels = accessibilityLabels(in: try XCTUnwrap(reader.presentedViewController?.view))
         XCTAssertEqual(labels.contains { $0.hasPrefix(NSLocalizedString("reader.pagePairs", comment: "")) }, twoPages, "\(labels)")
 
-        let context = reader.seriesSettingsContext()
-        let model = HonbakoReaderSeriesModel(context: context)
+        reader.presentedViewController?.dismiss(animated: false)
+        await settle(window, steps: 10)
+
+        reader.openChapterList()
+        await settle(window, steps: 40)
+        let model = HonbakoReaderSeriesModel(context: reader.seriesSettingsContext())
         XCTAssertEqual(model.languages.count, HonbakoSampleBooks.languages.count)
         model.selectedLanguage = "ja"
         for _ in 0..<100 where reader.chapter.key != "ja-book-0" {
@@ -74,28 +78,14 @@ final class HonbakoReaderSheetsDuoTests: XCTestCase {
         }
         XCTAssertEqual(reader.chapter.key, "ja-book-0", "Picking Japanese continues in the Japanese edition")
         await settle(window, steps: 40)
-        XCTAssertNil(reader.presentedViewController, "Reader Settings closes once the language is switched")
-
-        reader.openReaderSettings()
-        await settle(window, steps: 40)
-        reader.seriesSettingsContext().showChapters("fr")
-        for _ in 0..<60 {
-            if let host = reader.presentedViewController, !(host is UINavigationController),
-               String(describing: type(of: host)).contains("Chapters") { break }
-            try await Task.sleep(for: .milliseconds(50))
-        }
-        await settle(window, steps: 40)
-        let presented = try XCTUnwrap(reader.presentedViewController, "Show Chapters must open the chapter list")
-        XCTAssertTrue(String(describing: type(of: presented)).contains("HonbakoReaderChaptersView"),
-                      "Show Chapters opens Chapters, found \(type(of: presented))")
-        try await keep(window, name: "duo-\(display)-chapters")
-        presented.dismiss(animated: false)
-        await settle(window, steps: 10)
+        XCTAssertNil(reader.presentedViewController, "The list closes once the language is switched")
 
         reader.openChapterList()
         await settle(window, steps: 50)
         XCTAssertNotNil(reader.presentedViewController)
         try await keep(window, name: "duo-\(display)-chapters-list")
+        let chaptersText = try recognizedText(window)
+        XCTAssertEqual(chaptersText.contains("offlinereading"), window.traitCollection.horizontalSizeClass == .regular, chaptersText)
         reader.presentedViewController?.dismiss(animated: false)
         await settle(window, steps: 10)
         reader.honbakoIsPreparingOpening = true

@@ -22,6 +22,14 @@ struct HonbakoReaderChaptersView: View {
     @State private var errorMessage: String?
     @State private var scrolledToCurrentChapter = false
     @State private var earlierPrompt: EarlierPrompt?
+    @State private var series: HonbakoReaderSeriesModel?
+    @State private var page = Page.chapters
+
+    private enum Page: Hashable { case chapters, series }
+
+    static let twoColumnWidth: CGFloat = 540
+    private static let margin: CGFloat = 20
+    private static let gutter: CGFloat = 16
 
     private struct EarlierPrompt: Identifiable {
         let chapter: HonbakoKit.Chapter
@@ -33,7 +41,7 @@ struct HonbakoReaderChaptersView: View {
          currentPage: Int = 0, currentTotalPages: Int = 0,
          source: HonbakoKit.Source? = nil, manga: HonbakoKit.Manga? = nil,
          languageSelection: ((String?, [HonbakoKit.Chapter]) -> Void)? = nil,
-         language: String? = nil,
+         series: HonbakoReaderSeriesContext? = nil,
          canRead: @escaping (HonbakoKit.Chapter) -> Bool, downloaded: Set<String> = [],
          select: @escaping (HonbakoKit.Chapter, Bool) -> Void, close: @escaping () -> Void) {
         self.currentKey = currentKey
@@ -46,6 +54,7 @@ struct HonbakoReaderChaptersView: View {
         downloadedAtOpen = downloaded
         self.select = select
         self.close = close
+        _series = State(initialValue: series.map(HonbakoReaderSeriesModel.init(context:)))
         var chapters = chapters
         if let source, source.languages.count == 1, let language = source.languages.first {
             chapters = chapters.map { chapter in
@@ -56,9 +65,7 @@ struct HonbakoReaderChaptersView: View {
         }
         _chapters = State(initialValue: chapters)
         let preferred = manga.flatMap { HonbakoChapterLanguage.persistedLanguage(mangaID: $0.identifier) }
-        let requested = HonbakoChapterLanguage.normalized(language)
-            .flatMap { HonbakoChapterLanguage.languages(in: chapters).contains($0) ? $0 : nil }
-        _selectedLanguage = State(initialValue: requested ?? HonbakoChapterLanguage.activeLanguage(chapters: chapters,
+        _selectedLanguage = State(initialValue: HonbakoChapterLanguage.activeLanguage(chapters: chapters,
             currentChapter: chapters.first(where: { $0.key == currentKey }), preferred: preferred) ?? "")
     }
 
@@ -74,31 +81,54 @@ struct HonbakoReaderChaptersView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollViewReader { scroll in
-                List { chapterSections }
-                .honbakoSoftTopEdge()
-                .honbakoSheetPaper()
-                .accessibilityIdentifier("Honbako.Reader.Chapters")
-                .navigationTitle("Chapters")
-                .navigationBarTitleDisplayMode(.inline)
+            GeometryReader { proxy in
+                let hasRoom = proxy.size.width >= Self.twoColumnWidth
+                Group {
+                    if let series, hasRoom {
+                        HStack(spacing: 0) {
+                            panel(series).contentMargins(.leading, Self.margin, for: .scrollContent)
+                                .contentMargins(.trailing, Self.gutter / 2, for: .scrollContent)
+                                .frame(width: min(340, proxy.size.width * 0.46))
+                            chapterList.contentMargins(.leading, Self.gutter / 2, for: .scrollContent)
+                                .contentMargins(.trailing, Self.margin, for: .scrollContent)
+                        }
+                    } else if let series {
+                        ZStack {
+                            chapterList.opacity(page == .chapters ? 1 : 0).allowsHitTesting(page == .chapters)
+                                .accessibilityHidden(page != .chapters)
+                            if page == .series { panel(series) }
+                        }
+                    } else {
+                        chapterList
+                    }
+                }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         SheetCloseButton(action: close).disabled(committing)
                     }
-                }
-                .task(id: currentScrollTarget) {
-                    guard let target = currentScrollTarget, !scrolledToCurrentChapter else { return }
-                    await Task.yield()
-                    guard !Task.isCancelled else { return }
-                    scroll.scrollTo(target, anchor: .center)
-                    scrolledToCurrentChapter = true
-                }
-                .task(id: chapters.map(\.key)) {
-                    await chapterState.configure(manga: manga, chapters: chapters, currentKey: currentKey,
-                        currentPage: currentPage, currentTotal: currentTotalPages)
+                    if series != nil, !hasRoom {
+                        ToolbarItem(placement: .principal) {
+                            Picker("Chapters", selection: $page) {
+                                Text("Chapters").tag(Page.chapters)
+                                Text("About").tag(Page.series)
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                            .fixedSize()
+                            .accessibilityIdentifier("Honbako.Reader.ChaptersOrSeries")
+                        }
+                    }
                 }
             }
+            .honbakoSheetPaper()
+            .navigationTitle("Chapters")
+            .navigationBarTitleDisplayMode(.inline)
+            .task(id: chapters.map(\.key)) {
+                await chapterState.configure(manga: manga, chapters: chapters, currentKey: currentKey,
+                    currentPage: currentPage, currentTotal: currentTotalPages)
+            }
         }
+        .onDisappear { series?.cancel() }
         .sheet(item: $requestedPro) { feature in HonbakoProView(feature: feature) }
         .alert("Mark Earlier Chapters as Read?", isPresented: Binding(
             get: { earlierPrompt != nil }, set: { if !$0 { earlierPrompt = nil } }
@@ -110,6 +140,29 @@ struct HonbakoReaderChaptersView: View {
         }
         .honbakoReaderTint()
         .interactiveDismissDisabled(committing)
+    }
+
+    private var chapterList: some View {
+        ScrollViewReader { scroll in
+            List { chapterSections }
+                .honbakoSoftTopEdge()
+                .honbakoPaperListBackground()
+                .accessibilityIdentifier("Honbako.Reader.Chapters")
+                .task(id: currentScrollTarget) {
+                    guard let target = currentScrollTarget, !scrolledToCurrentChapter else { return }
+                    await Task.yield()
+                    guard !Task.isCancelled else { return }
+                    scroll.scrollTo(target, anchor: .center)
+                    scrolledToCurrentChapter = true
+                }
+        }
+    }
+
+    private func panel(_ series: HonbakoReaderSeriesModel) -> some View {
+        HonbakoReaderSeriesPanel(model: series, chapterState: chapterState, requestPro: { requestedPro = $0 }) { language in
+            selectedLanguage = language
+            page = .chapters
+        }
     }
 
     @ViewBuilder private var chapterSections: some View {

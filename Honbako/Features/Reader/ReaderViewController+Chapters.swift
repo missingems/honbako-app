@@ -74,14 +74,14 @@ extension ReaderViewController {
             currentTotalPages: totalPages, source: source, manga: manga,
             languageSelection: { [weak self] language, chapters in
                 self?.session.choose(language, from: chapters)
-            }, language: chapterListLanguage,
+            }, series: seriesSettingsContext(),
             canRead: { [weak self] in self?.session.canFetch($0) ?? false },
             downloaded: controls.downloadedChapterKeys,
             select: { [weak self] selected, resume in self?.selectChapter(selected, resume: resume) },
             close: { [weak self] in self?.dismiss(animated: true) })
-        chapterListLanguage = nil
         let panel = UIHostingController(rootView: picker.onDisappear { [weak self] in self?.refreshReaderControls() })
-        panel.preferredContentSize = CGSize(width: 340, height: 520)
+        let hasRoom = traitCollection.horizontalSizeClass == .regular && view.bounds.width >= HonbakoReaderChaptersView.twoColumnWidth + 100
+        panel.preferredContentSize = CGSize(width: hasRoom ? min(760, view.bounds.width - 100) : 340, height: 520)
         panel.modalPresentationStyle = .popover
         panel.popoverPresentationController?.sourceView = controls.toolbar.chaptersAnchorView
         panel.popoverPresentationController?.sourceRect = controls.toolbar.chaptersAnchorView.bounds

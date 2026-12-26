@@ -46,7 +46,6 @@ final class ReaderViewController: BaseObservingViewController, UIGestureRecogniz
     private let activity = UIActivityIndicatorView(style: .medium)
     let openPages = ReaderSettingsView.OpenPages()
     private var opening: Task<Void, Never>?
-    var chapterListLanguage: String?
     private(set) var statusHiddenWhileInactive = false
 
     init(source: HonbakoKit.Source?, manga: HonbakoKit.Manga, chapter: HonbakoKit.Chapter, startPage: Int? = nil) {

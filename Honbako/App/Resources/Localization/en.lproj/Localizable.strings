@@ -804,12 +804,12 @@
 "A repository is a list of extensions that someone shares as a link. You add the link, then choose which extensions to install." = "A repository is a list of extensions that someone shares as a link. You add the link, then choose which extensions to install.";
 "How do I add a repository?" = "How do I add a repository?";
 "Copy the repository’s link. It usually ends in index.min.json." = "Copy the repository’s link. It usually ends in index.min.json.";
-"In Repositories, tap the + button, paste the link and tap Add. Honbako checks the link first. Then open the repository and install the extensions you want." = "In Repositories, tap the + button, paste the link and tap Add. Honbako checks the link first. Then open the repository and install the extensions you want.";
+"In Extensions, tap the + button, paste the link and tap Add. Honbako checks the link first. Then install the extensions you want from the list." = "In Extensions, tap the + button, paste the link and tap Add. Honbako checks the link first. Then install the extensions you want from the list.";
 "Honbako doesn’t include or recommend any repositories. Add only repositories you trust and have the right to use." = "Honbako doesn’t include or recommend any repositories. Add only repositories you trust and have the right to use.";
 "Where do extensions run?" = "Where do extensions run?";
 "Installed extensions appear as sources in Search, wherever they run." = "Installed extensions appear as sources in Search, wherever they run.";
 "What does Show 18+ Extensions do?" = "What does Show 18+ Extensions do?";
-"It’s the first row in Repositories and in each repository." = "It’s the first row in Repositories and in each repository.";
+"It’s in Extensions, above the list." = "It’s in Extensions, above the list.";
 "When it’s off, extensions marked 18+ are hidden, and their sources stay out of Search. Turning it on asks you to confirm that you’re 18 or older." = "When it’s off, extensions marked 18+ are hidden, and their sources stay out of Search. Turning it on asks you to confirm that you’re 18 or older.";
 "Some extensions that match your search are marked 18+, so they’re hidden." = "Some extensions that match your search are marked 18+, so they’re hidden.";
 "The 18+ mark comes from each extension’s author. It can be wrong or missing, so adult content can still appear." = "The 18+ mark comes from each extension’s author. It can be wrong or missing, so adult content can still appear.";
@@ -1235,3 +1235,9 @@
 "A server that isn’t set up" = "A server that isn’t set up";
 "Books in your library came with it. Add its repository and install it again to go on reading them." = "Books in your library came with it. Add its repository and install it again to go on reading them.";
 "Details" = "Details";
+"Appearance and Reading" = "Appearance and Reading";
+"Show More" = "Show More";
+"Show Less" = "Show Less";
+"Couldn’t read its list: %@" = "Couldn’t read its list: %@";
+"Latest Update" = "Latest Update";
+"Last Read" = "Last Read";

@@ -11,14 +11,12 @@ struct HonbakoReaderSeriesContext {
     let canRead: (HonbakoKit.Chapter) -> Bool
     var downloaded: Set<String> = []
     let switchLanguage: (String?, [HonbakoKit.Chapter], HonbakoKit.Chapter) -> Void
-    let showChapters: (String) -> Void
 }
 
 @MainActor
 final class HonbakoReaderSeriesModel: ObservableObject {
     let context: HonbakoReaderSeriesContext
     let chapters: [HonbakoKit.Chapter]
-    let chapterState = HonbakoReaderChapterState()
     @Published var selectedLanguage: String {
         didSet {
             guard selectedLanguage != oldValue else { return }
@@ -51,19 +49,14 @@ final class HonbakoReaderSeriesModel: ObservableObject {
     var currentChapter: HonbakoKit.Chapter? { chapters.first { $0.key == context.currentKey } }
     var currentLanguage: String { HonbakoChapterLanguage.normalized(currentChapter?.language) ?? "" }
     var languages: [String] { HonbakoLanguageChapterLoader.offeredLanguages(chapters: chapters) }
+    var choosesLanguage: Bool { languages.count > 1 || (languages.count == 1 && selectedLanguage.isEmpty) }
+    var hasLanguage: Bool { !languages.isEmpty }
     var currentEditionCount: Int { HonbakoChapterLanguage.filter(chapters, language: currentLanguage).count }
 
     func cancel() { languageTask?.cancel() }
 
-    func configure() async {
-        await chapterState.configure(manga: context.manga, chapters: chapters,
-            currentKey: context.currentKey, currentPage: 0, currentTotal: 0)
-    }
-
     private func isReadable(_ chapter: HonbakoKit.Chapter) -> Bool {
-        let downloaded = chapterState.offline[chapter.key].map { $0 == .kept }
-            ?? context.downloaded.contains(chapter.key)
-        if downloaded { return true }
+        if context.downloaded.contains(chapter.key) { return true }
         if let source = context.source,
            HonbakoChapterAvailability.shared.isUnavailable(source: source, manga: context.manga, chapter: chapter) {
             return false
@@ -109,11 +102,10 @@ struct HonbakoReaderSeriesSections: View {
     }
 
     private var context: HonbakoReaderSeriesContext { model.context }
-    private var languages: [String] { model.languages }
     private var showsCoverMode: Bool { HonbakoDeviceModel.isPhoneDuo }
 
     private var hasChoices: Bool {
-        readingMode != nil || !languages.isEmpty || showsCoverMode || context.japaneseLearningEnabled != nil
+        readingMode != nil || showsCoverMode || context.japaneseLearningEnabled != nil
     }
 
     var body: some View {
@@ -123,7 +115,6 @@ struct HonbakoReaderSeriesSections: View {
     private var choices: some View {
         Section {
             readingMode
-            language
             if showsCoverMode {
                 HonbakoMangaCoverModeControl(mangaID: context.manga.identifier, isListRow: true, requestPro: { requestPro(.coverDisplay) })
             }
@@ -157,9 +148,68 @@ struct HonbakoReaderSeriesSections: View {
             context.setJapaneseLearning(false)
         }
     }
+}
+
+struct HonbakoReaderSeriesPanel: View {
+    @ObservedObject var model: HonbakoReaderSeriesModel
+    let chapterState: HonbakoReaderChapterState
+    let requestPro: (HonbakoProFeature) -> Void
+    let showChapters: (String) -> Void
+    @State private var about: String?
+    @State private var showsAll = false
+    private static let firstLines = 6
+
+    private var manga: HonbakoKit.Manga { model.context.manga }
+    private var description: String? {
+        let text = (about ?? manga.description)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text?.isEmpty == false ? text : nil
+    }
+
+    var body: some View {
+        List {
+            Group {
+                Section {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: manga.title).font(.headline).accessibilityAddTraits(.isHeader)
+                        if let authors = manga.authors, !authors.isEmpty {
+                            Text(verbatim: authors.joined(separator: ", ")).font(.subheadline).honbakoPaperInk()
+                        }
+                    }
+                    if let description {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(verbatim: description).font(.subheadline).lineLimit(showsAll ? nil : Self.firstLines)
+                                .accessibilityIdentifier("Honbako.Reader.Description")
+                            if description.count > 240 {
+                                Button(showsAll ? "Show Less" : "Show More") { showsAll.toggle() }
+                                    .font(.subheadline.weight(.medium)).buttonStyle(.borderless)
+                            }
+                        }
+                    }
+                }
+                if model.hasLanguage { Section { language } }
+                if let current = model.currentChapter {
+                    HonbakoReaderActionsView(manga: manga, chapter: current,
+                        chapters: HonbakoChapterLanguage.filter(model.chapters, language: model.currentLanguage),
+                        sourceAvailable: model.context.source != nil, chapterState: chapterState, requestPro: requestPro)
+                }
+            }
+            .honbakoPaperRows()
+        }
+        .disabled(model.committing)
+        .honbakoSoftTopEdge()
+        .honbakoPaperListBackground()
+        .accessibilityIdentifier("Honbako.Reader.Series")
+        .task { await describe() }
+    }
+
+    private func describe() async {
+        guard description == nil, let source = model.context.source else { return }
+        about = try? await source.provider.refreshBook(manga: manga, needsDetails: true, needsChapters: false).description
+    }
 
     @ViewBuilder private var language: some View {
-        if languages.count > 1 || (languages.count == 1 && model.selectedLanguage.isEmpty) {
+        let languages = model.languages
+        if model.choosesLanguage {
             Picker("Language", selection: $model.selectedLanguage) {
                 if model.selectedLanguage.isEmpty { Text(NSLocalizedString("general.unknown")).tag("") }
                 ForEach(languages, id: \.self) { code in
@@ -178,23 +228,9 @@ struct HonbakoReaderSeriesSections: View {
         if let languageNotice = model.languageNotice {
             Text(languageNotice).honbakoPaperInk()
             if let noticeLanguage = model.noticeLanguage {
-                Button("Show Chapters", systemImage: "list.bullet") { context.showChapters(noticeLanguage) }
+                Button("Show Chapters", systemImage: "list.bullet") { showChapters(noticeLanguage) }
                     .accessibilityIdentifier("Honbako.Reader.Language.ShowChapters")
             }
-        }
-    }
-}
-
-struct HonbakoReaderSeriesActions: View {
-    @ObservedObject var model: HonbakoReaderSeriesModel
-    let requestPro: (HonbakoProFeature) -> Void
-
-    var body: some View {
-        if let current = model.currentChapter {
-            HonbakoReaderActionsView(manga: model.context.manga, chapter: current,
-                chapters: HonbakoChapterLanguage.filter(model.chapters, language: model.currentLanguage),
-                sourceAvailable: model.context.source != nil, chapterState: model.chapterState, requestPro: requestPro)
-                .disabled(model.committing)
         }
     }
 }

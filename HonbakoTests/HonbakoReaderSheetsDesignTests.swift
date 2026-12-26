@@ -13,7 +13,7 @@ final class HonbakoReaderSheetsDesignTests: XCTestCase {
     private static var series: HonbakoReaderSeriesContext {
         HonbakoReaderSeriesContext(manga: manga, chapters: chapters, currentKey: "en-book-0",
             source: HonbakoSampleBooks.source, japaneseLearningEnabled: false, canRead: { _ in true },
-            switchLanguage: { _, _, _ in }, showChapters: { _ in })
+            switchLanguage: { _, _, _ in })
     }
 
     func testReaderSheetsRenderOverThePage() async throws {
@@ -49,7 +49,7 @@ final class HonbakoReaderSheetsDesignTests: XCTestCase {
     func testTextReaderSettingsAndPopoversRender() async throws {
         let book = HonbakoReaderSeriesContext(manga: Self.manga, chapters: Self.chapters, currentKey: "en-book-0",
             source: HonbakoSampleBooks.source, japaneseLearningEnabled: nil, canRead: { _ in true },
-            switchLanguage: { _, _, _ in }, showChapters: { _ in })
+            switchLanguage: { _, _, _ in })
         for style in [UIUserInterfaceStyle.light, .dark] {
             let suffix = style == .dark ? "dark" : "light"
             try await render(style: style, name: "text-reader-settings-\(suffix)") {
@@ -62,6 +62,20 @@ final class HonbakoReaderSheetsDesignTests: XCTestCase {
                     source: HonbakoSampleBooks.source, manga: Self.manga,
                     canRead: { _ in true }, select: { _, _ in }, close: {}))
                 host.preferredContentSize = CGSize(width: 340, height: 520)
+                return host
+            }
+            try await render(style: style, name: "chapters-beside-series-\(suffix)", popover: true) {
+                var manga = Self.manga
+                manga.authors = ["Honbako"]
+                manga.description = String(repeating: "A shelf that is never quite full, and the people who come to fill it. ", count: 6)
+                let host = UIHostingController(rootView: HonbakoReaderChaptersView(chapters: Self.chapters,
+                    currentKey: "en-book-0", currentPage: 2, currentTotalPages: 6,
+                    source: HonbakoSampleBooks.source, manga: manga,
+                    series: HonbakoReaderSeriesContext(manga: manga, chapters: Self.chapters, currentKey: "en-book-0",
+                        source: HonbakoSampleBooks.source, japaneseLearningEnabled: nil, canRead: { _ in true },
+                        switchLanguage: { _, _, _ in }),
+                    canRead: { _ in true }, select: { _, _ in }, close: {}))
+                host.preferredContentSize = CGSize(width: 720, height: 520)
                 return host
             }
             try await render(style: style, name: "contents-popover-\(suffix)", popover: true) {
