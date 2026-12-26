@@ -125,7 +125,7 @@ struct HonbakoLibrarySearchView: View {
             }
         } else if let error = store.errorMessage {
             ContentUnavailableView {
-                Label("Search Unavailable", systemImage: "wifi.exclamationmark")
+                Label("Search Unavailable", systemImage: Connection.now == .none ? "wifi.exclamationmark" : "exclamationmark.magnifyingglass")
             } description: { Text(error) }
             actions: { Button("Try Again") { store.search(query: query) } }
         } else {

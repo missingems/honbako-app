@@ -60,7 +60,7 @@ struct HonbakoHomeChipsBar: View, Equatable {
 
     @ViewBuilder private func title(_ chip: HonbakoHomeChip) -> some View {
         HonbakoCappedWidth(maxWidth: longestTitle) {
-            Text(verbatim: chip.title).truncationMode(.tail)
+            Text(verbatim: chip.title).truncationMode(chip.sourceKey == nil ? .tail : .middle)
         }
         .font(.subheadline.weight(.semibold))
         .lineLimit(1)

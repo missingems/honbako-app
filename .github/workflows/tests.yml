@@ -85,6 +85,7 @@ jobs:
           name: products
           path: ${{ runner.temp }}
       - name: Test
+        timeout-minutes: 45
         env:
           PART: ${{ matrix.part }}
         run: |
@@ -111,6 +112,7 @@ jobs:
             -testProductsPath ~/products/"$scheme".xctestproducts \
             -destination "id=$device" \
             -parallel-testing-enabled NO \
+            -collect-test-diagnostics never \
             -resultBundlePath "$RUNNER_TEMP/results.xcresult" \
             "${chosen[@]}"
       - name: How many ran

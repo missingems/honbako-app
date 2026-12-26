@@ -1308,7 +1308,7 @@ final class HonbakoLibraryStore: ObservableObject {
     private func updateErrorMessage() {
         var messages = [libraryError, operationError, searchError].compactMap { $0 }
         if !providerFailures.isEmpty {
-            messages.append(searchResults.isEmpty
+            messages.append(searchResults.isEmpty && Connection.now == .none
                 ? String(localized: "Sources couldn’t be reached. Check your connection and try again.")
                 : String(localized: "Some sources couldn’t be searched."))
         }
