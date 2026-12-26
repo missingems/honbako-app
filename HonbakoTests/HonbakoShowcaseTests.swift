@@ -18,7 +18,7 @@ struct HonbakoProCatalogTests {
         "cloudProgress": ("Honbako/Core/Database/LibraryDatabase.swift", "HonbakoCloudSyncAccess.isAllowed()"),
         "japaneseGuide": ("Honbako/Features/Reader/HonbakoReaderSeriesSettings.swift", "requestPro(.japaneseGuide); return"),
         "offline": ("Honbako/Core/Offline/OfflineKeeper.swift", "() async -> Bool = { await HonbakoProStore.shared.hasPro }"),
-        "chapterAlerts": ("Honbako/Features/Reader/HonbakoReaderActionsView.swift", "guard pro.hasPro else { requestPro(.chapterAlerts); return }"),
+        "chapterAlerts": ("Honbako/Features/Reader/HonbakoReaderActionsView.swift", "!pro.hasPro { requestPro(.chapterAlerts) }"),
         "widgets": ("Honbako/Core/Widgets/Shared/HonbakoReadingTimeWidgetView.swift", "snapshot.hasPro(at: date)"),
         "coverDisplay": ("Honbako/Features/Bookshelf/Components/HonbakoMangaCoverModeControl.swift", "guard choice != .enabled || pro.hasPro else { requestPro(); return }")
     ]

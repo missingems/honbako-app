@@ -202,12 +202,6 @@ struct HonbakoAboutView: View {
                         }
                         .accessibilityIdentifier("Honbako.Settings.WhatsNew")
                     }
-                    if HonbakoChapterAds.shared.offersPrivacyChoices {
-                        Button { HonbakoChapterAds.shared.showPrivacyChoices() } label: {
-                            Label("Ad Privacy Choices", systemImage: "hand.raised")
-                        }
-                        .accessibilityIdentifier("Honbako.Settings.AdPrivacy")
-                    }
                 }
                 HonbakoContactSection()
             }

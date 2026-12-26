@@ -21,7 +21,6 @@
 "general.system" = "系統";
 "general.severalLanguages" = "多種語言";
 "general.myFiles" = "我的檔案";
-
 "error.noResult" = "沒有收到任何內容。";
 "error.notSupported" = "這裡不支援此操作。";
 "error.network" = "連線未成功。";
@@ -31,13 +30,11 @@
 "error.invalidAddress" = "此網址無效。";
 "error.notSignedIn" = "請先登入此伺服器。";
 "error.noServer" = "請先加入伺服器位址。";
-
 "icloud.waiting" = "暫時無法連上 iCloud。更動會先保留在這裡。";
 "icloud.storageFull" = "iCloud 空間已用完。騰出空間後會恢復同步。";
 "icloud.noAccount" = "此裝置尚未登入 iCloud。若要同步，請在「設定」App 中登入。";
 "icloud.unavailableInThisCopy" = "這份 Honbako 未設定 iCloud。";
 "icloud.failed" = "上次同步未完成。內容沒有遺失，稍後會自動重試。";
-
 "backup.restore" = "回復";
 "backup.restore.title" = "要回復此備份嗎？";
 "backup.restore.message" = "書架與閱讀記錄將替換為 %@ 儲存的內容。如果已開啟 iCloud 同步，其他裝置也會隨之更改。";
@@ -47,21 +44,18 @@
 "backup.missingSources.title" = "還缺少一些書源";
 "backup.missingSources.message" = "若要開啟此備份中的所有書籍，請加入以下書源：";
 "backup.part.library" = "書架";
-
 "alerts.oneChapter" = "有一個新章節可以閱讀";
 "alerts.manyChapters" = "有 %d 個新章節可以閱讀";
 "alerts.severalBooks.title" = "書架有更新";
 "alerts.severalBooks.message" = "%d 部作品更新了章節";
 "alerts.off.title" = "通知已關閉";
 "alerts.off.message" = "想收到新章節提醒，請在「設定」App 中開啟 Honbako 的通知。";
-
 "downloads.title" = "正在儲存章節";
 "downloads.wifiOnly" = "只使用 Wi-Fi";
 "downloads.removeWhenRead" = "讀完後移除章節";
 "downloads.singleFile" = "每章存成一個檔案";
 "downloads.severalPages" = "同時取得多頁";
 "downloads.background" = "在背景繼續";
-
 "reader.settings" = "閱讀選項";
 "reader.readingMode" = "閱讀模式";
 "reader.usualDirection" = "閱讀方向";
@@ -108,7 +102,6 @@
 "reader.panelPosition" = "第 %ld 格，共 %ld 格";
 "reader.widePages.whole" = "保持整頁";
 "reader.widePages.split" = "分成兩頁";
-
 "import.title" = "加入檔案";
 "import.failed.title" = "無法加入此檔案";
 "import.failed.message" = "請選擇內含圖片的 CBZ 或 ZIP 檔案，或 EPUB 書籍。";
@@ -136,7 +129,6 @@
 "import.error.numberTaken" = "此系列已有該章節。";
 "import.error.noSeriesTitle" = "請為系列命名。";
 "import.error.seriesTitleTaken" = "已有同名系列。";
-
 "server.komga" = "Komga";
 "server.kavita" = "Kavita";
 "server.suwayomi" = "Suwayomi";
@@ -170,13 +162,11 @@
 "signIn.web.trust" = "此書源可以使用該頁面的登入資訊和 Cookie。請只在信任它時繼續。";
 "signIn.failed.title" = "無法登入";
 "signIn.failed.message" = "請檢查輸入的內容，然後再試一次。";
-
 "source.settings" = "書源選項";
 "source.clearCache" = "清除已儲存的網頁資料";
 "source.clearCache.message" = "下次開啟此書源的頁面時，可能會慢一些。";
 "source.reset" = "回復初始選項";
 "source.reset.message" = "您對 %@ 所做的更動都會還原。";
-
 "home.keepReading" = "接著讀";
 "home.upNext" = "接下來讀";
 "home.newBooks" = "新書籍";
@@ -186,7 +176,6 @@
 "home.moreOfGenre" = "更多%@";
 "home.oneBook" = "1 本";
 "home.manyBooks" = "%@ 本";
-
 "filter.author" = "作者";
 "filter.author.hint" = "作者姓名";
 "filter.artist" = "繪者";
@@ -207,7 +196,6 @@
 "rating.everyone" = "適合所有人";
 "rating.someMature" = "含少量成人內容";
 "rating.adults" = "僅限成人";
-
 "sort.title" = "排序";
 "sort.name" = "名稱";
 "sort.seriesTitle" = "標題";
@@ -225,7 +213,6 @@
 "sort.bookCount" = "書籍數量";
 "sort.unreadCount" = "未讀章節數";
 "sort.chapterCount" = "章節數量";
-
 "status.title" = "出版狀態";
 "status.ongoing" = "連載中";
 "status.complete" = "已完結";
@@ -234,14 +221,12 @@
 "status.stopped" = "已停刊";
 "status.licensed" = "已授權";
 "status.fullyPublished" = "出版完畢";
-
 "progress.reading" = "正在閱讀";
 "progress.toRead" = "想讀";
 "progress.finished" = "已讀完";
 "progress.paused" = "暫停";
 "progress.stopped" = "不再讀";
 "progress.again" = "重讀中";
-
 "This site’s security check blocked your server, so it can’t be read there." = "此網站的安全檢查封鎖了你的伺服器，因此無法在此閱讀。";
 "Next Panel" = "下一格";
 "Previous Panel" = "上一格";
@@ -252,7 +237,6 @@
 "Stop Panel by Panel" = "停止逐格閱讀";
 "Panel by Panel stopped" = "已停止逐格閱讀";
 "Tap the sides to move. Pinch to stop." = "點一下兩側移動，捏合停止。";
-
 "Finished" = "已讀完";
 "Ongoing" = "連載中";
 "Completed" = "已讀完";
@@ -371,7 +355,6 @@
 "Cancel Download" = "取消下載";
 "Download Failed" = "下載失敗";
 "Notifications" = "通知";
-
 "Pg %lld" = "第 %lld 頁";
 "Date Unavailable" = "發行日期未知";
 "Downloading %lld Chapters" = "正在下載 %lld 章";
@@ -441,32 +424,24 @@
 "No chapter in your reading language could be opened." = "沒有能以你的閱讀語言打開的章節。";
 "Couldn’t Open This Book" = "無法打開這本書";
 "Something went wrong. Try again in a moment." = "發生問題。請稍後再試一次。";
-
 "On This Device" = "在此裝置上";
 "This device" = "此裝置";
 "Downloading Chapter" = "正在下載章節";
 "%lld/%lld" = "%lld/%lld";
-
 "%@ per month" = "每月 %@";
 "Subscribe" = "訂閱";
 "Manage Subscription" = "管理訂閱";
 "Terms of Use" = "使用條款";
 "Tracking" = "追蹤";
-
 "Close Book" = "闔上書本";
 "Chapters and Language" = "章節與語言";
 "Loading pages…" = "正在載入頁面…";
-
 "·" = "·";
-
 "Chapter Read" = "已讀";
-
 "Chapter %@ End" = "第%@話 完";
 "Library" = "書庫";
 "Show Manga Cover" = "顯示漫畫封面";
-
 "Privacy Policy" = "隱私權政策";
-
 "Honbako.Library.Empty.Title" = "書庫已準備就緒";
 "Honbako.Library.Empty.Detail" = "在搜尋中找到作品並加入書庫，即可開始閱讀。";
 "Honbako.Library.Hidden.Title" = "已隱藏讀完的作品";
@@ -474,7 +449,6 @@
 "Honbako.Library.ShowFinished" = "顯示已讀完的作品";
 "Honbako.Library.FindBooks" = "尋找作品";
 "Search Manga" = "搜尋漫畫";
-
 "Romaji on Page" = "在頁面上顯示羅馬字";
 "Hear the pronunciation or reveal a translation" = "聽發音或顯示譯文";
 "Enter Japanese text" = "輸入日語文字";
@@ -497,17 +471,14 @@
 "Translate when you’re ready to check your understanding. Apple may ask to download Japanese and %@ language support. Short phrases can lose context." = "準備好檢查理解程度時，再查看翻譯。Apple 可能會提示下載日語和%@語言支援。短句翻譯可能缺少語境。";
 "Meaning" = "含義";
 "Translation couldn’t finish. Check language downloads and try again. You can keep using the reading and pronunciation tools." = "翻譯未能完成。請檢查語言下載後重試。你仍可繼續使用讀音和發音功能。";
-
 "Reading Unavailable" = "暫無讀音";
 "Hear or translate this word" = "聆聽或翻譯這個詞";
 "Whole Phrase" = "整句";
 "Selected Word" = "所選詞語";
 "Tap a word to hear or translate it. Choose Whole Phrase for the full sentence." = "輕點詞語可聆聽發音或翻譯。選擇「整句」查看完整句子。";
-
 "Created by @nsjunxiu" = "由 @nsjunxiu 製作";
 "Support Email" = "支援信箱";
 "Website" = "網站";
-
 "another device" = "另一部裝置";
 "Connected with your other devices" = "已與你的其他裝置連線";
 "Remote MCP enabled" = "已啟用遠端 MCP";
@@ -631,6 +602,8 @@
 "Change Library" = "變更書架";
 "Manage Sources" = "管理書源";
 "Annotate Manga Pages" = "標註漫畫頁面";
+"Open and Organize Books" = "開啟和整理書籍";
+"Open and Organize Books lets an AI open a book, change read marks and tags, and save or remove downloads without asking each time." = "開啟「開啟和整理書籍」後，AI 可以開啟書籍、更改已讀標記和標籤，以及儲存或移除下載項目，不必每次詢問。";
 "MCP Permissions" = "MCP 權限";
 "Share with Your AI?" = "要與你的 AI 分享嗎？";
 "Continue" = "繼續";
@@ -721,9 +694,7 @@
 "Buy Lifetime for %@" = "以 %@ 購買永久版";
 "Pay once and keep Pro. Your subscription keeps renewing until you cancel it in your Apple Account." = "付款一次，永久使用 Pro。在你到 Apple 帳號中取消之前，訂閱仍會繼續續訂。";
 "%@ per year" = "每年 %@";
-
 "Extensions" = "擴充功能";
-
 "Requested by your AI" = "來自你的 AI 的請求";
 "Source change requested by your AI" = "你的 AI 請求變更來源";
 "Not Now" = "以後";
@@ -749,7 +720,6 @@
 "Honbako.Push.WaitingTitle" = "你的 AI 正在等待 Honbako";
 "Honbako.Push.Waiting" = "打開 Honbako，讓你的 AI 繼續。";
 "Honbako.Push.StillWaiting" = "仍有請求在等待。打開 Honbako 核准或拒絕。";
-
 "New Chapters" = "新章節";
 "New chapters in your library. Requires Honbako Pro." = "書架中的新章節。需要 Honbako Pro。";
 "Reading Time" = "閱讀時間";
@@ -785,7 +755,7 @@
 "AI apps using the current address stop working until you give them the new one." = "使用目前位址的 AI App 將停止運作，直到你提供新位址。";
 "Last AI Request" = "最近一次 AI 請求";
 "Paste this address into an AI app on this Wi-Fi, such as Grok Build, Claude Code or Cursor. It includes a private key: anyone with it on this Wi-Fi can use the permissions below. The address can change when you switch networks." = "將此位址貼到同一 Wi-Fi 上的 AI App，例如 Grok Build、Claude Code 或 Cursor。位址包含私密金鑰：在此 Wi-Fi 上擁有該位址的任何人都能使用下方的權限。切換網路時位址可能會改變。";
-"Use Remote Instead" = "改用遠端";
+"Turning this on replaces the connection to your Mac." = "開啟後會取代與 Mac 的連線。";
 "Cloud AI apps such as Grok Bot connect from their own servers and can’t reach this iPhone. They need Remote, which turns off hosting on this iPhone." = "Grok Bot 等雲端 AI App 從其自己的伺服器連線，無法連到這部 iPhone。它們需要使用遠端，而改用遠端會關閉這部 iPhone 上的託管。";
 "Join a Wi-Fi network to connect your AI" = "連接 Wi-Fi 網路以連接你的 AI";
 "Ready on Wi-Fi" = "已在 Wi-Fi 上就緒";
@@ -802,7 +772,6 @@
 "Online Sources" = "線上書源";
 "No %@" = "沒有 %@";
 "Nothing in your library matches this format." = "書庫中沒有此格式的書籍。";
-
 "Add an Extension Repository" = "加入擴充功能存放庫";
 "Search finds manga through extensions. Paste a repository link you trust; links usually end in index.min.json, index.pb or repo.json." = "搜尋會透過擴充功能尋找漫畫。請貼上你信任的存放庫連結；連結通常以 index.min.json、index.pb 或 repo.json 結尾。";
 "Recent" = "最近";
@@ -821,7 +790,6 @@
 "Repository added" = "已加入存放庫";
 "Repository removed" = "已移除存放庫";
 "Repositories refreshed" = "已重新整理存放庫";
-
 "Welcome to %@" = "歡迎使用 %@";
 "Your Own Library" = "你自己的書庫";
 "Import from Files, connect your own server, or add a source you own." = "從「檔案」匯入、連接你自己的伺服器，或加入你自己擁有的來源。";
@@ -832,7 +800,6 @@
 "Connect your AI through MCP to explore your library and explain the page you’re on." = "透過 MCP 連接你的 AI，瀏覽你的書庫並解釋目前頁面。";
 "Read Japanese" = "閱讀日文";
 "See readings over Japanese words, then tap one to hear or translate it." = "在日文單字上方顯示讀音，點一下即可聆聽或翻譯。";
-
 "%@ couldn’t add this repository: %@" = "%@ 無法加入此存放庫：%@";
 "%@, page %lld" = "%@，第 %lld 頁";
 "+%lld" = "+%lld";
@@ -904,6 +871,11 @@
 "Not supported" = "不支援";
 "Only this change will be applied. Repository extensions run on the selected Suwayomi server. Approve only repositories and extensions you trust. Removing a source can prevent its books from opening." = "只會套用此項變更。存放庫中的擴充功能會在所選的 Suwayomi 伺服器上執行，請僅核准你信任的存放庫和擴充功能。移除書源後，其書籍可能無法開啟。";
 "Open-Source Licenses" = "開放原始碼授權";
+"Swift Packages" = "Swift 套件";
+"App Libraries" = "App 使用的程式庫";
+"Source Code and Credits" = "原始碼與致謝";
+"Additional Permission" = "附加授權";
+"GNU General Public License" = "GNU General Public License";
 "OpenJDK Class Library" = "OpenJDK 類別庫";
 "Our Changes" = "我們的變更";
 "Popular" = "熱門";
@@ -926,6 +898,7 @@
 "This repository has no extensions." = "此存放庫中沒有擴充功能。";
 "This repository’s list of extensions couldn’t be read." = "無法讀取此存放庫的擴充功能列表。";
 "This site’s Cloudflare check didn’t pass. Try again, or try another network." = "此網站的 Cloudflare 檢查未通過。請再試一次，或換用其他網路。";
+"This source only works in a web browser, so Honbako can’t read it." = "此來源只能在網頁瀏覽器中使用，Honbako 無法讀取。";
 "Toggle Reader Controls" = "切換閱讀器控制項";
 "Turn Off" = "關閉";
 "Update" = "更新";
@@ -938,20 +911,16 @@
 "v%@" = "v%@";
 "v%lld · %@" = "v%lld · %@";
 "zlib" = "zlib";
-
 "Fix Missing Pages" = "修復缺少的頁面";
 "Checking downloaded chapters for missing pages…" = "正在檢查已下載章節是否缺頁…";
 "Downloading 1 chapter again with all its pages." = "正在重新下載 1 個章節的全部頁面。";
 "Downloading %lld chapters again with all their pages." = "正在重新下載 %lld 個章節的全部頁面。";
 "No downloaded chapters are missing pages." = "已下載的章節沒有缺頁。";
 "Couldn’t reach the source to check. Connect to the internet and try again." = "無法連線來源進行檢查。請連上網際網路後再試一次。";
-
 "This chapter couldn’t be loaded." = "無法載入此章節。";
 "You’re offline." = "你已離線。";
 "The source took too long to respond." = "來源回應時間過長。";
-
 "Copy Download Report" = "拷貝下載報告";
-
 "Tags" = "標籤";
 "Sources" = "書源";
 "Show Sidebar" = "顯示側邊欄";
@@ -979,19 +948,16 @@
 "Touch and hold a book’s cover, then choose Tags to add it here." = "按住書籍封面，然後選擇「標籤」即可將其加入這裡。";
 "No books with this tag match the format you chose." = "帶有此標籤的書籍中沒有符合所選格式的。";
 "Sort By" = "排序方式";
-
 "Status" = "狀態";
 "Get Honbako Pro" = "取得 Honbako Pro";
 "Repositories" = "存放庫";
 "Connected · %lld ms" = "已連線 · %lld 毫秒";
 "Servers" = "伺服器";
-
 "Honbako.ExtensionTerms.Rights" = "請只加入、只閱讀你在所在地區有權使用的存放庫和內容。";
 "Honbako.ExtensionTerms.Responsibility" = "Honbako 不提供、不審核也不認可任何存放庫及其來源連結的內容。你需要為自己加入的內容負責。";
 "Honbako.ExtensionTerms.Footer" = "點一下「同意」即表示你同意下方的使用條款和版權政策。";
 "Agree" = "同意";
 "Copyright Policy" = "版權政策";
-
 "Honbako.Settings.Section.Reading" = "閱讀";
 "Shows the cover on the outer display while you read. This uses the camera; no photos or video are recorded or saved. Each manga can override this in its Cover Mode menu." = "閱讀時在外螢幕顯示封面。這會使用相機，但不會錄製或儲存照片和影片。每部漫畫都可在其「封面模式」選單中另行設定。";
 "Import adds CBZ, ZIP and EPUB files from the Files app." = "從「檔案」App 匯入 CBZ、ZIP 和 EPUB 檔案。";
@@ -1025,7 +991,6 @@
 "Reading Time · Small and medium" = "閱讀時間 · 小型和中型";
 "New Chapters · Medium and large" = "新章節 · 中型和大型";
 "Reading Time counts your saved reading sessions. New Chapters updates when Honbako checks your library, so it can lag." = "「閱讀時間」統計已儲存的閱讀工作階段。「新章節」會在 Honbako 檢查書架時更新，因此可能有延遲。";
-
 "Agree to the extension terms before you add a repository or install an extension." = "加入存放庫或安裝擴充功能前，請先同意擴充功能條款。";
 "This link uses http. Honbako adds repositories only from https links." = "此連結使用 http。Honbako 只能透過 https 連結加入存放庫。";
 "This extension’s file isn’t offered over https, so it can’t be installed." = "此擴充功能的檔案未透過 https 提供，因此無法安裝。";
@@ -1042,10 +1007,8 @@
 "Install “%@” Again?" = "要重新安裝「%@」嗎？";
 "This book’s source isn’t installed. Honbako can install its extension again from a repository you added: %@ (%@)." = "這本書的書源尚未安裝。Honbako 可以從你加入的存放庫重新安裝其擴充功能：%1$@（%2$@）。";
 "Show Repositories" = "顯示存放庫";
-
 "This extension isn’t available in Honbako." = "此擴充功能在 Honbako 中無法使用。";
 "This source isn’t available in Honbako." = "此書源在 Honbako 中無法使用。";
-
 "This extension tried to do something Honbako doesn’t allow, so the request was stopped." = "此擴充功能嘗試執行 Honbako 不允許的操作，要求已停止。";
 "The extension took too long to answer. Try again." = "擴充功能回應時間過長。請再試一次。";
 "Extensions can’t run safely in this version of Honbako. Update Honbako and try again." = "此版本的 Honbako 無法安全執行擴充功能。請更新 Honbako 後再試一次。";
@@ -1053,7 +1016,6 @@
 "Turn it on to browse this source." = "開啟後即可瀏覽此來源。";
 "No Books Here" = "這裡沒有書籍";
 "This source didn’t list any books." = "此來源未列出任何書籍。";
-
 "No Results" = "沒有結果";
 "Nothing here matches these filters." = "沒有符合這些篩選條件的內容。";
 "Nothing here matches “%@”." = "沒有與「%@」相符的內容。";
@@ -1085,7 +1047,6 @@
 "Shows every book in your library." = "顯示書庫中的所有書籍。";
 "Shows only your books with this tag." = "只顯示帶有此標籤的書籍。";
 "Shows books from this source." = "顯示來自此來源的書籍。";
-
 "Try Free" = "免費試用";
 "Monthly" = "月費";
 "Yearly" = "年費";
@@ -1126,7 +1087,6 @@
 "Install 1 Extension from Your Other Devices" = "安裝其他裝置上的 1 個擴充功能";
 "Install %lld Extensions from Your Other Devices" = "安裝其他裝置上的 %lld 個擴充功能";
 "This extension is no longer in its repository." = "此擴充功能已不在其存放庫中。";
-
 "What are extensions and repositories?" = "什麼是擴充功能和存放庫？";
 "An extension adds a source to Search, so you can find and read its titles in Honbako." = "擴充功能會在「搜尋」中加入一個來源，讓你在 Honbako 中尋找並閱讀其中的作品。";
 "A repository is a list of extensions that someone shares as a link. You add the link, then choose which extensions to install." = "存放庫是別人以連結形式分享的擴充功能列表。加入連結後，再選擇要安裝的擴充功能。";
@@ -1169,6 +1129,23 @@
 "Ad" = "廣告";
 "Remove Ads with Pro" = "升級 Pro 移除廣告";
 "Ad Privacy Choices" = "廣告隱私選項";
+"Your Data" = "你的資料";
+"Linked to You" = "與你連結的資料";
+"Not Linked to You" = "未與你連結的資料";
+"Not Collected" = "不收集的資料";
+"Ads" = "廣告";
+"Remote MCP" = "遠端 MCP";
+"Purchases" = "購買項目";
+"Diagnostics" = "診斷";
+"Library and Reading" = "書庫與閱讀";
+"Sources and Servers" = "來源與伺服器";
+"To show ads, Google receives an identifier for your device, your rough location, and which ads you see or tap. Ads aren’t personalized. Honbako Pro has no ads." = "為了顯示廣告，Google 會收到你的裝置識別碼、大略位置，以及你看到或點按的廣告。廣告不會個人化。Honbako Pro 沒有廣告。";
+"If you connect an AI remotely, Honbako’s server keeps an ID and notification token for this device, Apple’s record of your app download, and a copy of what you allow in MCP Permissions: your book list, sources, reading place, and what the AI asks for. Local MCP doesn’t use the server." = "如果你從遠端連接 AI，Honbako 的伺服器會保存此裝置的 ID 和通知權杖、Apple 提供的 App 下載記錄，以及你在「MCP 權限」中允許的內容的副本：書籍列表、來源、閱讀位置和 AI 要求的內容。本機 MCP 不使用伺服器。";
+"RevenueCat checks Honbako Pro purchases using a random ID." = "RevenueCat 使用隨機 ID 確認 Honbako Pro 的購買。";
+"Google receives how well ads load and any errors they have." = "Google 會收到廣告的載入情況和發生的錯誤。";
+"Without Remote MCP, your books, reading history, tags, and downloads stay on this device." = "不使用遠端 MCP 時，你的書籍、閱讀記錄、標籤和下載項目都留在此裝置上。";
+"If it’s on, a copy is kept in your own iCloud. Honbako can’t see it." = "開啟後，副本會保存在你自己的 iCloud 中。Honbako 無法查看。";
+"Honbako asks the ones you add directly. Like any website, they see your requests." = "Honbako 會直接存取你加入的來源和伺服器。如同任何網站，它們看得到你的請求。";
 "No Ads" = "無廣告";
 "Chapters run on into the next with nothing in between." = "章節之間沒有間隔，直接接著讀下一章。";
 "Without Pro, an ad appears after some chapters. With Pro there are none, anywhere in Honbako." = "沒有 Pro 時，部分章節結束後會出現廣告。有了 Pro，Honbako 裡不會有任何廣告。";
@@ -1188,7 +1165,6 @@
 "Every connected device stops sharing with your AI, and every AI connection is removed. You can connect again later." = "所有已連接的裝置將停止與 AI 共享，所有 AI 連線也會被移除。你之後可以重新連接。";
 "One AI connection covers up to five of your devices. Swipe to remove one. Disconnect All Devices also removes every AI connection." = "一個 AI 連線最多可涵蓋你的五部裝置。滑動即可移除。「中斷所有裝置的連線」也會移除所有 AI 連線。";
 "Buy Once for %@" = "%@ 一次買斷";
-
 "Appearance" = "外觀";
 "Automatic" = "自動";
 "Light" = "淺色";
@@ -1206,7 +1182,6 @@
 "Honbako takes its color from the book you read last." = "Honbako 會換上你最近所讀那本書的顏色。";
 "Remove from Library?" = "從書架移除？";
 "Its downloads will be deleted too." = "下載內容也會一併刪除。";
-
 "Contents" = "目錄";
 "Untitled" = "無標題";
 "Import" = "匯入";
@@ -1224,7 +1199,6 @@
 "To be reminded of updates, turn on notifications for Honbako in the Settings app." = "要接收更新提醒，請在「設定」App 中開啟 Honbako 的通知。";
 "%lld extensions can be updated." = "有 %lld 個擴充功能可以更新。";
 "Each extension is made and updated by its author, not by Honbako. If one stops working, look for an update in Extensions, or ask its author for help." = "每個擴充功能都由其作者製作和更新，與 Honbako 無關。如果某個擴充功能無法使用，請在「擴充功能」中尋找更新，或向其作者求助。";
-
 "Your AI Can Read" = "你的 AI 可以讀取";
 "Your AI Can Change" = "你的 AI 可以變更";
 "Adding or removing books and changing sources also need your approval each time." = "加入或移除書籍以及變更書源，每次還需要你核准。";

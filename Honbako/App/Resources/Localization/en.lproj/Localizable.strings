@@ -21,7 +21,6 @@
 "general.system" = "System";
 "general.severalLanguages" = "Several languages";
 "general.myFiles" = "My files";
-
 "error.noResult" = "Nothing came back.";
 "error.notSupported" = "This isn’t supported here.";
 "error.network" = "The connection didn’t work.";
@@ -31,13 +30,11 @@
 "error.invalidAddress" = "This address isn’t valid.";
 "error.notSignedIn" = "Sign in to this server first.";
 "error.noServer" = "Add a server address first.";
-
 "icloud.waiting" = "iCloud can’t be reached right now. Changes are kept here until it can.";
 "icloud.storageFull" = "There’s no room left in iCloud. Sync resumes when you make some space.";
 "icloud.noAccount" = "This device isn’t signed in to iCloud. Sign in from the Settings app to sync.";
 "icloud.unavailableInThisCopy" = "This copy of Honbako isn’t set up for iCloud.";
 "icloud.failed" = "The last sync didn’t finish. Nothing is lost, and it will run again by itself.";
-
 "backup.restore" = "Restore";
 "backup.restore.title" = "Restore this backup?";
 "backup.restore.message" = "Your library and reading history will be replaced with what was saved on %@. If iCloud sync is on, your other devices change too.";
@@ -47,21 +44,18 @@
 "backup.missingSources.title" = "Some sources aren’t here yet";
 "backup.missingSources.message" = "To open every book in this backup, add these sources:";
 "backup.part.library" = "Library";
-
 "alerts.oneChapter" = "A new chapter is ready to read";
 "alerts.manyChapters" = "%d new chapters are ready to read";
 "alerts.severalBooks.title" = "New in your library";
 "alerts.severalBooks.message" = "New chapters for %d books";
 "alerts.off.title" = "Notifications are off";
 "alerts.off.message" = "To hear about new chapters, turn on notifications for Honbako in the Settings app.";
-
 "downloads.title" = "Saving chapters";
 "downloads.wifiOnly" = "Wait for Wi-Fi";
 "downloads.removeWhenRead" = "Remove chapters once read";
 "downloads.singleFile" = "Store each chapter as one file";
 "downloads.severalPages" = "Fetch several pages at once";
 "downloads.background" = "Keep going in the background";
-
 "reader.settings" = "Reading Options";
 "reader.readingMode" = "Reading Mode";
 "reader.usualDirection" = "Reading Direction";
@@ -108,7 +102,6 @@
 "reader.panelPosition" = "Panel %ld of %ld";
 "reader.widePages.whole" = "Keep Whole";
 "reader.widePages.split" = "Split in Two";
-
 "import.title" = "Add a file";
 "import.failed.title" = "Couldn’t add this file";
 "import.failed.message" = "Choose a CBZ or ZIP file with pictures inside, or an EPUB book.";
@@ -136,7 +129,6 @@
 "import.error.numberTaken" = "This series already has that chapter.";
 "import.error.noSeriesTitle" = "Give the series a name.";
 "import.error.seriesTitleTaken" = "You already have a series with this name.";
-
 "server.komga" = "Komga";
 "server.kavita" = "Kavita";
 "server.suwayomi" = "Suwayomi";
@@ -170,13 +162,11 @@
 "signIn.web.trust" = "This source can use the sign-in and cookies from the page. Go on only if you trust it.";
 "signIn.failed.title" = "Couldn’t sign in";
 "signIn.failed.message" = "Check what you typed, then try again.";
-
 "source.settings" = "Source options";
 "source.clearCache" = "Clear stored web data";
 "source.clearCache.message" = "Pages from this source may take longer to open the next time.";
 "source.reset" = "Restore original options";
 "source.reset.message" = "Everything you changed for %@ goes back to how it was.";
-
 "home.keepReading" = "Pick up where you left off";
 "home.upNext" = "Up next";
 "home.newBooks" = "New books";
@@ -186,7 +176,6 @@
 "home.moreOfGenre" = "More %@";
 "home.oneBook" = "1 book";
 "home.manyBooks" = "%@ books";
-
 "filter.author" = "Author";
 "filter.author.hint" = "Who wrote it";
 "filter.artist" = "Artist";
@@ -207,7 +196,6 @@
 "rating.everyone" = "For everyone";
 "rating.someMature" = "Some mature content";
 "rating.adults" = "Adults only";
-
 "sort.title" = "Order";
 "sort.name" = "Name";
 "sort.seriesTitle" = "Title";
@@ -225,7 +213,6 @@
 "sort.bookCount" = "Number of books";
 "sort.unreadCount" = "Chapters left to read";
 "sort.chapterCount" = "Number of chapters";
-
 "status.title" = "Publication";
 "status.ongoing" = "Ongoing";
 "status.complete" = "Complete";
@@ -234,22 +221,18 @@
 "status.stopped" = "Discontinued";
 "status.licensed" = "Licensed";
 "status.fullyPublished" = "Fully published";
-
 "progress.reading" = "Reading now";
 "progress.toRead" = "To read";
 "progress.finished" = "Finished";
 "progress.paused" = "On hold";
 "progress.stopped" = "Stopped";
 "progress.again" = "Reading again";
-
 "This site’s security check blocked your server, so it can’t be read there." = "This site’s security check blocked your server, so it can’t be read there.";
-
 "Next Panel" = "Next Panel";
 "Previous Panel" = "Previous Panel";
 "Pinch to see the whole page" = "Pinch to see the whole page";
 "Tap the left side for the next panel and the right side for the previous one. Pinch to see the whole page." = "Tap the left side for the next panel and the right side for the previous one. Pinch to see the whole page.";
 "Tap the right side for the next panel and the left side for the previous one. Pinch to see the whole page." = "Tap the right side for the next panel and the left side for the previous one. Pinch to see the whole page.";
-
 "Finished" = "Finished";
 "Ongoing" = "Ongoing";
 "Completed" = "Completed";
@@ -372,7 +355,6 @@
 "Cancel Download" = "Cancel Download";
 "Download Failed" = "Download Failed";
 "Notifications" = "Notifications";
-
 "Pg %lld" = "Pg %lld";
 "Date Unavailable" = "Date Unavailable";
 "Downloading %lld Chapters" = "Downloading %lld Chapters";
@@ -470,30 +452,23 @@
 "No chapter in your reading language could be opened." = "No chapter in your reading language could be opened.";
 "Couldn’t Open This Book" = "Couldn’t Open This Book";
 "Something went wrong. Try again in a moment." = "Something went wrong. Try again in a moment.";
-
 "On This Device" = "On This Device";
 "This device" = "This device";
 "Downloading Chapter" = "Downloading Chapter";
 "%lld/%lld" = "%lld/%lld";
-
 "%@ per month" = "%@ per month";
 "Subscribe" = "Subscribe";
 "Manage Subscription" = "Manage Subscription";
 "Terms of Use" = "Terms of Use";
 "Tracking" = "Tracking";
-
 "Close Book" = "Close Book";
 "Chapters and Language" = "Chapters and Language";
 "Loading pages…" = "Loading pages…";
-
 "·" = "·";
-
 "Chapter Read" = "Read";
-
 "Chapter %@ End" = "Chapter %@ End";
 "Library" = "Library";
 "Show Manga Cover" = "Show Manga Cover";
-
 "Privacy Policy" = "Privacy Policy";
 "Not connected" = "Not connected";
 "Paused in previews" = "Paused in previews";
@@ -530,7 +505,6 @@
 "Companion unavailable — waiting to reconnect" = "Companion unavailable — waiting to reconnect";
 "Requests are waiting for your approval" = "Requests are waiting for your approval";
 "Source change" = "Source change";
-
 "Honbako.Library.Empty.Title" = "Your library is ready";
 "Honbako.Library.Empty.Detail" = "Find a book in Search and add it to your library to start reading.";
 "Honbako.Library.Hidden.Title" = "Finished books are hidden";
@@ -538,7 +512,6 @@
 "Honbako.Library.ShowFinished" = "Show Finished Books";
 "Honbako.Library.FindBooks" = "Find Books";
 "Search Manga" = "Search Manga";
-
 "Romaji on Page" = "Romaji on Page";
 "Hear the pronunciation or reveal a translation" = "Hear the pronunciation or reveal a translation";
 "Enter Japanese text" = "Enter Japanese text";
@@ -561,17 +534,14 @@
 "Translate when you’re ready to check your understanding. Apple may ask to download Japanese and %@ language support. Short phrases can lose context." = "Translate when you’re ready to check your understanding. Apple may ask to download Japanese and %@ language support. Short phrases can lose context.";
 "Meaning" = "Meaning";
 "Translation couldn’t finish. Check language downloads and try again. You can keep using the reading and pronunciation tools." = "Translation couldn’t finish. Check language downloads and try again. You can keep using the reading and pronunciation tools.";
-
 "Reading Unavailable" = "Reading Unavailable";
 "Hear or translate this word" = "Hear or translate this word";
 "Whole Phrase" = "Whole Phrase";
 "Selected Word" = "Selected Word";
 "Tap a word to hear or translate it. Choose Whole Phrase for the full sentence." = "Tap a word to hear or translate it. Choose Whole Phrase for the full sentence.";
-
 "Created by @nsjunxiu" = "Created by @nsjunxiu";
 "Support Email" = "Support Email";
 "Website" = "Website";
-
 "Requested by your AI" = "Requested by your AI";
 "Source change requested by your AI" = "Source change requested by your AI";
 "Not Now" = "Not Now";
@@ -606,7 +576,6 @@
 "Honbako couldn’t apply this source change. Check Sources: part of it may already have been applied." = "Honbako couldn’t apply this source change. Check Sources: part of it may already have been applied.";
 "Honbako couldn’t finish this request. Check your library: some books may already have changed." = "Honbako couldn’t finish this request. Check your library: some books may already have changed.";
 "Only this change will be applied. Repository extensions run on this device. Approve only repositories and extensions you trust. Removing a source can prevent its books from opening." = "Only this change will be applied. Repository extensions run on this device. Approve only repositories and extensions you trust. Removing a source can prevent its books from opening.";
-
 "Add an Extension Repository" = "Add an Extension Repository";
 "Search finds manga through extensions. Paste a repository link you trust; links usually end in index.min.json, index.pb or repo.json." = "Search finds manga through extensions. Paste a repository link you trust; links usually end in index.min.json, index.pb or repo.json.";
 "Recent" = "Recent";
@@ -626,7 +595,6 @@
 "Repository removed" = "Repository removed";
 "Repositories refreshed" = "Repositories refreshed";
 "Get Started" = "Get Started";
-
 "Welcome to %@" = "Welcome to %@";
 "Your Own Library" = "Your Own Library";
 "Import from Files, connect your own server, or add a source you own." = "Import from Files, connect your own server, or add a source you own.";
@@ -637,26 +605,21 @@
 "Connect your AI through MCP to explore your library and explain the page you’re on." = "Connect your AI through MCP to explore your library and explain the page you’re on.";
 "Read Japanese" = "Read Japanese";
 "See readings over Japanese words, then tap one to hear or translate it." = "See readings over Japanese words, then tap one to hear or translate it.";
-
 "Fix Missing Pages" = "Fix Missing Pages";
 "Checking downloaded chapters for missing pages…" = "Checking downloaded chapters for missing pages…";
 "Downloading 1 chapter again with all its pages." = "Downloading 1 chapter again with all its pages.";
 "Downloading %lld chapters again with all their pages." = "Downloading %lld chapters again with all their pages.";
 "No downloaded chapters are missing pages." = "No downloaded chapters are missing pages.";
 "Couldn’t reach the source to check. Connect to the internet and try again." = "Couldn’t reach the source to check. Connect to the internet and try again.";
-
 "This chapter couldn’t be loaded." = "This chapter couldn’t be loaded.";
 "You’re offline." = "You’re offline.";
 "The source took too long to respond." = "The source took too long to respond.";
-
 "Copy Download Report" = "Copy Download Report";
 "1 page" = "1 page";
 "Sort By" = "Sort By";
-
 "Honbako.ExtensionTerms.Rights" = "Add only repositories, and read only content, that you have the right to use where you live.";
 "Honbako.ExtensionTerms.Responsibility" = "Honbako doesn’t provide, review or endorse any repository or what its sources link to. You’re responsible for what you add.";
 "Honbako.ExtensionTerms.Footer" = "By tapping Agree, you agree to the Terms of Use and Copyright Policy below.";
-
 "Honbako.Settings.Section.Reading" = "Reading";
 "Shows the cover on the outer display while you read. This uses the camera; no photos or video are recorded or saved. Each manga can override this in its Cover Mode menu." = "Shows the cover on the outer display while you read. This uses the camera; no photos or video are recorded or saved. Each manga can override this in its Cover Mode menu.";
 "Import adds CBZ, ZIP and EPUB files from the Files app." = "Import adds CBZ, ZIP and EPUB files from the Files app.";
@@ -690,7 +653,6 @@
 "Reading Time · Small and medium" = "Reading Time · Small and medium";
 "New Chapters · Medium and large" = "New Chapters · Medium and large";
 "Reading Time counts your saved reading sessions. New Chapters updates when Honbako checks your library, so it can lag." = "Reading Time counts your saved reading sessions. New Chapters updates when Honbako checks your library, so it can lag.";
-
 "Agree to the extension terms before you add a repository or install an extension." = "Agree to the extension terms before you add a repository or install an extension.";
 "This link uses http. Honbako adds repositories only from https links." = "This link uses http. Honbako adds repositories only from https links.";
 "This extension’s file isn’t offered over https, so it can’t be installed." = "This extension’s file isn’t offered over https, so it can’t be installed.";
@@ -707,19 +669,17 @@
 "Install “%@” Again?" = "Install “%@” Again?";
 "This book’s source isn’t installed. Honbako can install its extension again from a repository you added: %@ (%@)." = "This book’s source isn’t installed. Honbako can install its extension again from a repository you added: %@ (%@).";
 "Show Repositories" = "Show Repositories";
-
 "This extension isn’t available in Honbako." = "This extension isn’t available in Honbako.";
 "This source isn’t available in Honbako." = "This source isn’t available in Honbako.";
-
 "This extension tried to do something Honbako doesn’t allow, so the request was stopped." = "This extension tried to do something Honbako doesn’t allow, so the request was stopped.";
 "The extension took too long to answer. Try again." = "The extension took too long to answer. Try again.";
 "This site’s Cloudflare check didn’t pass. Try again, or try another network." = "This site’s Cloudflare check didn’t pass. Try again, or try another network.";
+"This source only works in a web browser, so Honbako can’t read it." = "This source only works in a web browser, so Honbako can’t read it.";
 "Extensions can’t run safely in this version of Honbako. Update Honbako and try again." = "Extensions can’t run safely in this version of Honbako. Update Honbako and try again.";
 "Couldn’t Load This Source" = "Couldn’t Load This Source";
 "Turn it on to browse this source." = "Turn it on to browse this source.";
 "No Books Here" = "No Books Here";
 "This source didn’t list any books." = "This source didn’t list any books.";
-
 "No Results" = "No Results";
 "Nothing here matches these filters." = "Nothing here matches these filters.";
 "Nothing here matches “%@”." = "Nothing here matches “%@”.";
@@ -753,7 +713,6 @@
 "Shows only your books with this tag." = "Shows only your books with this tag.";
 "Shows books from this source." = "Shows books from this source.";
 "Checking your purchases…" = "Checking your purchases…";
-
 "Try Free" = "Try Free";
 "Monthly" = "Monthly";
 "Yearly" = "Yearly";
@@ -794,7 +753,6 @@
 "Install 1 Extension from Your Other Devices" = "Install 1 Extension from Your Other Devices";
 "Install %lld Extensions from Your Other Devices" = "Install %lld Extensions from Your Other Devices";
 "This extension is no longer in its repository." = "This extension is no longer in its repository.";
-
 "What are extensions and repositories?" = "What are extensions and repositories?";
 "An extension adds a source to Search, so you can find and read its titles in Honbako." = "An extension adds a source to Search, so you can find and read its titles in Honbako.";
 "A repository is a list of extensions that someone shares as a link. You add the link, then choose which extensions to install." = "A repository is a list of extensions that someone shares as a link. You add the link, then choose which extensions to install.";
@@ -837,6 +795,23 @@
 "Ad" = "Ad";
 "Remove Ads with Pro" = "Remove Ads with Pro";
 "Ad Privacy Choices" = "Ad Privacy Choices";
+"Your Data" = "Your Data";
+"Linked to You" = "Linked to You";
+"Not Linked to You" = "Not Linked to You";
+"Not Collected" = "Not Collected";
+"Ads" = "Ads";
+"Remote MCP" = "Remote MCP";
+"Purchases" = "Purchases";
+"Diagnostics" = "Diagnostics";
+"Library and Reading" = "Library and Reading";
+"Sources and Servers" = "Sources and Servers";
+"To show ads, Google receives an identifier for your device, your rough location, and which ads you see or tap. Ads aren’t personalized. Honbako Pro has no ads." = "To show ads, Google receives an identifier for your device, your rough location, and which ads you see or tap. Ads aren’t personalized. Honbako Pro has no ads.";
+"If you connect an AI remotely, Honbako’s server keeps an ID and notification token for this device, Apple’s record of your app download, and a copy of what you allow in MCP Permissions: your book list, sources, reading place, and what the AI asks for. Local MCP doesn’t use the server." = "If you connect an AI remotely, Honbako’s server keeps an ID and notification token for this device, Apple’s record of your app download, and a copy of what you allow in MCP Permissions: your book list, sources, reading place, and what the AI asks for. Local MCP doesn’t use the server.";
+"RevenueCat checks Honbako Pro purchases using a random ID." = "RevenueCat checks Honbako Pro purchases using a random ID.";
+"Google receives how well ads load and any errors they have." = "Google receives how well ads load and any errors they have.";
+"Without Remote MCP, your books, reading history, tags, and downloads stay on this device." = "Without Remote MCP, your books, reading history, tags, and downloads stay on this device.";
+"If it’s on, a copy is kept in your own iCloud. Honbako can’t see it." = "If it’s on, a copy is kept in your own iCloud. Honbako can’t see it.";
+"Honbako asks the ones you add directly. Like any website, they see your requests." = "Honbako asks the ones you add directly. Like any website, they see your requests.";
 "No Ads" = "No Ads";
 "Chapters run on into the next with nothing in between." = "Chapters run on into the next with nothing in between.";
 "Without Pro, an ad appears after some chapters. With Pro there are none, anywhere in Honbako." = "Without Pro, an ad appears after some chapters. With Pro there are none, anywhere in Honbako.";
@@ -856,7 +831,6 @@
 "Every connected device stops sharing with your AI, and every AI connection is removed. You can connect again later." = "Every connected device stops sharing with your AI, and every AI connection is removed. You can connect again later.";
 "One AI connection covers up to five of your devices. Swipe to remove one. Disconnect All Devices also removes every AI connection." = "One AI connection covers up to five of your devices. Swipe to remove one. Disconnect All Devices also removes every AI connection.";
 "Buy Once for %@" = "Buy Once for %@";
-
 "Appearance" = "Appearance";
 "Automatic" = "Automatic";
 "Light" = "Light";
@@ -873,7 +847,6 @@
 "Honbako takes its color from the book you read last." = "Honbako takes its color from the book you read last.";
 "Remove from Library?" = "Remove from Library?";
 "Its downloads will be deleted too." = "Its downloads will be deleted too.";
-
 "%@ couldn’t add this repository: %@" = "%@ couldn’t add this repository: %@";
 "%@ free, then %@ per month · Auto-renews" = "%@ free, then %@ per month · Auto-renews";
 "%@ free, then %@ per year · Auto-renews" = "%@ free, then %@ per year · Auto-renews";
@@ -907,6 +880,8 @@
 "Allow %@ to connect?" = "Allow %@ to connect?";
 "Allow Connection" = "Allow Connection";
 "Annotate Manga Pages" = "Annotate Manga Pages";
+"Open and Organize Books" = "Open and Organize Books";
+"Open and Organize Books lets an AI open a book, change read marks and tags, and save or remove downloads without asking each time." = "Open and Organize Books lets an AI open a book, change read marks and tags, and save or remove downloads without asking each time.";
 "Another of your devices already answered this request." = "Another of your devices already answered this request.";
 "Approve Source Change" = "Approve Source Change";
 "Approve and Add Books" = "Approve and Add Books";
@@ -1071,6 +1046,11 @@
 "Open grok.com/connectors, choose New Connector, then Custom." = "Open grok.com/connectors, choose New Connector, then Custom.";
 "Open volume" = "Open volume";
 "Open-Source Licenses" = "Open-Source Licenses";
+"Swift Packages" = "Swift Packages";
+"App Libraries" = "App Libraries";
+"Source Code and Credits" = "Source Code and Credits";
+"Additional Permission" = "Additional Permission";
+"GNU General Public License" = "GNU General Public License";
 "OpenJDK Class Library" = "OpenJDK Class Library";
 "Opening book" = "Opening book";
 "Opening connection…" = "Opening connection…";
@@ -1176,7 +1156,7 @@
 "Update" = "Update";
 "Use Honbako to tell me what I’m reading and explain this page without spoiling anything after my current page." = "Use Honbako to tell me what I’m reading and explain this page without spoiling anything after my current page.";
 "Use Honbako to tell me what I’m reading. Explain this page without spoilers beyond my current page." = "Use Honbako to tell me what I’m reading. Explain this page without spoilers beyond my current page.";
-"Use Remote Instead" = "Use Remote Instead";
+"Turning this on replaces the connection to your Mac." = "Turning this on replaces the connection to your Mac.";
 "Use the private assistant key supplied when your server is set up. The phone’s pairing code is not the assistant key. Enter keys only in the AI app’s secure credential field." = "Use the private assistant key supplied when your server is set up. The phone’s pairing code is not the assistant key. Enter keys only in the AI app’s secure credential field.";
 "View Manga Pages" = "View Manga Pages";
 "Vol. %@" = "Vol. %@";
@@ -1219,7 +1199,6 @@
 "To be reminded of updates, turn on notifications for Honbako in the Settings app." = "To be reminded of updates, turn on notifications for Honbako in the Settings app.";
 "%lld extensions can be updated." = "%lld extensions can be updated.";
 "Each extension is made and updated by its author, not by Honbako. If one stops working, look for an update in Extensions, or ask its author for help." = "Each extension is made and updated by its author, not by Honbako. If one stops working, look for an update in Extensions, or ask its author for help.";
-
 "Your AI Can Read" = "Your AI Can Read";
 "Your AI Can Change" = "Your AI Can Change";
 "Adding or removing books and changing sources also need your approval each time." = "Adding or removing books and changing sources also need your approval each time.";

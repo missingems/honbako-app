@@ -21,7 +21,6 @@
 "general.system" = "システム";
 "general.severalLanguages" = "複数の言語";
 "general.myFiles" = "自分のファイル";
-
 "error.noResult" = "結果がありませんでした。";
 "error.notSupported" = "ここでは対応していません。";
 "error.network" = "通信できませんでした。";
@@ -31,13 +30,11 @@
 "error.invalidAddress" = "このアドレスは正しくありません。";
 "error.notSignedIn" = "先にこのサーバーへサインインしてください。";
 "error.noServer" = "先にサーバーのアドレスを追加してください。";
-
 "icloud.waiting" = "現在iCloudに接続できません。つながるまで変更はここに保管されます。";
 "icloud.storageFull" = "iCloudに空きがありません。容量を空けると同期が再開します。";
 "icloud.noAccount" = "このデバイスはiCloudにサインインしていません。同期するには「設定」アプリでサインインしてください。";
 "icloud.unavailableInThisCopy" = "このHonbakoはiCloudを使うように設定されていません。";
 "icloud.failed" = "前回の同期は完了しませんでした。データは失われておらず、自動でやり直します。";
-
 "backup.restore" = "復元";
 "backup.restore.title" = "このバックアップを復元しますか？";
 "backup.restore.message" = "本棚と読書履歴は、%@に保存された内容に置き換わります。iCloud同期がオンの場合は、ほかのデバイスにも反映されます。";
@@ -47,21 +44,18 @@
 "backup.missingSources.title" = "まだ追加されていないソースがあります";
 "backup.missingSources.message" = "このバックアップの本をすべて開くには、次のソースを追加してください：";
 "backup.part.library" = "本棚";
-
 "alerts.oneChapter" = "新しいチャプターが読めます";
 "alerts.manyChapters" = "新しいチャプターが%d話読めます";
 "alerts.severalBooks.title" = "本棚に新着があります";
 "alerts.severalBooks.message" = "%d作品に新しいチャプターがあります";
 "alerts.off.title" = "通知がオフになっています";
 "alerts.off.message" = "新しいチャプターのお知らせを受け取るには、「設定」アプリでHonbakoの通知をオンにしてください。";
-
 "downloads.title" = "チャプターを保存中";
 "downloads.wifiOnly" = "Wi-Fi接続時のみ";
 "downloads.removeWhenRead" = "読み終えたチャプターを削除";
 "downloads.singleFile" = "チャプターを1つのファイルにまとめる";
 "downloads.severalPages" = "複数のページを同時に取得";
 "downloads.background" = "バックグラウンドでも続ける";
-
 "reader.settings" = "読書オプション";
 "reader.readingMode" = "読み方";
 "reader.usualDirection" = "読む方向";
@@ -108,7 +102,6 @@
 "reader.panelPosition" = "コマ %ld / %ld";
 "reader.widePages.whole" = "そのまま";
 "reader.widePages.split" = "2つに分ける";
-
 "import.title" = "ファイルを追加";
 "import.failed.title" = "このファイルを追加できませんでした";
 "import.failed.message" = "画像の入ったCBZまたはZIPファイルか、EPUBの本を選んでください。";
@@ -136,7 +129,6 @@
 "import.error.numberTaken" = "このシリーズには同じチャプターがあります。";
 "import.error.noSeriesTitle" = "シリーズに名前を付けてください。";
 "import.error.seriesTitleTaken" = "同じ名前のシリーズがすでにあります。";
-
 "server.komga" = "Komga";
 "server.kavita" = "Kavita";
 "server.suwayomi" = "Suwayomi";
@@ -170,13 +162,11 @@
 "signIn.web.trust" = "このソースは、開いたページのサインイン情報とCookieを使えます。信頼できる場合だけ続けてください。";
 "signIn.failed.title" = "サインインできませんでした";
 "signIn.failed.message" = "入力内容を確認して、もう一度お試しください。";
-
 "source.settings" = "ソースのオプション";
 "source.clearCache" = "保存されたWebデータを消去";
 "source.clearCache.message" = "次にこのソースのページを開くとき、少し時間がかかることがあります。";
 "source.reset" = "オプションを初期状態に戻す";
 "source.reset.message" = "%@で変更した内容は、すべて元に戻ります。";
-
 "home.keepReading" = "続きから読む";
 "home.upNext" = "次に読む";
 "home.newBooks" = "新しい本";
@@ -186,7 +176,6 @@
 "home.moreOfGenre" = "%@をもっと見る";
 "home.oneBook" = "1冊";
 "home.manyBooks" = "%@冊";
-
 "filter.author" = "作者";
 "filter.author.hint" = "作者の名前";
 "filter.artist" = "作画";
@@ -207,7 +196,6 @@
 "rating.everyone" = "全年齢向け";
 "rating.someMature" = "一部に大人向けの内容";
 "rating.adults" = "成人向け";
-
 "sort.title" = "並び順";
 "sort.name" = "名前";
 "sort.seriesTitle" = "タイトル";
@@ -225,7 +213,6 @@
 "sort.bookCount" = "冊数";
 "sort.unreadCount" = "未読のチャプター数";
 "sort.chapterCount" = "チャプター数";
-
 "status.title" = "刊行状況";
 "status.ongoing" = "連載中";
 "status.complete" = "完結";
@@ -234,14 +221,12 @@
 "status.stopped" = "打ち切り";
 "status.licensed" = "ライセンス済み";
 "status.fullyPublished" = "刊行終了";
-
 "progress.reading" = "読書中";
 "progress.toRead" = "これから読む";
 "progress.finished" = "読了";
 "progress.paused" = "中断中";
 "progress.stopped" = "やめた";
 "progress.again" = "再読中";
-
 "This site’s security check blocked your server, so it can’t be read there." = "このサイトのセキュリティチェックでサーバーがブロックされたため、読み込めません。";
 "Next Panel" = "次のコマ";
 "Previous Panel" = "前のコマ";
@@ -252,7 +237,6 @@
 "Stop Panel by Panel" = "コマ送りをやめる";
 "Panel by Panel stopped" = "コマ送りを終了しました";
 "Tap the sides to move. Pinch to stop." = "左右をタップで移動、ピンチで終了";
-
 "Finished" = "読了";
 "Ongoing" = "連載中";
 "Completed" = "読了";
@@ -371,7 +355,6 @@
 "Cancel Download" = "ダウンロードをキャンセル";
 "Download Failed" = "ダウンロードできませんでした";
 "Notifications" = "通知";
-
 "Pg %lld" = "%lldページ";
 "Date Unavailable" = "公開日不明";
 "Downloading %lld Chapters" = "%lld話をダウンロード中";
@@ -441,32 +424,24 @@
 "No chapter in your reading language could be opened." = "読書用の言語で開けるチャプターがありませんでした。";
 "Couldn’t Open This Book" = "この本を開けませんでした";
 "Something went wrong. Try again in a moment." = "問題が発生しました。しばらくしてからもう一度お試しください。";
-
 "On This Device" = "このデバイス上";
 "This device" = "このデバイス";
 "Downloading Chapter" = "チャプターをダウンロード中";
 "%lld/%lld" = "%lld/%lld";
-
 "%@ per month" = "月額%@";
 "Subscribe" = "登録する";
 "Manage Subscription" = "サブスクリプションを管理";
 "Terms of Use" = "利用規約";
 "Tracking" = "トラッキング";
-
 "Close Book" = "本を閉じる";
 "Chapters and Language" = "チャプターと言語";
 "Loading pages…" = "ページを読み込み中…";
-
 "·" = "·";
-
 "Chapter Read" = "既読";
-
 "Chapter %@ End" = "第%@話 終わり";
 "Library" = "ライブラリ";
 "Show Manga Cover" = "表紙を表示";
-
 "Privacy Policy" = "プライバシーポリシー";
-
 "Honbako.Library.Empty.Title" = "ライブラリの準備ができました";
 "Honbako.Library.Empty.Detail" = "検索で本を見つけてライブラリに追加し、読書を始めましょう。";
 "Honbako.Library.Hidden.Title" = "読了した本は非表示です";
@@ -474,7 +449,6 @@
 "Honbako.Library.ShowFinished" = "読了した本を表示";
 "Honbako.Library.FindBooks" = "本を探す";
 "Search Manga" = "漫画を検索";
-
 "Romaji on Page" = "ページにローマ字を表示";
 "Hear the pronunciation or reveal a translation" = "発音を聞く、または翻訳を表示します";
 "Enter Japanese text" = "日本語を入力";
@@ -497,17 +471,14 @@
 "Translate when you’re ready to check your understanding. Apple may ask to download Japanese and %@ language support. Short phrases can lose context." = "意味を確かめたくなったら翻訳してください。日本語と%@の言語データのダウンロードを求められることがあります。短い文では文脈が伝わらない場合があります。";
 "Meaning" = "意味";
 "Translation couldn’t finish. Check language downloads and try again. You can keep using the reading and pronunciation tools." = "翻訳を完了できませんでした。言語データのダウンロードを確認し、もう一度試してください。読み方と発音の機能は引き続き使用できます。";
-
 "Reading Unavailable" = "読み方を取得できません";
 "Hear or translate this word" = "この単語を聞く、または翻訳する";
 "Whole Phrase" = "文全体";
 "Selected Word" = "選択中の単語";
 "Tap a word to hear or translate it. Choose Whole Phrase for the full sentence." = "単語をタップして発音や翻訳を確認できます。文全体を確認するには「文全体」を選んでください。";
-
 "Created by @nsjunxiu" = "制作：@nsjunxiu";
 "Support Email" = "サポートメール";
 "Website" = "ウェブサイト";
-
 "another device" = "別の端末";
 "Connected with your other devices" = "ほかの端末と接続済み";
 "Remote MCP enabled" = "リモートMCPが有効";
@@ -631,6 +602,8 @@
 "Change Library" = "本棚の変更";
 "Manage Sources" = "ソースの管理";
 "Annotate Manga Pages" = "マンガページへの注釈";
+"Open and Organize Books" = "本を開く・整理する";
+"Open and Organize Books lets an AI open a book, change read marks and tags, and save or remove downloads without asking each time." = "「本を開く・整理する」をオンにすると、AIは毎回確認せずに、本を開く、既読やタグを変更する、ダウンロードを保存・削除することができます。";
 "MCP Permissions" = "MCPの権限";
 "Share with Your AI?" = "AIと共有しますか？";
 "Continue" = "続ける";
@@ -721,9 +694,7 @@
 "Buy Lifetime for %@" = "%@で買い切りを購入";
 "Pay once and keep Pro. Your subscription keeps renewing until you cancel it in your Apple Account." = "一度のお支払いでProを使い続けられます。サブスクリプションは、Apple Accountで解約するまで更新されます。";
 "%@ per year" = "年額%@";
-
 "Extensions" = "拡張機能";
-
 "Requested by your AI" = "AIからのリクエスト";
 "Source change requested by your AI" = "AIからのソース変更リクエスト";
 "Not Now" = "後で";
@@ -749,7 +720,6 @@
 "Honbako.Push.WaitingTitle" = "AIがHonbakoを待っています";
 "Honbako.Push.Waiting" = "Honbakoを開くと、AIが作業を続けられます。";
 "Honbako.Push.StillWaiting" = "承認待ちのリクエストがあります。Honbakoを開いて、承認するか拒否してください。";
-
 "New Chapters" = "新着チャプター";
 "New chapters in your library. Requires Honbako Pro." = "本棚の新しいチャプター。Honbako Proが必要です。";
 "Reading Time" = "読書時間";
@@ -785,7 +755,7 @@
 "AI apps using the current address stop working until you give them the new one." = "現在のアドレスを使っているAIアプリは、新しいアドレスを設定するまで使えなくなります。";
 "Last AI Request" = "最後のAIリクエスト";
 "Paste this address into an AI app on this Wi-Fi, such as Grok Build, Claude Code or Cursor. It includes a private key: anyone with it on this Wi-Fi can use the permissions below. The address can change when you switch networks." = "このアドレスを、同じWi-Fi上のAIアプリ（Grok Build、Claude Code、Cursorなど）に貼り付けてください。アドレスには非公開の鍵が含まれます。このWi-Fi上でこのアドレスを持つ人は、下の権限を使えます。ネットワークを切り替えるとアドレスが変わることがあります。";
-"Use Remote Instead" = "代わりにリモートを使う";
+"Turning this on replaces the connection to your Mac." = "オンにすると、Macとの接続に代わってリモートが使われます。";
 "Cloud AI apps such as Grok Bot connect from their own servers and can’t reach this iPhone. They need Remote, which turns off hosting on this iPhone." = "Grok BotなどのクラウドAIアプリは自社のサーバーから接続するため、このiPhoneには届きません。リモートが必要で、リモートにするとこのiPhoneでのホストはオフになります。";
 "Join a Wi-Fi network to connect your AI" = "AIを接続するにはWi-Fiネットワークに接続してください";
 "Ready on Wi-Fi" = "Wi-Fiで準備完了";
@@ -802,7 +772,6 @@
 "Online Sources" = "オンラインソース";
 "No %@" = "%@はありません";
 "Nothing in your library matches this format." = "このフォーマットに一致する本はライブラリにありません。";
-
 "Add an Extension Repository" = "拡張機能のリポジトリを追加";
 "Search finds manga through extensions. Paste a repository link you trust; links usually end in index.min.json, index.pb or repo.json." = "検索は拡張機能を使ってマンガを探します。信頼できるリポジトリのリンクを貼り付けてください。リンクは通常 index.min.json、index.pb、repo.json で終わります。";
 "Recent" = "最近";
@@ -821,7 +790,6 @@
 "Repository added" = "リポジトリを追加しました";
 "Repository removed" = "リポジトリを削除しました";
 "Repositories refreshed" = "リポジトリを更新しました";
-
 "Welcome to %@" = "%@へようこそ";
 "Your Own Library" = "自分だけのライブラリ";
 "Import from Files, connect your own server, or add a source you own." = "ファイルから読み込むか、自分のサーバーに接続するか、自分が所有するソースを追加してください。";
@@ -832,7 +800,6 @@
 "Connect your AI through MCP to explore your library and explain the page you’re on." = "MCPでAIを接続すると、ライブラリを探したり、開いているページを説明したりできます。";
 "Read Japanese" = "日本語を読む";
 "See readings over Japanese words, then tap one to hear or translate it." = "日本語の単語に読みを表示。タップすると発音を聞いたり翻訳したりできます。";
-
 "%@ couldn’t add this repository: %@" = "%@がこのリポジトリを追加できませんでした：%@";
 "%@, page %lld" = "%@、%lld ページ";
 "+%lld" = "+%lld";
@@ -904,6 +871,11 @@
 "Not supported" = "非対応";
 "Only this change will be applied. Repository extensions run on the selected Suwayomi server. Approve only repositories and extensions you trust. Removing a source can prevent its books from opening." = "この変更のみが適用されます。リポジトリの拡張機能は、選択したSuwayomiサーバー上で動作します。信頼できるリポジトリと拡張機能だけを承認してください。ソースを削除すると、そのソースの本を開けなくなる場合があります。";
 "Open-Source Licenses" = "オープンソースライセンス";
+"Swift Packages" = "Swiftパッケージ";
+"App Libraries" = "アプリのライブラリ";
+"Source Code and Credits" = "ソースコードとクレジット";
+"Additional Permission" = "追加の許可";
+"GNU General Public License" = "GNU General Public License";
 "OpenJDK Class Library" = "OpenJDKクラスライブラリ";
 "Our Changes" = "当社による変更";
 "Popular" = "人気";
@@ -926,6 +898,7 @@
 "This repository has no extensions." = "このリポジトリには拡張機能がありません。";
 "This repository’s list of extensions couldn’t be read." = "このリポジトリの拡張機能リストを読み取れませんでした。";
 "This site’s Cloudflare check didn’t pass. Try again, or try another network." = "このサイトのCloudflareチェックに合格しませんでした。もう一度お試しいただくか、別のネットワークをお試しください。";
+"This source only works in a web browser, so Honbako can’t read it." = "このソースはWebブラウザでしか使えないため、Honbakoでは読めません。";
 "Toggle Reader Controls" = "リーダーのコントロールを切り替え";
 "Turn Off" = "オフにする";
 "Update" = "アップデート";
@@ -938,20 +911,16 @@
 "v%@" = "v%@";
 "v%lld · %@" = "v%lld · %@";
 "zlib" = "zlib";
-
 "Fix Missing Pages" = "抜けたページを修復";
 "Checking downloaded chapters for missing pages…" = "ダウンロード済みの話に抜けたページがないか確認しています…";
 "Downloading 1 chapter again with all its pages." = "1話をすべてのページで再ダウンロードしています。";
 "Downloading %lld chapters again with all their pages." = "%lld話をすべてのページで再ダウンロードしています。";
 "No downloaded chapters are missing pages." = "ページが抜けているダウンロード済みの話はありません。";
 "Couldn’t reach the source to check. Connect to the internet and try again." = "ソースに接続できず確認できませんでした。インターネットに接続してもう一度お試しください。";
-
 "This chapter couldn’t be loaded." = "この話を読み込めませんでした。";
 "You’re offline." = "オフラインです。";
 "The source took too long to respond." = "ソースの応答に時間がかかりすぎました。";
-
 "Copy Download Report" = "ダウンロードの報告をコピー";
-
 "Tags" = "タグ";
 "Sources" = "ソース";
 "Show Sidebar" = "サイドバーを表示";
@@ -979,19 +948,16 @@
 "Touch and hold a book’s cover, then choose Tags to add it here." = "本の表紙を長押しして「タグ」を選ぶと、ここに追加できます。";
 "No books with this tag match the format you chose." = "このタグの付いた本の中に、選んだフォーマットに一致するものはありません。";
 "Sort By" = "並べ替え";
-
 "Status" = "状態";
 "Get Honbako Pro" = "Honbako Proを入手";
 "Repositories" = "リポジトリ";
 "Connected · %lld ms" = "接続済み・%lld ms";
 "Servers" = "サーバー";
-
 "Honbako.ExtensionTerms.Rights" = "お住まいの地域で利用する権利のあるリポジトリだけを追加し、そのような内容だけを読んでください。";
 "Honbako.ExtensionTerms.Responsibility" = "Honbakoはリポジトリやそのソースのリンク先を提供・確認・推奨しません。追加した内容の責任はお客様にあります。";
 "Honbako.ExtensionTerms.Footer" = "「同意する」をタップすると、以下の利用規約と著作権ポリシーに同意したことになります。";
 "Agree" = "同意する";
 "Copyright Policy" = "著作権ポリシー";
-
 "Honbako.Settings.Section.Reading" = "読書";
 "Shows the cover on the outer display while you read. This uses the camera; no photos or video are recorded or saved. Each manga can override this in its Cover Mode menu." = "読書中、外側ディスプレイに表紙を表示します。カメラを使用しますが、写真や動画の撮影・保存は行いません。マンガごとに表紙モードメニューから変更できます。";
 "Import adds CBZ, ZIP and EPUB files from the Files app." = "「ファイル」アプリからCBZ、ZIP、EPUBのファイルを読み込みます。";
@@ -1025,7 +991,6 @@
 "Reading Time · Small and medium" = "読書時間 · 小・中サイズ";
 "New Chapters · Medium and large" = "新着チャプター · 中・大サイズ";
 "Reading Time counts your saved reading sessions. New Chapters updates when Honbako checks your library, so it can lag." = "「読書時間」は保存された読書セッションを集計します。「新着チャプター」はHonbakoが本棚を確認したときに更新されるため、遅れることがあります。";
-
 "Agree to the extension terms before you add a repository or install an extension." = "リポジトリの追加や拡張機能のインストールの前に、拡張機能の規約に同意してください。";
 "This link uses http. Honbako adds repositories only from https links." = "このリンクはhttpです。Honbakoはhttpsのリンクからのみリポジトリを追加します。";
 "This extension’s file isn’t offered over https, so it can’t be installed." = "この拡張機能のファイルはhttpsで提供されていないため、インストールできません。";
@@ -1042,10 +1007,8 @@
 "Install “%@” Again?" = "「%@」をもう一度インストールしますか？";
 "This book’s source isn’t installed. Honbako can install its extension again from a repository you added: %@ (%@)." = "この本のソースがインストールされていません。追加済みのリポジトリ「%1$@」（%2$@）から、拡張機能をもう一度インストールできます。";
 "Show Repositories" = "リポジトリを表示";
-
 "This extension isn’t available in Honbako." = "この拡張機能はHonbakoでは利用できません。";
 "This source isn’t available in Honbako." = "このソースはHonbakoでは利用できません。";
-
 "This extension tried to do something Honbako doesn’t allow, so the request was stopped." = "この拡張機能がHonbakoで許可されていない操作をしようとしたため、リクエストを中止しました。";
 "The extension took too long to answer. Try again." = "拡張機能の応答に時間がかかりすぎました。もう一度お試しください。";
 "Extensions can’t run safely in this version of Honbako. Update Honbako and try again." = "このバージョンのHonbakoでは拡張機能を安全に実行できません。Honbakoをアップデートしてから、もう一度お試しください。";
@@ -1053,7 +1016,6 @@
 "Turn it on to browse this source." = "オンにすると、このソースをブラウズできます。";
 "No Books Here" = "本がありません";
 "This source didn’t list any books." = "このソースには本が表示されませんでした。";
-
 "No Results" = "結果なし";
 "Nothing here matches these filters." = "このフィルタに一致するものはありません。";
 "Nothing here matches “%@”." = "「%@」に一致するものはありません。";
@@ -1085,7 +1047,6 @@
 "Shows every book in your library." = "ライブラリのすべての本を表示します。";
 "Shows only your books with this tag." = "このタグが付いた本だけを表示します。";
 "Shows books from this source." = "このソースの本を表示します。";
-
 "Try Free" = "無料で試す";
 "Monthly" = "月額";
 "Yearly" = "年額";
@@ -1126,7 +1087,6 @@
 "Install 1 Extension from Your Other Devices" = "ほかのデバイスの拡張機能を1件インストール";
 "Install %lld Extensions from Your Other Devices" = "ほかのデバイスの拡張機能を%lld件インストール";
 "This extension is no longer in its repository." = "この拡張機能はリポジトリから削除されています。";
-
 "What are extensions and repositories?" = "拡張機能とリポジトリとは？";
 "An extension adds a source to Search, so you can find and read its titles in Honbako." = "拡張機能は「検索」にソースを追加し、そのタイトルをHonbakoで探して読めるようにします。";
 "A repository is a list of extensions that someone shares as a link. You add the link, then choose which extensions to install." = "リポジトリは、誰かがリンクとして共有する拡張機能のリストです。リンクを追加してから、インストールする拡張機能を選びます。";
@@ -1169,6 +1129,23 @@
 "Ad" = "広告";
 "Remove Ads with Pro" = "Proで広告をなくす";
 "Ad Privacy Choices" = "広告のプライバシー設定";
+"Your Data" = "あなたのデータ";
+"Linked to You" = "ユーザーに関連付けられるデータ";
+"Not Linked to You" = "ユーザーに関連付けられないデータ";
+"Not Collected" = "収集されないデータ";
+"Ads" = "広告";
+"Remote MCP" = "リモートMCP";
+"Purchases" = "購入";
+"Diagnostics" = "診断";
+"Library and Reading" = "ライブラリと読書";
+"Sources and Servers" = "ソースとサーバー";
+"To show ads, Google receives an identifier for your device, your rough location, and which ads you see or tap. Ads aren’t personalized. Honbako Pro has no ads." = "広告を表示するため、デバイスの識別子、おおよその位置情報、表示またはタップした広告がGoogleに送信されます。広告はパーソナライズされません。Honbako Proには広告がありません。";
+"If you connect an AI remotely, Honbako’s server keeps an ID and notification token for this device, Apple’s record of your app download, and a copy of what you allow in MCP Permissions: your book list, sources, reading place, and what the AI asks for. Local MCP doesn’t use the server." = "AIをリモートで接続すると、Honbakoのサーバーは、このデバイスのIDと通知用トークン、Appleが発行するアプリ入手の記録、「MCPの権限」で許可した内容（本の一覧、ソース、読書位置、AIが求めた内容）のコピーを保存します。ローカルMCPはサーバーを使いません。";
+"RevenueCat checks Honbako Pro purchases using a random ID." = "RevenueCatがランダムなIDを使ってHonbako Proの購入を確認します。";
+"Google receives how well ads load and any errors they have." = "広告の読み込み状況とエラーがGoogleに送信されます。";
+"Without Remote MCP, your books, reading history, tags, and downloads stay on this device." = "リモートMCPを使わなければ、本、読書履歴、タグ、ダウンロードはこのデバイスにとどまります。";
+"If it’s on, a copy is kept in your own iCloud. Honbako can’t see it." = "オンにすると、コピーがあなた自身のiCloudに保存されます。Honbakoからは見えません。";
+"Honbako asks the ones you add directly. Like any website, they see your requests." = "追加したソースやサーバーには、Honbakoが直接アクセスします。ほかのWebサイトと同じように、アクセスの内容は相手に伝わります。";
 "No Ads" = "広告なし";
 "Chapters run on into the next with nothing in between." = "章と章の間に何もはさまず、そのまま続きを読めます。";
 "Without Pro, an ad appears after some chapters. With Pro there are none, anywhere in Honbako." = "Proがない場合、いくつかの章の後に広告が表示されます。ProならHonbakoのどこにも広告は出ません。";
@@ -1188,7 +1165,6 @@
 "Every connected device stops sharing with your AI, and every AI connection is removed. You can connect again later." = "接続中のすべてのデバイスでAIとの共有が停止し、すべてのAI接続が削除されます。あとで再接続できます。";
 "One AI connection covers up to five of your devices. Swipe to remove one. Disconnect All Devices also removes every AI connection." = "1つのAI接続で、最大5台のデバイスをカバーします。スワイプして削除できます。「すべてのデバイスの接続を解除」を選ぶと、すべてのAI接続も削除されます。";
 "Buy Once for %@" = "%@で一度だけ購入";
-
 "Appearance" = "外観";
 "Automatic" = "自動";
 "Light" = "ライト";
@@ -1206,7 +1182,6 @@
 "Honbako takes its color from the book you read last." = "最後に読んだ本の色が、Honbakoの色になります。";
 "Remove from Library?" = "本棚から削除しますか？";
 "Its downloads will be deleted too." = "ダウンロードしたデータも削除されます。";
-
 "Contents" = "目次";
 "Untitled" = "無題";
 "Import" = "読み込む";
@@ -1224,7 +1199,6 @@
 "To be reminded of updates, turn on notifications for Honbako in the Settings app." = "アップデートの通知を受け取るには、設定アプリでHonbakoの通知をオンにしてください。";
 "%lld extensions can be updated." = "%lld個の拡張機能をアップデートできます。";
 "Each extension is made and updated by its author, not by Honbako. If one stops working, look for an update in Extensions, or ask its author for help." = "それぞれの拡張機能は、Honbakoではなく作者が作り、更新しています。動かなくなったら、「拡張機能」でアップデートを探すか、作者に問い合わせてください。";
-
 "Your AI Can Read" = "AIが読み取れるもの";
 "Your AI Can Change" = "AIが変更できるもの";
 "Adding or removing books and changing sources also need your approval each time." = "本の追加・削除やソースの変更には、毎回あなたの承認も必要です。";

@@ -41,12 +41,10 @@ struct HonbakoContactSection: View {
                 }
             }
             .accessibilityIdentifier("Honbako.Settings.Discord")
-            if HonbakoOpenSourceLicensesView.isAvailable {
-                NavigationLink { HonbakoOpenSourceLicensesView() } label: {
-                    Label("Open-Source Licenses", systemImage: "doc.text")
-                }
-                .accessibilityIdentifier("Honbako.Settings.OpenSourceLicenses")
+            NavigationLink { HonbakoOpenSourceLicensesView() } label: {
+                Label("Open-Source Licenses", systemImage: "doc.text")
             }
+            .accessibilityIdentifier("Honbako.Settings.OpenSourceLicenses")
         } header: {
             Text("About")
         } footer: {

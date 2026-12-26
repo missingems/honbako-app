@@ -116,6 +116,7 @@ final class HonbakoChapterAds: NSObject {
         configuration.maxAdContentRating = .general
         configuration.publisherPrivacyPersonalizationState = .disabled
         configuration.setPublisherFirstPartyIDEnabled(false)
+        MobileAds.shared.disableSDKCrashReporting()
         MobileAds.shared.start { [weak self] _ in Task { @MainActor in self?.load() } }
     }
 

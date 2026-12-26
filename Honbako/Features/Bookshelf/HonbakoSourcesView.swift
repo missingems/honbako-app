@@ -3,7 +3,7 @@ import SwiftUI
 struct HonbakoSourcesView: View {
     enum Page: Hashable {
         case approval(String)
-        case reading, sources, extensions, server, iCloud, widgets, automation, about
+        case reading, sources, extensions, server, iCloud, widgets, automation, data, about
     }
 
     var leave: (() -> Void)?
@@ -151,6 +151,8 @@ struct HonbakoSourcesView: View {
             }
             .listRowBackground(rowBackground())
             .listRowSeparator(isWide ? .hidden : .automatic)
+            place(.data) { Label("Your Data", systemImage: "hand.raised") }
+                .accessibilityIdentifier("Honbako.Settings.YourData")
             place(.about) { Label("About", systemImage: "info.circle") }
                 .accessibilityIdentifier("Honbako.Settings.About")
         }
@@ -181,6 +183,7 @@ struct HonbakoSourcesView: View {
         case .iCloud: HonbakoCloudSyncView()
         case .widgets: HonbakoWidgetsSettingsView()
         case .automation: HonbakoAutomationSettingsView()
+        case .data: HonbakoYourDataView()
         case .about: HonbakoAboutView()
         }
     }
