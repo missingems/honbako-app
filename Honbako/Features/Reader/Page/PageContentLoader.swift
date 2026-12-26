@@ -23,6 +23,8 @@ final class PageContentLoader {
         var waiting: [CheckedContinuation<Found, Never>] = []
     }
 
+    @TaskLocal nonisolated static var pauses: [Duration] = [.milliseconds(700), .milliseconds(2500)]
+
     private let store: ReaderTemporaryPageStore
     private let pipeline: ImagePipeline
     private let fetch: HonbakoPageImageFetch
@@ -81,19 +83,29 @@ final class PageContentLoader {
         letGo()
         let id = turn
         errand = Errand(id: id, address: address)
-        var request = await Self.request(for: address, context: context, source: await source(),
-                                         width: room.width, scale: room.scale)
-        guard errand?.id == id else { return .letGo }
-        if fresh { request = HonbakoPageImageRetryRequest.make(from: request) }
-        lastRequest = request
 
-        let found: Found
-        do {
-            let picture = try await fetch.response(for: request).container
-            let isWhole = address.isFileURL && !request.processors.contains { $0 is MarginTrimmer }
-            found = .picture(picture.image, gif: picture.type == .gif ? picture.data : nil, file: isWhole ? address : nil)
-        } catch {
-            found = HonbakoPageImageLoadCancellation.contains(error) ? .letGo : .nothing
+        var found = Found.nothing
+        for attempt in 0... {
+            var request = await Self.request(for: address, context: context, source: await source(),
+                                             width: room.width, scale: room.scale)
+            guard errand?.id == id else { return .letGo }
+            if fresh || attempt > 0 { request = HonbakoPageImageRetryRequest.make(from: request) }
+            lastRequest = request
+            do {
+                let picture = try await fetch.response(for: request).container
+                let isWhole = address.isFileURL && !request.processors.contains { $0 is MarginTrimmer }
+                found = .picture(picture.image, gif: picture.type == .gif ? picture.data : nil, file: isWhole ? address : nil)
+            } catch {
+                guard errand?.id == id else { return .letGo }
+                if HonbakoPageImageLoadCancellation.contains(error) {
+                    found = .letGo
+                } else if !address.isFileURL, attempt < Self.pauses.count, HonbakoPassingFailure.isLikely(error) {
+                    try? await Task.sleep(for: Self.pauses[attempt])
+                    guard errand?.id == id else { return .letGo }
+                    if !Task.isCancelled { continue }
+                }
+            }
+            break
         }
         guard errand?.id == id else { return .letGo }
         let answer = Task.isCancelled ? .letGo : found
@@ -126,13 +138,18 @@ final class PageContentLoader {
         if !url.isFileURL {
             (address, notes) = await HonbakoChapterPageListCache.shared.address(of: url, context: context)
         }
+        let steps = steps(for: Room(width: width, scale: scale))
         var transport = URLRequest(url: address)
         if !url.isFileURL, let source {
-            transport = await HonbakoSourceUrgency.$current.withValue(urgency) { [address, notes] in
-                await source.imageRequest(for: address, context: notes)
+            do {
+                transport = try await HonbakoSourceUrgency.$current.withValue(urgency) { [address, notes] in
+                    try await source.preparedImageRequest(for: address, context: notes)
+                }
+            } catch {
+                let trouble = HonbakoPassingFailure.Unprepared(cause: error)
+                return ImageRequest(id: address.absoluteString, data: { throw trouble }, processors: steps)
             }
         }
-        let steps = steps(for: Room(width: width, scale: scale))
         let edges = HonbakoPageEdgePreparationProcessor(request: transport, sourceKey: source?.key, sourceVersion: source?.version,
                                                         pageContext: notes, processors: steps)
         return ImageRequest(urlRequest: transport, processors: steps + [edges])

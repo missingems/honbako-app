@@ -142,12 +142,12 @@ actor JavaExtensionRunner: SourceProvider {
         request.page = .init(index: index, url: context[Self.pageKey] ?? "", imageUrl: given.hasPrefix("http") ? given : address)
         return JavaExtensionPicture(request: request, baseURL: baseURL, urgency: JavaExtensionRuntime.urgency(of: "image"),
                                     triesSiteFirst: route == .unproven) { [weak self] outcome in
-            if route == .unproven { await self?.learn(host, outcome) }
+            if route == .unproven { await self?.learn(host, outcome, of: address) }
         }.carried(by: plain)
     }
 
-    private func learn(_ host: String, _ outcome: JavaExtensionPictureRoutes.Outcome) {
-        pictureRoutes.note(host, outcome)
+    private func learn(_ host: String, _ outcome: JavaExtensionPictureRoutes.Outcome, of address: String) {
+        pictureRoutes.note(host, outcome, of: address)
     }
 
     private func imageRequest(url: String, context: PageContext?) async throws -> URLRequest {

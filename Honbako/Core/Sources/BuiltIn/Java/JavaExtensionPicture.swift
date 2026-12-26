@@ -136,21 +136,21 @@ struct JavaExtensionPictureRoutes {
     static let refusals = 2
     static let hopeless = 6
     static let pause: TimeInterval = 60
-    private var counts: [String: (site: Int, extension: Int, nowhere: Int, last: Date)] = [:]
+    private var counts: [String: (site: Int, extension: Int, nowhere: Set<String>, last: Date)] = [:]
 
     subscript(host: String) -> Route { self[host, .now] }
     subscript(host: String, now: Date) -> Route {
         guard let count = counts[host] else { return .unproven }
         if count.extension >= Self.refusals { return .extension }
-        return count.site >= Self.enough || (count.nowhere >= Self.hopeless && now.timeIntervalSince(count.last) < Self.pause) ? .site : .unproven
+        return count.site >= Self.enough || (count.nowhere.count >= Self.hopeless && now.timeIntervalSince(count.last) < Self.pause) ? .site : .unproven
     }
 
-    mutating func note(_ host: String, _ outcome: Outcome) {
-        var count = counts[host] ?? (0, 0, 0, .now)
+    mutating func note(_ host: String, _ outcome: Outcome, of address: String = UUID().uuidString) {
+        var count = counts[host] ?? (0, 0, [], .now)
         switch outcome {
-        case .site: count.site += 1; count.nowhere = 0
-        case .extension: count.extension += 1; count.nowhere = 0
-        case .nowhere: count.nowhere += 1
+        case .site: count.site += 1; count.nowhere = []
+        case .extension: count.extension += 1; count.nowhere = []
+        case .nowhere: count.nowhere.insert(address)
         }
         count.last = .now
         counts[host] = count

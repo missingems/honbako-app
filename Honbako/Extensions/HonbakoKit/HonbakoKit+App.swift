@@ -3,7 +3,16 @@ import HonbakoKit
 
 extension HonbakoKit.Source {
     func imageRequest(for url: URL, context: PageContext?) async -> URLRequest {
-        var request = (try? await pictureRequest(url: url.absoluteString, context: context)) ?? URLRequest(url: url)
+        if let request = try? await preparedImageRequest(for: url, context: context) { return request }
+        return await completed(URLRequest(url: url))
+    }
+
+    func preparedImageRequest(for url: URL, context: PageContext?) async throws -> URLRequest {
+        await completed(try await pictureRequest(url: url.absoluteString, context: context))
+    }
+
+    private func completed(_ request: URLRequest) async -> URLRequest {
+        var request = request
         #if HONBAKO_APP && HONBAKO_JAVA_EXTENSIONS
         if JavaExtensionConfigStore.shared.current.blocksSite(request.url) { return URLRequest(url: URL(string: "about:blank")!) }
         #endif
