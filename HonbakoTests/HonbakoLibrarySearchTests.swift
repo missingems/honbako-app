@@ -54,18 +54,36 @@ import UIKit
 }
 
 @MainActor
+@Suite("Shelf labels") struct HonbakoShelfLabelHeightTests {
+    @Test("Labels are one height in every script")
+    func oneHeight() {
+        func height(_ title: String) -> CGFloat {
+            let book = HonbakoBook(manga: HonbakoKit.Manga(sourceKey: "labels", key: title, title: title), isInLibrary: true)
+            return UIHostingController(rootView: HonbakoShelfBookLabels(book: book).frame(width: 190))
+                .sizeThatFits(in: CGSize(width: 190, height: 500)).height
+        }
+        let plain = height("Dracula")
+        for title in ["星を待つ駅", "月光列车", "달빛 기차", "รถไฟแสงจันทร์ ปี่ ผู้ใหญ่", "قطار ضوء القمر", "चाँदनी रेलगाड़ी", "Ấn Độ Ế", "🚂 Train"] {
+            #expect(abs(height(title) - plain) < 0.34, "\(title): \(height(title)) against \(plain)")
+        }
+    }
+}
+
+@MainActor
 @Suite("Cloth margins") struct HonbakoClothMarginsTests {
-    @Test("A hardback takes exactly the room a paperback does, at every width a shelf can have")
-    func sameRoom() {
+    @Test("A hardback is as wide as a paperback, and as tall only where labels wrap, at every width a shelf can have")
+    func room() {
         for width in stride(from: CGFloat(100), through: 320, by: 0.25) {
-            func size(_ share: CGFloat) -> CGSize {
-                let view = HonbakoClothMargins(share: share, onLeading: true) { Color.black.aspectRatio(0.68, contentMode: .fit) }
+            func size(_ share: CGFloat, keepsHeight: Bool = false) -> CGSize {
+                let view = HonbakoClothMargins(share: share, onLeading: true, keepsHeight: keepsHeight) { Color.black.aspectRatio(0.68, contentMode: .fit) }
                 return UIHostingController(rootView: view.frame(width: width).fixedSize(horizontal: false, vertical: true))
                     .sizeThatFits(in: CGSize(width: width, height: 2000))
             }
-            let plain = size(0), cloth = size(0.107)
-            #expect(abs(plain.width - cloth.width) < 0.51 && abs(plain.height - cloth.height) < 0.51, "at \(width)")
-            if abs(plain.height - cloth.height) >= 0.51 { return }
+            let plain = size(0), kept = size(0.107, keepsHeight: true), cloth = size(0.107)
+            let fits = abs(plain.width - kept.width) < 0.51 && abs(plain.height - kept.height) < 0.51
+                && abs(plain.width - cloth.width) < 0.51 && abs(plain.height * 0.893 - cloth.height) < 0.51
+            #expect(fits, "at \(width)")
+            if !fits { return }
         }
     }
 }

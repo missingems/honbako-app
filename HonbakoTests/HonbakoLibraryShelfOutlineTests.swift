@@ -16,9 +16,10 @@ struct HonbakoLibraryShelfOutlineTests {
         let suite = "HonbakoLibraryShelfOutlineTests.roundTrip"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let outline = HonbakoLibraryShelfOutline(bookCount: 6)
+        let outline = HonbakoLibraryShelfOutline(bookCount: 6, hardbacks: [false, true, true])
         outline.save(to: defaults)
         #expect(HonbakoLibraryShelfOutline.load(from: defaults) == outline)
+        #expect((0..<6).map(outline.isHardback) == [false, true, true, false, false, false])
     }
 
     @Test("An outline saved with one heading per kind of book loads as one run")

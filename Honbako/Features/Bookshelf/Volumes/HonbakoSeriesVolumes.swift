@@ -115,8 +115,10 @@ struct HonbakoVolumeGridLayout: Equatable {
     static let minimumCell: CGFloat = 138
     static let accessibilityMinimumCell: CGFloat = 276
     let columns: [Column]
+    let labelsWrap: Bool
 
     init(width: CGFloat, accessibilitySize: Bool = false, hasFold: Bool = false, fold: ClosedRange<CGFloat>? = nil) {
+        labelsWrap = accessibilitySize
         let content = max(1, width - Self.margin * 2)
         var count = accessibilitySize
             ? max(1, Int((content + Self.gutter) / (Self.accessibilityMinimumCell + Self.gutter)))

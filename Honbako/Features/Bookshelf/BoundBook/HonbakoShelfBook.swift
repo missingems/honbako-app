@@ -7,8 +7,9 @@ struct HonbakoShelfBook: ViewModifier {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.displayScale) private var scale
     @Environment(\.layoutDirection) private var direction
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private static let clothShare: CGFloat = 0.107
+    nonisolated static let clothShare: CGFloat = 0.107
     nonisolated static func margin(_ height: CGFloat) -> UIEdgeInsets {
         let side = max(24, (height * 0.12).rounded(.up)); return UIEdgeInsets(top: 10, left: side, bottom: max(20, (height * 0.09).rounded(.up)), right: side)
     }
@@ -16,7 +17,8 @@ struct HonbakoShelfBook: ViewModifier {
     func body(content: Content) -> some View {
         let binding = HonbakoBoundBook.binding(of: book), pages = HonbakoBoundBook.pages(of: book) / 40 * 40
         let onRight = HonbakoBoundBook.spineOnRight(book), leading = onRight == (direction == .rightToLeft)
-        HonbakoClothMargins(share: binding == .hardback ? Self.clothShare : 0, onLeading: leading) {
+        HonbakoClothMargins(share: binding == .hardback ? Self.clothShare : 0, onLeading: leading,
+                           keepsHeight: dynamicTypeSize.isAccessibilitySize) {
             content
                 .overlay { HonbakoSpineShade(onRight: onRight, isCreased: binding == .paperback) }
                 .clipShape(Self.cover(binding, openOnLeading: !leading))
@@ -82,9 +84,11 @@ private struct HonbakoShelfBookBody: View {
                 knowsTint = true
             }
             .task(id: key) {
-                guard shape.size.width > 20, shape.size.height > 20, HonbakoShelfPress.shared.known(key) == nil else { return }
-                if known == .pending { try? await Task.sleep(for: .milliseconds(250)); guard !Task.isCancelled else { return } }
-                guard let made = await HonbakoShelfPress.shared.make(key), !Task.isCancelled else { return }
+                guard shape.size.width > 20, shape.size.height > 20 else { return }
+                if known == .pending, HonbakoShelfPress.shared.known(key) == nil {
+                    try? await Task.sleep(for: .milliseconds(250)); guard !Task.isCancelled else { return }
+                }
+                guard let made = await HonbakoShelfPress.shared.make(key), !Task.isCancelled, shown.picture !== made else { return }
                 shown.objectWillChange.send()
                 shown.picture = made
             }
@@ -94,17 +98,19 @@ private struct HonbakoShelfBookBody: View {
 struct HonbakoClothMargins: Layout {
     let share: CGFloat
     let onLeading: Bool
+    var keepsHeight = false
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard let print = subviews.first else { return .zero }
         let size = print.sizeThatFits(ProposedViewSize(width: proposal.width.map { $0 * (1 - share) },
-                                                       height: proposal.height.map { $0 * (1 - share) }))
-        return CGSize(width: size.width / (1 - share), height: size.height / (1 - share))
+                                                       height: proposal.height.map { keepsHeight ? $0 * (1 - share) : $0 }))
+        return CGSize(width: size.width / (1 - share), height: keepsHeight ? size.height / (1 - share) : size.height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews.first?.place(at: CGPoint(x: bounds.minX + (onLeading ? bounds.width * share : 0), y: bounds.minY + bounds.height * share),
-                              proposal: ProposedViewSize(width: bounds.width * (1 - share), height: bounds.height * (1 - share)))
+        let above = keepsHeight ? bounds.height * share : 0
+        subviews.first?.place(at: CGPoint(x: bounds.minX + (onLeading ? bounds.width * share : 0), y: bounds.minY + above),
+                              proposal: ProposedViewSize(width: bounds.width * (1 - share), height: bounds.height - above))
     }
 }
 

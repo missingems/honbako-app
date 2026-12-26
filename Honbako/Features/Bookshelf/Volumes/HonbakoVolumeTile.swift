@@ -16,7 +16,7 @@ extension HonbakoVolumeGridLayout {
     }
 
     var gridItems: [GridItem] {
-        columns.map { GridItem(.fixed($0.width), spacing: $0.spacing, alignment: .top) }
+        columns.map { GridItem(.fixed($0.width), spacing: $0.spacing, alignment: labelsWrap ? .top : .bottom) }
     }
 }
 

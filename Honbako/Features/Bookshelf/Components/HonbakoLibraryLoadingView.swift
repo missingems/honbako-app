@@ -5,6 +5,7 @@ struct HonbakoLibraryLoadingView: View {
     let columns: [GridItem]
     let availableSize: CGSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .subheadline) private var labelsHeight: CGFloat = 52
 
     private var screenfulCount: Int {
@@ -33,10 +34,11 @@ struct HonbakoLibraryLoadingView: View {
     }
 
     private func cards(_ count: Int, phase: Double) -> some View {
-        ForEach(0..<count, id: \.self) { _ in
+        ForEach(0..<count, id: \.self) { place in
+            let isShort = outline?.isHardback(place) == true && !dynamicTypeSize.isAccessibilitySize
             VStack(alignment: .leading, spacing: 8) {
                 HonbakoLibraryLoadingCard(shimmerPhase: reduceMotion ? nil : phase)
-                    .aspectRatio(CGFloat(HonbakoGridBookPose.coverAspect), contentMode: .fit)
+                    .aspectRatio(CGFloat(HonbakoGridBookPose.coverAspect) / (isShort ? 1 - HonbakoShelfBook.clothShare : 1), contentMode: .fit)
                 HonbakoLibraryLoadingLabels()
             }
         }
