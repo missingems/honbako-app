@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="xyz.honbako.limitsfixture" android:versionCode="1" android:versionName="1.4.1">
+    <application android:label="Honbako Limits Fixture">
+        <meta-data android:name="tachiyomi.extension.class" android:value="xyz.honbako.limitsfixture.LimitsFixture" />
+        <meta-data android:name="tachiyomi.extension.nsfw" android:value="0" />
+        <meta-data android:name="tachiyomix.extensionLib" android:value="1.4" />
+    </application>
+</manifest>
