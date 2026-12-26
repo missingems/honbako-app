@@ -47,7 +47,7 @@ final class HonbakoCoverCamera: @unchecked Sendable {
         }
     }
 
-    nonisolated static let frameRate: Double = 60
+    nonisolated static let frameRate: Double = 120
 
     func setRunning(_ running: Bool) async -> String {
         guard !Task.isCancelled else { return "stopped" }

@@ -3,10 +3,10 @@ import AVFoundation
 import Testing
 
 struct HonbakoCoverCameraRequestsTests {
-    @Test("The cover camera runs at 60 frames a second when it can, else the nearest supported rate")
+    @Test("The cover camera runs at 120 frames a second when it can, as the screen does, else the nearest supported rate")
     func coverFrameRate() {
         #expect(HonbakoCoverCamera.coverFrameRate(supported: 1...60) == 60)
-        #expect(HonbakoCoverCamera.coverFrameRate(supported: 1...240) == 60)
+        #expect(HonbakoCoverCamera.coverFrameRate(supported: 1...240) == 120)
         #expect(HonbakoCoverCamera.coverFrameRate(supported: 24...30) == 30)
         #expect(HonbakoCoverCamera.coverFrameRate(supported: 1...10) == 10)
         #expect(HonbakoCoverCamera.coverFrameRate(supported: 2.5...2.7) == nil)
@@ -75,13 +75,13 @@ struct HonbakoCoverCameraOutputTests {
         #expect(HonbakoCoverCamera.isVideoOnly([]))
     }
 
-    @Test("The format with the fewest pixels that reaches 60 frames a second is chosen, or the quickest there is")
+    @Test("The format with the fewest pixels that reaches 120 frames a second is chosen, or the quickest there is")
     func lowestFormat() {
         #expect(HonbakoCoverCamera.lowestFormatIndex([]) == nil)
         let formats: [(width: Int32, height: Int32, highestFrameRate: Float64)] = [
             (1920, 1080, 240), (640, 480, 60), (192, 144, 30), (1280, 720, 120), (480, 360, 60), (352, 288, 59)
         ]
-        #expect(HonbakoCoverCamera.lowestFormatIndex(formats) == 4)
+        #expect(HonbakoCoverCamera.lowestFormatIndex(formats) == 3)
         #expect(HonbakoCoverCamera.lowestFormatIndex([(1920, 1080, 30), (192, 144, 15), (640, 480, 30)]) == 2)
     }
 }

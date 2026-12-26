@@ -1419,8 +1419,8 @@ final class HonbakoPageCurlViewController: UIPageViewController, UIGestureRecogn
         ReaderSpreadDebugLog.watchMainThread()
         #endif
         let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
-        let maximum = Float(view.window?.windowScene?.screen.maximumFramesPerSecond ?? 60)
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: min(60, maximum), maximum: maximum, preferred: maximum)
+        link.preferredFrameRateRange = ReaderPageTurnCadence.preferredRange(
+            maximumFramesPerSecond: view.window?.windowScene?.screen.maximumFramesPerSecond ?? 60)
         link.add(to: .main, forMode: .common)
         displayLink = link
         lastTick = 0
