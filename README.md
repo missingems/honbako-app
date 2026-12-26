@@ -107,29 +107,14 @@ OpenJ9, running inside the app as an interpreter.
 
 ```mermaid
 flowchart TB
-    subgraph swift["Swift"]
-        kit{{"HonbakoKit"}} --> runner["JavaExtensionRunner<br/>turns a question into JSON"]
-        runner --> gate["HonbakoExtensionGate<br/>one at a time, most urgent first"]
-        host["JavaExtensionHost<br/>WebKit, JavaScriptCore, ImageIO"]
-        pictures["Picture loader"]
-    end
-    subgraph native["Objective-C++"]
-        executor["HBJavaExtensionExecutor<br/>starts Java and calls it"]
-    end
-    subgraph java["Java, on OpenJ9"]
-        bridge["ExtensionBridge<br/>loads the extension, answers in JSON"]
-        subgraph sandbox["ExtensionSandbox: files, network, time"]
-            extension["The reader's extension"]
-        end
-    end
-    site(["Website"])
-
-    gate --> executor
-    executor <-->|"JSON"| bridge
-    bridge <--> extension
-    extension <--> site
-    host <-.->|"web pages, scripts, pictures"| bridge
-    pictures <--> site
+    kit{{"HonbakoKit"}} --> runner["JavaExtensionRunner · Swift<br/>turns a question into JSON"]
+    runner --> gate["HonbakoExtensionGate · Swift<br/>one at a time, most urgent first"]
+    gate --> executor["HBJavaExtensionExecutor · Objective-C++<br/>starts Java and calls it"]
+    executor <-->|"JSON"| bridge["ExtensionBridge · Java<br/>loads the extension"]
+    bridge <--> limits["ExtensionSandbox · Java<br/>limits files, network and time"]
+    limits <--> extension(["The reader's extension"])
+    extension <--> site(["Website"])
+    bridge <-.-> host["JavaExtensionHost · Swift<br/>web pages, scripts and pictures<br/>from WebKit, JavaScriptCore, ImageIO"]
 ```
 
 A search goes from HonbakoKit down to the extension, and the answer comes back up as
