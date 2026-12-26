@@ -121,7 +121,7 @@ struct HonbakoMainView: View {
                                height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom)
                     } action: { screen = $0 }
             }
-            .navigationTitle(Text(verbatim: showsNoTitle ? "" : highlightedChip.gridTitle))
+            .navigationTitle(Text(verbatim: showsNoTitle ? "" : placeTitle))
             .toolbarTitleDisplayMode(showsNoTitle || hasPadLayout ? .inline : .inlineLarge)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .toolbar {
@@ -179,8 +179,9 @@ struct HonbakoMainView: View {
     private var showsNoTitle: Bool { searchesInRow || hasTabsInBar || showsSidebar || ownTitle != nil }
     private var ownTitle: HonbakoRowTitle? {
         guard !HonbakoSystemLooks.hasGlass, !isWidePad, !searchesInRow else { return nil }
-        return .init(name: highlightedChip.gridTitle, width: screen.width - 190)
+        return .init(name: placeTitle, width: screen.width - 190)
     }
+    private var placeTitle: String { hasPadLayout ? highlightedChip.gridTitle : HonbakoHomeChip.library.title }
     private var searchesInRow: Bool { Self.hasOwnSearchField && search.isPresented }
     private var searchQuery: String { search.query.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var showsResults: Bool { search.isPresented && !searchQuery.isEmpty }
