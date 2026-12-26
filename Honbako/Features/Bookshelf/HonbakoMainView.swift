@@ -77,7 +77,7 @@ struct HonbakoMainView: View {
                     HonbakoSourceBrowseView(model: browsed, opening: opening, insertion: insertion, tint: $tint,
                         showsOptions: $filtersSource, isOnTop: !showsResults, savedIDs: savedIDs, add: { await store.add(book: $0) },
                         openBook: openBook, importBooks: { importPlace = $0 })
-                        .environment(\.honbakoGridTitle, .init(header: header, grid: .source(browsed.source.key), title: browsed.source.name,
+                        .environment(\.honbakoGridTitle, .init(header: header, grid: .source(browsed.source.key), title: home.title(of: browsed.source),
                             sort: hasOwnSortMenu && offers.sort ? AnyView(HonbakoSourceSortMenu(model: browsed).honbakoGlassMenu()) : nil))
                         .id(browsed.source.key)
                         .opacity(showsResults ? 0 : 1)
@@ -92,7 +92,7 @@ struct HonbakoMainView: View {
                             resumesSearch = store.isSearching
                             openBook(book, source)
                         }, importBooks: { importPlace = $0 })
-                        .environment(\.honbakoGridTitle, .init(header: header, grid: .results, title: highlightedChip.title))
+                        .environment(\.honbakoGridTitle, .init(header: header, grid: .results, title: highlightedChip.gridTitle))
                         .transition(.opacity)
                 }
             }
@@ -122,12 +122,12 @@ struct HonbakoMainView: View {
                                height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom)
                     } action: { screen = $0 }
             }
-            .navigationTitle(Text(verbatim: barNamesGrid ? highlightedChip.title : ""))
+            .navigationTitle(Text(verbatim: barNamesGrid ? highlightedChip.gridTitle : ""))
             .toolbarTitleDisplayMode(.inline)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .toolbar {
                 if barNamesGrid, !searchesInRow {
-                    ToolbarItem(placement: .principal) { HonbakoBarTitle(header: header, title: highlightedChip.title) }
+                    ToolbarItem(placement: .principal) { HonbakoBarTitle(header: header, title: highlightedChip.gridTitle) }
                 }
                 if offers.sort, !hasOwnSortMenu, !searchesInRow {
                     ToolbarItem(placement: .topBarLeading) {
@@ -366,14 +366,13 @@ struct HonbakoMainView: View {
 
     private func select(_ chip: HonbakoHomeChip) {
         guard opening.bookID == nil else { return }
-        guard chip.id != highlightedChipID else { return }
+        guard chip.id != highlightedChipID || chip.sourceKey != highlightedChip.sourceKey else { return }
         let tag = chip.tagName ?? ""
-        let selection = chip.sourceKey == nil ? HonbakoHomeChip.libraryID : chip.id
         if tagChoice != tag { tagChoice = tag }
         #if DEBUG
-        HonbakoLoadProbe.begin(selection)
+        HonbakoLoadProbe.begin(chip.id)
         #endif
-        if home.selectionID != selection { home.selectionID = selection }
+        home.select(chip)
     }
 
     private var tagging: HonbakoBookTagging {

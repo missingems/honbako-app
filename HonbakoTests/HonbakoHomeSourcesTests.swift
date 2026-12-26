@@ -197,6 +197,79 @@ struct HonbakoHomeSourcesTests {
         #expect(chips.map(\.title).dropFirst() == ["Reader (EN)", "Reader (JA)"])
     }
 
+    private static func site(_ codes: [String], origin: String = "ext", name: String = "Reader") -> [HonbakoHomeSource] {
+        codes.map { .init(key: name == "Reader" ? "java.\(origin).\($0)" : "java.\(name).\($0)", name: name, languages: [$0], origin: origin) }
+    }
+
+    @Test("A site in several languages is one chip, read in the reader's language first")
+    func siteInSeveralLanguages() throws {
+        let sources = Self.site(["ja", "en", "zh-hk"]) + [.init(key: "komga", name: "Shelf", languages: ["multi"])]
+        let chips = HonbakoHomeChip.chips(for: sources, preferredLanguages: ["ja-JP", "en-SG"], languageName: { $0.uppercased() })
+        #expect(chips.map(\.title) == ["Library", "Reader", "Shelf"])
+        #expect(chips[1].sourceKey == "java.ext.ja")
+        #expect(chips[1].gridTitle == "Reader (JA)")
+        #expect(chips[1].sourceKeys == ["java.ext.en", "java.ext.ja", "java.ext.zh-hk"], "By the language's name")
+
+        let chosen = HonbakoHomeChip.chips(for: sources, reading: [chips[1].id: "java.ext.en"], preferredLanguages: ["ja"])
+        #expect(chosen[1].sourceKey == "java.ext.en")
+        #expect(chosen[1].id == chips[1].id, "The chip stays the same one")
+        let gone = HonbakoHomeChip.chips(for: sources, reading: [chips[1].id: "java.ext.fr"], preferredLanguages: ["ja"])
+        #expect(gone[1].sourceKey == "java.ext.ja")
+    }
+
+    @Test("Only one site from one place shares a chip")
+    func sitesKeptApart() {
+        #expect(HonbakoHomeChip.chips(for: Self.site(["en"]), preferredLanguages: ["en"]).last == .source(key: "java.ext.en", name: "Reader"))
+        #expect(HonbakoHomeChip.chips(for: Self.site(["en", "fr"]) + Self.site(["en", "fr"], origin: "other")).count == 3)
+        #expect(HonbakoHomeChip.chips(for: Self.site(["en", "fr"]) + Self.site(["en", "fr"], name: "Another")).count == 3)
+        #expect(HonbakoHomeChip.chips(for: [
+            .init(key: "a", name: "Reader", languages: ["en"], origin: "ext"), .init(key: "b", name: "Reader", languages: ["en"], origin: "ext")
+        ]).count == 3, "Two sources in one language can't be told apart in a list of languages")
+        let served = HonbakoHomeChip.chips(for: [
+            .init(key: "s.1", name: "Reader (EN)", languages: ["en"], origin: "server"),
+            .init(key: "s.2", name: "Reader (PT-BR)", languages: ["pt-BR"], origin: "server")
+        ], preferredLanguages: ["en"])
+        #expect(served.map(\.title) == ["Library", "Reader"])
+    }
+
+    @Test("The first language is the device's own, down to its script and region", arguments: [
+        (["zh", "zh-hk"], ["zh-Hant-TW"], 1), (["zh", "zh-hk"], ["zh-Hans-SG"], 0), (["pt", "pt-BR", "en"], ["pt-BR"], 1),
+        (["es", "es-419"], ["es-MX"], 0), (["en", "fr"], ["de", "fr"], 1), (["fr", "en"], ["de"], 1), (["ko", "ru"], ["de"], 0)
+    ])
+    func firstLanguage(codes: [String], preferred: [String], index: Int) {
+        #expect(HonbakoHomeSite.firstChoice(among: codes, preferred: preferred) == index)
+    }
+
+    @Test("A language chosen in the chip shows that source, and is kept for the next launch")
+    func choosingALanguage() async throws {
+        let suite = "Honbako.HomeLanguages.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let runner = HomeStubRunner(popular: [[Self.manga("1")]])
+        func source(_ id: String, _ language: String) -> HonbakoKit.Source {
+            .init(key: SuwayomiExtensionSources.key(server: "suwayomi.test", sourceID: id), name: "Reader (\(language.uppercased()))",
+                  languages: [language], contentRating: .safe, provider: runner)
+        }
+        let box = SourceBox([source("1", "en"), source("2", "fr")])
+        let store = HonbakoLibraryStore(searchSourceLoader: { box.sources }, snapshotLoader: { .init(saved: [], recent: []) })
+        let home = HonbakoHomeModel(keptIn: defaults)
+        await home.reload(from: store)
+        try #require(home.chips.count == 2)
+        guard case .site(let site) = home.chips[1] else { Issue.record("One chip for both languages"); return }
+        let other = try #require(site.languages.first { $0.key != site.key })
+        home.select(.site(site.read(in: other)))
+        #expect(home.selectionID == site.id)
+        #expect(home.selectedSourceKey == other.key)
+        let shown = try #require(home.browseModel(for: other.key, store: store))
+        #expect(home.title(of: shown.source) == "Reader (\(other.name))")
+        await home.reload(from: store)
+        #expect(home.selectedSourceKey == other.key, "Loading the sources again changes nothing")
+        #expect(HonbakoHomeModel(keptIn: defaults).chips == home.chips)
+        box.sources.removeAll { $0.key != other.key }
+        await home.reload(from: store)
+        #expect(home.chips.count == 2 && home.selectedSourceKey == other.key)
+    }
+
     @Test("The chosen chip falls back to Library when its source goes")
     func selectionFallsBack() {
         let chips: [HonbakoHomeChip] = [.library, .source(key: "a", name: "A")]
@@ -948,7 +1021,8 @@ struct HonbakoHomeSourcesTests {
     }
 
     @Test("A pill keeps its title's width when the row offers less, and a long name still ends early", arguments: [
-        HonbakoHomeChip.library, .tag("Weekend"), .source(key: "shelf", name: "Classic Shelf")
+        HonbakoHomeChip.library, .tag("Weekend"), .source(key: "shelf", name: "Classic Shelf"),
+        .site(.init(id: "site", name: "Classic Shelf", languages: [.init(key: "a", name: "English"), .init(key: "b", name: "French")], key: "a"))
     ])
     @MainActor func pillKeepsItsWidth(chip: HonbakoHomeChip) {
         func width(_ chip: HonbakoHomeChip, offered: CGFloat) -> CGFloat {

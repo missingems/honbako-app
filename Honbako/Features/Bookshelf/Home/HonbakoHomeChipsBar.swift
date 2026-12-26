@@ -41,13 +41,61 @@ struct HonbakoHomeChipsBar: View, Equatable {
     }
 
     @ViewBuilder func pill(_ chip: HonbakoHomeChip) -> some View {
+        if case .site(let site) = chip { sitePill(chip, site) } else { plainPill(chip) }
+    }
+
+    private func sitePill(_ chip: HonbakoHomeChip, _ site: HonbakoHomeSite) -> some View {
         let isSelected = chip.id == selectionID
-        Button { select(chip) } label: {
-            title(chip).foregroundStyle(Color.primary).opacity(isSelected ? 0 : 1)
-                .overlay { title(chip).foregroundStyle(.white).opacity(isSelected ? 1 : 0).accessibilityHidden(true) }
+        return HStack(spacing: 0) {
+            Button { select(chip) } label: {
+                inked(title(chip), isSelected: isSelected)
+                    .padding(.leading, 16).padding(.trailing, 5)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(Text(verbatim: site.language?.name ?? ""))
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+            .accessibilityHint(hint(for: chip))
+            .accessibilityIdentifier("Honbako.Home.Chip.\(chip.id)")
+            Menu {
+                ForEach(site.languages) { language in
+                    Toggle(isOn: Binding(get: { language.key == site.key }, set: { _ in select(.site(site.read(in: language))) })) {
+                        Text(verbatim: language.name)
+                    }
+                }
+            } label: {
+                inked(Image(systemName: "chevron.down").font(.caption.weight(.bold)), isSelected: isSelected)
+                    .padding(.leading, 5).padding(.trailing, 15)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Language")
+            .accessibilityValue(Text(verbatim: site.language?.name ?? ""))
+            .accessibilityIdentifier("Honbako.Home.Language.\(chip.id)")
+        }
+        .background { fill(isSelected: isSelected) }
+        .animation(.easeInOut(duration: 0.2), value: isSelected)
+        .honbakoCapsuleGlass()
+    }
+
+    private func inked(_ print: some View, isSelected: Bool) -> some View {
+        print.foregroundStyle(Color.primary).opacity(isSelected ? 0 : 1)
+            .overlay { print.foregroundStyle(.white).opacity(isSelected ? 1 : 0).accessibilityHidden(true) }
+    }
+
+    private func fill(isSelected: Bool) -> some View {
+        HonbakoAccentFill(Capsule(), palette: HonbakoPalette.actionUIColor).padding(-0.75).opacity(isSelected ? 1 : 0)
+    }
+
+    private func plainPill(_ chip: HonbakoHomeChip) -> some View {
+        let isSelected = chip.id == selectionID
+        return Button { select(chip) } label: {
+            inked(title(chip), isSelected: isSelected)
             .padding(.horizontal, 16)
             .frame(minHeight: 44)
-            .background { HonbakoAccentFill(Capsule(), palette: HonbakoPalette.actionUIColor).padding(-0.75).opacity(isSelected ? 1 : 0) }
+            .background { fill(isSelected: isSelected) }
             .contentShape(.capsule)
             .animation(.easeInOut(duration: 0.2), value: isSelected)
         }
@@ -71,7 +119,7 @@ struct HonbakoHomeChipsBar: View, Equatable {
         switch chip {
         case .library: Text("Shows every book in your library.")
         case .tag: Text("Shows only your books with this tag.")
-        case .source: Text("Shows books from this source.")
+        case .source, .site: Text("Shows books from this source.")
         }
     }
 

@@ -41,6 +41,8 @@ struct HonbakoJavaExtensionTests {
         #expect(JavaExtensionSources.visible(multi, preferredLanguages: ["zh-Hans-CN"]).map(\.id) == ["1", "3"])
         let french = installed("fr", [source("5", "fr")])
         #expect(JavaExtensionSources.visible(french, preferredLanguages: ["en"]).map(\.id) == ["5"])
+        let mislabelled = installed("fr", [source("6", "en"), source("7", "fr"), source("8", "es"), source("9", "de")])
+        #expect(JavaExtensionSources.visible(mislabelled, preferredLanguages: ["en"]).map(\.id) == ["6", "7"])
     }
 
     @Test("Installed sources are keyed by their source ID")

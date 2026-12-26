@@ -180,11 +180,11 @@ enum JavaExtensionSources {
     }
 
     static func visible(_ installed: InstalledJavaExtension, preferredLanguages: [String]) -> [JavaBridge.Source] {
-        guard installed.language == "all" || installed.language == "multi" else { return installed.sources }
         func base(_ code: String) -> String {
             String(code.lowercased().split(whereSeparator: { $0 == "-" || $0 == "_" }).first ?? "")
         }
-        let read = Set(preferredLanguages.map(base)).union(["en", "all", "multi"])
+        guard Set(installed.sources.map { base($0.language) }).count > 1 else { return installed.sources }
+        let read = Set(preferredLanguages.map(base)).union(["en", "all", "multi", base(installed.language)])
         let shown = installed.sources.filter { read.contains(base($0.language)) }
         return shown.isEmpty ? installed.sources : shown
     }

@@ -359,28 +359,46 @@ final class HonbakoHomeModel: ObservableObject {
     private var debugCatalogSelected = false
     #endif
     private let kept: UserDefaults?
-    static let keptSourcesKey = "Honbako.Home.Sources"
+    static let keptSourcesKey = "Honbako.Home.Sites"
+    private var reading: [String: String] = [:]
+    static let keptLanguagesKey = "Honbako.Home.Languages"
 
     init(keptIn defaults: UserDefaults? = nil) {
         kept = defaults
+        reading = defaults?.dictionary(forKey: Self.keptLanguagesKey) as? [String: String] ?? [:]
         guard let known = defaults?.array(forKey: Self.keptSourcesKey) as? [[String]] else { return }
-        chips = HonbakoHomeChip.chips(for: known.filter { $0.count >= 2 }.map {
-            HonbakoHomeSource(key: $0[0], name: $0[1], languages: Array($0.dropFirst(2)))
-        })
+        chips = HonbakoHomeChip.chips(for: known.filter { $0.count >= 3 }.map {
+            HonbakoHomeSource(key: $0[0], name: $0[1], languages: Array($0.dropFirst(3)), origin: $0[2].isEmpty ? nil : $0[2])
+        }, reading: reading)
     }
 
     var selectedChip: HonbakoHomeChip { chips.first { $0.id == selectionID } ?? .library }
     var selectedSourceKey: String? { selectedChip.sourceKey }
 
+    func title(of source: HonbakoKit.Source) -> String {
+        chips.first { $0.sourceKey == source.key }?.gridTitle ?? source.name
+    }
+
+    func select(_ chip: HonbakoHomeChip) {
+        if case .site(let site) = chip, let index = chips.firstIndex(where: { $0.id == chip.id }), chips[index] != chip {
+            reading[site.id] = site.key
+            kept?.set(reading, forKey: Self.keptLanguagesKey)
+            chips[index] = chip
+        }
+        let selection = chip.sourceKey == nil ? HonbakoHomeChip.libraryID : chip.id
+        if selectionID != selection { selectionID = selection }
+    }
+
     func reload(from store: HonbakoLibraryStore) async {
         let loaded = await store.loadedSources()
-        if let key = selectedSourceKey, sources[key] == nil { objectWillChange.send() }
+        let shown = selectedSourceKey
+        if let shown, sources[shown] == nil { objectWillChange.send() }
         sources = Dictionary(loaded.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
         let listed = loaded.map(HonbakoHomeSource.init)
-        let chips = HonbakoHomeChip.chips(for: listed)
+        let chips = HonbakoHomeChip.chips(for: listed, reading: reading)
         if chips != self.chips { self.chips = chips }
         if let kept {
-            let known = listed.filter(\.providesListings).map { [$0.key, $0.name] + $0.languages }
+            let known = listed.filter(\.providesListings).map { [$0.key, $0.name, $0.origin ?? ""] + $0.languages }
             if kept.array(forKey: Self.keptSourcesKey) as? [[String]] != known { kept.set(known, forKey: Self.keptSourcesKey) }
         }
         #if DEBUG
@@ -388,10 +406,13 @@ final class HonbakoHomeModel: ObservableObject {
            !debugCatalogSelected {
             debugCatalogSelected = true
             HonbakoLoadProbe.begin("source")
-            selectionID = HonbakoHomeChip.source(key: key, name: "").id
+            selectionID = chips.first { $0.sourceKeys.contains(key) }?.id ?? HonbakoHomeChip.source(key: key, name: "").id
         }
         #endif
-        let selection = HonbakoHomeChip.selection(selectionID, among: chips)
+        var selection = HonbakoHomeChip.selection(selectionID, among: chips)
+        if let shown, selection == HonbakoHomeChip.libraryID {
+            selection = chips.first { $0.sourceKeys.contains(shown) }?.id ?? selection
+        }
         if selection != selectionID { selectionID = selection }
         models = models.filter { key, model in sources[key] === model.source }
     }
