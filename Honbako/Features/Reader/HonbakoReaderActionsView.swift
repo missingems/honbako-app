@@ -83,7 +83,7 @@ struct HonbakoReaderActionsView: View {
                         if !pro.hasPro { Text("Pro").honbakoPaperInk() }
                     }
                 } icon: { Image(systemName: "bell").foregroundStyle(.tint) }
-                .tint(HonbakoPalette.accent)
+                .honbakoReaderTint()
             }
             .tint(Color(uiColor: .systemGreen))
             .disabled(model.busy)
