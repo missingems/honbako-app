@@ -1,0 +1,180 @@
+name: TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, as set in the project (for example 1.0.3)
+        required: true
+        type: string
+      build:
+        description: Build number, higher than any uploaded before
+        required: true
+        type: string
+      upload:
+        description: Send it to TestFlight. Off only tries the pipeline
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  checks: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Archive, upload and give to internal testers
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch'
+          && !github.event.repository.fork
+          && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+          && github.repository_id == vars.TESTFLIGHT_REPOSITORY_ID }}
+    runs-on: xcode-27
+    timeout-minutes: 150
+    environment: testflight
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+      VERSION: ${{ inputs.version }}
+      BUILD: ${{ inputs.build }}
+      BUNDLE_ID: ${{ vars.APP_BUNDLE_ID }}
+      PARTS_REPOSITORY: ${{ vars.BUILD_PARTS_REPOSITORY }}
+    steps:
+      - name: Check what was typed
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::Version looks wrong"; exit 1; }
+          [[ "$BUILD" =~ ^[0-9]+$ ]] || { echo "::error::Build has to be a whole number"; exit 1; }
+          for name in BUNDLE_ID PARTS_REPOSITORY; do
+            [ -n "${!name}" ] || { echo "::error::The variable for $name is missing, see docs/TESTFLIGHT.md"; exit 1; }
+          done
+
+      - name: The tests and checks passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for name in "All tests" "Licences and secrets"; do
+            result=$(gh api -X GET "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
+              -f check_name="$name" -f filter=latest --jq '.check_runs[0].conclusion // "missing"')
+            echo "$name: $result"
+            [ "$result" = success ] || { echo "::error::$name has not passed on this commit"; exit 1; }
+          done
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Get the parts that can't be published
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ vars.BUILD_PARTS_REPOSITORY }}
+          ssh-key: ${{ secrets.BUILD_PARTS_KEY }}
+          path: build-parts
+          persist-credentials: false
+
+      - name: Put the parts in
+        run: |
+          mv build-parts "$RUNNER_TEMP/parts"
+          scripts/ci/add_build_parts.sh "$RUNNER_TEMP/parts" "$JAVA_HOME_21_arm64"
+
+      - name: Fetch the packages
+        run: >-
+          xcodebuild -resolvePackageDependencies
+          -project Honbako.xcodeproj -scheme Honbako
+          -clonedSourcePackagesDirPath "$RUNNER_TEMP/packages"
+          -onlyUsePackageVersionsFromResolvedFile
+
+      - name: Get the keys ready
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          CERTIFICATE_P12: ${{ secrets.APPLE_DEVELOPMENT_P12_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.APPLE_DEVELOPMENT_P12_PASSWORD }}
+        run: |
+          umask 077
+          mkdir "$RUNNER_TEMP/keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/asc.p8"
+          printf '%s' "$CERTIFICATE_P12" | base64 -D > "$RUNNER_TEMP/keys/development.p12"
+          keychain="$RUNNER_TEMP/keys/signing.keychain-db"
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 10800 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/keys/development.p12" -k "$keychain" \
+            -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security > /dev/null
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          rm "$RUNNER_TEMP/keys/development.p12"
+
+      - name: Add Honbako's own accounts
+        env:
+          ACCOUNTS: ${{ secrets.LOCAL_ACCOUNTS }}
+        run: |
+          printf '%s\n' "$ACCOUNTS" > Honbako/LocalAccounts.xcconfig
+          for name in HONBAKO_REVENUECAT_API_KEY HONBAKO_ADMOB_APP_ID HONBAKO_ADMOB_UNIT_ID HONBAKO_REMOTE_MCP_EARLIER; do
+            grep -qE "^$name = .+" Honbako/LocalAccounts.xcconfig || { echo "::error::LOCAL_ACCOUNTS has no $name"; exit 1; }
+          done
+
+      - name: Check the key, the testers and the build number
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          GROUP: ${{ secrets.TESTFLIGHT_GROUP }}
+        run: |
+          ASC_KEY_PATH="$RUNNER_TEMP/keys/asc.p8" python3 scripts/ci/testflight.py --check \
+            --bundle-id "$BUNDLE_ID" --version "$VERSION" --build "$BUILD" --group "$GROUP"
+
+      - name: Archive
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          scripts/ci/quietly.sh "$RUNNER_TEMP/archive.log" xcodebuild archive -quiet \
+            -project Honbako.xcodeproj -scheme Honbako -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/derived" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/packages" \
+            -onlyUsePackageVersionsFromResolvedFile \
+            -archivePath "$RUNNER_TEMP/Honbako.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/asc.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" HONBAKO_ADS=YES
+
+      - name: Look the archive over
+        run: |
+          scripts/verify_honbako_bundle_versions.sh "$RUNNER_TEMP/Honbako.xcarchive" "$VERSION" "$BUILD"
+          scripts/ci/check_archive.sh "$RUNNER_TEMP/Honbako.xcarchive" "$RUNNER_TEMP/parts"
+
+      - name: Upload
+        if: ${{ inputs.upload }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          scripts/ci/quietly.sh "$RUNNER_TEMP/export.log" xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Honbako.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist scripts/ci/ExportOptions-TestFlight.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/asc.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Give it to internal testers
+        if: ${{ inputs.upload }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          GROUP: ${{ secrets.TESTFLIGHT_GROUP }}
+        run: |
+          ASC_KEY_PATH="$RUNNER_TEMP/keys/asc.p8" python3 scripts/ci/testflight.py \
+            --bundle-id "$BUNDLE_ID" --version "$VERSION" --build "$BUILD" --group "$GROUP"
+
+      - name: Remove the keys
+        if: ${{ always() }}
+        run: |
+          security delete-keychain "$RUNNER_TEMP/keys/signing.keychain-db" || true
+          rm -rf "$RUNNER_TEMP/keys" "$RUNNER_TEMP/parts" Honbako/LocalAccounts.xcconfig
