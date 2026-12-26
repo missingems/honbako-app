@@ -1,0 +1,502 @@
+import SwiftUI
+
+struct HonbakoMainView: View {
+    let store: HonbakoLibraryStore
+    @StateObject private var contents: HonbakoShelfContents
+    @ObservedObject var opening: HonbakoGridOpeningState
+    @ObservedObject var search: HonbakoSearchPresentation
+    let insertion: HonbakoLibraryInsertionState
+    let openBook: (HonbakoBook, HonbakoBookTransitionSource?) -> Void
+    @StateObject private var tabs = HonbakoTabRouter()
+    @ObservedObject private var inbox = HonbakoInbox.shared
+    #if HONBAKO_JAVA_EXTENSIONS
+    @ObservedObject private var extensionUpdates = JavaExtensionUpdates.shared
+    #endif
+    @State private var welcomePresented = false
+    @AppStorage(HonbakoWelcomeGate.completionKey) private var welcomeCompletedVersion = 0
+    @AppStorage(HonbakoLibraryFormatFilter.storageKey) private var formatChoice = ""
+    @AppStorage(HonbakoLibraryTagFilter.storageKey) private var tagChoice = ""
+    @AppStorage(HonbakoLibrarySort.storageKey) private var sortChoice = ""
+    @State private var tagsSheet: TagsSheet?
+    @State private var newTagBookID: MangaIdentifier?
+    @State private var newTagRequest: HonbakoTagNameRequest?
+    @ObservedObject private var automation = HonbakoAutomationService.shared
+    @State private var approvalPrompt: ApprovalPrompt?
+    @State private var whatsNew: HonbakoChangelog?
+    @AppStorage(HonbakoWhatsNewGate.seenVersionKey) private var whatsNewSeenVersion = ""
+    @State private var promptedApprovals: Set<String> = []
+    @StateObject private var home = HonbakoHomeModel(keptIn: .standard)
+    @State private var tint = HonbakoLiveAccent.shared.tint
+    @State private var importPlace: HonbakoImportPlace?
+    @State private var isPreparingImport = false
+    @State private var isImportingFile = false
+    @State private var filtersSource = false
+    @State private var header = HonbakoHomeHeader()
+    @State private var screen = CGSize.zero
+    @Environment(\.horizontalSizeClass) private var widthClass
+    @State private var resumesSearch = false
+
+    private struct ApprovalPrompt: Identifiable { let id: String }
+
+    private struct TagsSheet: Identifiable {
+        let bookID: MangaIdentifier?
+        var id: String { bookID?.description ?? "" }
+    }
+
+    init(store: HonbakoLibraryStore, opening: HonbakoGridOpeningState, search: HonbakoSearchPresentation,
+         insertion: HonbakoLibraryInsertionState, openBook: @escaping (HonbakoBook, HonbakoBookTransitionSource?) -> Void) {
+        self.store = store
+        _contents = StateObject(wrappedValue: HonbakoShelfContents(store))
+        self.opening = opening
+        self.search = search
+        self.insertion = insertion
+        self.openBook = openBook
+    }
+
+    private var navigation: some View {
+        NavigationStack {
+            let browsed = home.selectedSourceKey.flatMap { home.browseModel(for: $0, store: store) }
+            let showsShelf = browsed == nil && !showsResults
+            let savedIDs = showsShelf ? [] : contents.ids
+            let offers = browsed.map { home.offers(for: $0.source.key) } ?? .init(sort: offersShelfMenus, filters: offersShelfMenus)
+            let shown: HonbakoHomeHeader.Grid = showsResults ? .results : browsed.map { .source($0.source.key) } ?? .shelf
+            ZStack {
+                HonbakoGridContentView(store: store, contents: contents, opening: opening, insertion: insertion,
+                    revealSearch: { search.reveal() },
+                    importBooks: importBooks, openBook: openBook, scrollToTop: tabs.libraryResets, isOnTop: showsShelf)
+                    .equatable()
+                    .environment(\.honbakoBookTagging, tagging)
+                    .environment(\.honbakoGridTitle, .init(header: header, grid: .shelf, title: shelfTitle,
+                        sort: hasOwnSortMenu && offersShelfMenus ? AnyView(sortMenu.honbakoGlassMenu()) : nil))
+                    .honbakoCoverTint(of: contents.tintBooks(tag: selectedTag), isActive: browsed == nil && contents.loadState == .loaded,
+                                      asksForCovers: true, into: $tint)
+                    .opacity(showsShelf ? 1 : 0)
+                    .allowsHitTesting(showsShelf)
+                    .accessibilityHidden(!showsShelf)
+                if let browsed {
+                    HonbakoSourceBrowseView(model: browsed, opening: opening, insertion: insertion, tint: $tint,
+                        showsOptions: $filtersSource, isOnTop: !showsResults, savedIDs: savedIDs, add: { await store.add(book: $0) },
+                        openBook: openBook, importBooks: { importPlace = $0 })
+                        .environment(\.honbakoGridTitle, .init(header: header, grid: .source(browsed.source.key), title: browsed.source.name,
+                            sort: hasOwnSortMenu && offers.sort ? AnyView(HonbakoSourceSortMenu(model: browsed).honbakoGlassMenu()) : nil))
+                        .id(browsed.source.key)
+                        .opacity(showsResults ? 0 : 1)
+                        .allowsHitTesting(!showsResults)
+                        .accessibilityHidden(showsResults)
+                        .transition(.opacity)
+                }
+                if showsResults {
+                    HonbakoLibrarySearchView(store: store, opening: opening, insertion: insertion,
+                        query: searchQuery, sourceKey: home.selectedSourceKey, savedIDs: savedIDs,
+                        openBook: { book, source in
+                            resumesSearch = store.isSearching
+                            openBook(book, source)
+                        }, importBooks: { importPlace = $0 })
+                        .environment(\.honbakoGridTitle, .init(header: header, grid: .results, title: highlightedChip.title))
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeInOut(duration: 0.2), value: browsed?.source.key)
+            .animation(.easeInOut(duration: 0.2), value: showsResults)
+            .honbakoSafeAreaBar(edge: .top) {
+                Color(.systemBackground).opacity(0.011)
+                    .frame(height: header.pinnedHeight).allowsHitTesting(false).accessibilityHidden(true)
+            }
+            .overlay(alignment: .top) {
+                HonbakoHomeHeaderBar(header: header) {
+                    if searchesInRow {
+                        HonbakoDuoSearchField(query: $search.query, wantsKeyboard: search.requestsKeyboard)
+                    }
+                    if chips.count > 1 {
+                        HonbakoHomeChipsBar(chips: chips, selectionID: highlightedChipID, select: select)
+                            .equatable()
+                    }
+                }
+            }
+            .onChange(of: shown, initial: true) { withAnimation(.easeInOut(duration: 0.2)) { header.show(shown) } }
+            .onChange(of: searchesInRow, initial: true) { header.hasTitle = !searchesInRow }
+            .background {
+                HonbakoTintedBackground(tint: tint)
+                    .onGeometryChange(for: CGSize.self) { proxy in
+                        CGSize(width: proxy.size.width + proxy.safeAreaInsets.leading + proxy.safeAreaInsets.trailing,
+                               height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom)
+                    } action: { screen = $0 }
+            }
+            .navigationTitle(Text(verbatim: barNamesGrid ? highlightedChip.title : ""))
+            .toolbarTitleDisplayMode(.inline)
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .toolbar {
+                if barNamesGrid, !searchesInRow {
+                    ToolbarItem(placement: .principal) { HonbakoBarTitle(header: header, title: highlightedChip.title) }
+                }
+                if offers.sort, !hasOwnSortMenu, !searchesInRow {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Group { if let browsed { HonbakoSourceSortMenu(model: browsed) } else { sortMenu } }
+                            .disabled(showsResults)
+                    }
+                }
+                if !searchesInRow {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        HonbakoImportMenu(isInBar: true, isBusy: isPreparingImport) { importPlace = $0 }.tint(Color.primary)
+                    }
+                }
+                if offers.filters, !searchesInRow {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Group {
+                            if let browsed { HonbakoSourceFiltersButton(model: browsed, isPresented: $filtersSource) } else { filterMenu }
+                        }
+                        .disabled(showsResults)
+                    }
+                }
+                HonbakoToolbarGap()
+                if Self.hasOwnSearchField {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(search.isPresented ? "Close Search" : "Search", systemImage: search.isPresented ? "xmark" : "magnifyingglass") {
+                            if search.isPresented { closeSearch() } else { search.reveal() }
+                        }
+                        .tint(Color.primary)
+                        .accessibilityIdentifier("Honbako.Library.Search")
+                    }
+                } else if #available(iOS 26.0, *) {
+                    DefaultToolbarItem(kind: .search, placement: .topBarTrailing)
+                }
+            }
+            .modifier(HonbakoSystemSearch(isOn: !Self.hasOwnSearchField, search: search, close: closeSearch))
+        }
+    }
+
+    private static let hasOwnSearchField = HonbakoDeviceModel.isPhoneDuo || !HonbakoSystemLooks.hasGlass
+    private var hasOwnSortMenu: Bool { HonbakoDeviceModel.isPhoneDuo && !barNamesGrid }
+    private var barNamesGrid: Bool {
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return false }
+        return !HonbakoDeviceModel.isPhoneDuo || (widthClass == .regular && screen.height > screen.width)
+    }
+    private var searchesInRow: Bool { Self.hasOwnSearchField && search.isPresented }
+    private var searchQuery: String { search.query.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var showsResults: Bool { search.isPresented && !searchQuery.isEmpty }
+
+    private func runSearch() {
+        store.searchSourceFilter = home.selectedSourceKey
+        if showsResults { store.search(query: searchQuery) } else { store.cancelSearch(clearingResults: true) }
+    }
+
+    private func closeSearch() {
+        search.query = ""
+        search.dismiss()
+    }
+
+    private var importBooks: ((HonbakoImportPlace) -> Void)? {
+        guard !home.chips.contains(where: { $0.sourceKey != nil }) else { return nil }
+        return { importPlace = $0 }
+    }
+
+    private var places: some View {
+        TabView(selection: Binding(get: { tabs.selection }, set: { tab in
+            endEditing()
+            tabs.choose(tab)
+        })) {
+            Tab(HonbakoAppTab.library.title, systemImage: HonbakoAppTab.library.systemImage, value: HonbakoAppTab.library) {
+                navigation
+            }
+            .accessibilityIdentifier(HonbakoAppTab.library.accessibilityIdentifier)
+            Tab(HonbakoAppTab.notifications.title, systemImage: HonbakoAppTab.notifications.systemImage,
+                value: HonbakoAppTab.notifications) {
+                HonbakoInboxView(isShowing: tabs.selection == .notifications, openBook: { id in
+                    guard let book = store.library.first(where: { $0.id == id }) else { return false }
+                    open(book)
+                    return true
+                })
+            }
+            .badge(notificationCount)
+            .accessibilityIdentifier(HonbakoAppTab.notifications.accessibilityIdentifier)
+            Tab(HonbakoAppTab.settings.title, systemImage: HonbakoAppTab.settings.systemImage, value: HonbakoAppTab.settings) {
+                HonbakoSourcesView()
+            }
+            .accessibilityIdentifier(HonbakoAppTab.settings.accessibilityIdentifier)
+        }
+    }
+
+    private var searchedPlaces: some View {
+        places
+        .onChange(of: search.isPresented, initial: true) {
+            guard search.isPresented else { return runSearch() }
+            guard opening.bookID == nil, !welcomePresented else { return search.dismiss() }
+            tabs.show(.library)
+            runSearch()
+        }
+        .onChange(of: search.query) { if search.isPresented { runSearch() } }
+        .onChange(of: home.selectedSourceKey) { if search.isPresented { runSearch() } }
+    }
+
+    var body: some View {
+        searchedPlaces
+        .honbakoTint()
+        .onChange(of: tint) {
+            HonbakoLiveAccent.shared.follow(tint)
+            if home.selectedSourceKey == nil, !showsResults { HonbakoLiveAccent.shared.rememberShelf(tint) }
+        }
+        .honbakoTagNamePrompt($newTagRequest) { _, name in
+            guard let id = newTagBookID else { return }
+            newTagBookID = nil
+            Task { await store.createTag(name, applyingTo: [id]) }
+        }
+        .sheet(item: $tagsSheet) { sheet in
+            HonbakoTagsView(store: store, bookID: sheet.bookID)
+        }
+        .honbakoImporting(from: $importPlace, isPreparing: $isPreparingImport, isOpen: $isImportingFile,
+                          didFinish: sourcesMayHaveChanged)
+        .fullScreenCover(isPresented: $welcomePresented) {
+            HonbakoWelcomeView(onFinish: finishWelcome)
+                .interactiveDismissDisabled()
+        }
+        .sheet(item: $approvalPrompt, onDismiss: promptForApproval) { prompt in
+            HonbakoAutomationApprovalSheet(jobID: prompt.id)
+        }
+        .sheet(item: $whatsNew, onDismiss: promptForApproval) { entry in
+            HonbakoWhatsNewSheet(entry: entry)
+        }
+        .task {
+            presentWelcomeIfNeeded()
+            presentWhatsNewIfNeeded()
+            await home.reload(from: store)
+            await inbox.refreshSourceSetup()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .sourcesChanged)) { _ in
+            Task { await inbox.refreshSourceSetup() }
+        }
+        .modifier(HonbakoHomeTracking(home: home, store: store, insertion: insertion, showsResults: showsResults))
+        .onChange(of: automation.pendingApprovals.map(\.id), initial: true) { promptForApproval() }
+        .onChange(of: tabs.selection) { old, new in
+            promptForApproval()
+            if old == .settings { sourcesMayHaveChanged() }
+        }
+        .onChange(of: tabs.libraryResets) {
+            if opening.bookID == nil, search.isPresented { closeSearch() }
+            guard opening.bookID == nil, highlightedChipID != HonbakoHomeChip.libraryID else { return }
+            select(.library)
+        }
+        .onChange(of: opening.inboxRequested, initial: true) {
+            guard opening.inboxRequested else { return }
+            opening.inboxRequested = false
+            guard !welcomePresented else { return }
+            endEditing()
+            tabs.show(.notifications)
+        }
+        .onChange(of: opening.bookID) {
+            if opening.bookID != nil { tabs.bookWillOpen() } else { HonbakoLiveAccent.shared.leave() }
+            if opening.bookID == nil, resumesSearch {
+                resumesSearch = false
+                if showsResults { runSearch() }
+            }
+            promptForApproval()
+        }
+        .onChange(of: opening.heldSeriesID) {
+            if opening.heldSeriesID != nil { tabs.bookWillOpen() }
+        }
+        .onChange(of: isBusy) { promptForApproval() }
+    }
+
+    private var offersShelfMenus: Bool {
+        contents.loadState != .loaded || contents.library.count > 1 || contents.formats.count > 1
+            || !contents.userTags.isEmpty || !formatChoice.isEmpty || selectedTag != nil
+    }
+
+    private var sortMenu: some View {
+        let sort = HonbakoLibrarySort(rawValue: sortChoice) ?? .newChapters
+        return Menu {
+            Picker("Sort By", selection: Binding(get: { sort }, set: { sortChoice = $0.rawValue })) {
+                ForEach(HonbakoLibrarySort.allCases) { Label($0.title, systemImage: $0.systemImage).tag($0) }
+            }
+            .pickerStyle(.inline)
+        } label: { HonbakoMenuTitle(title: sort.title) }
+        .accessibilityLabel("Sort By")
+        .accessibilityValue(Text(verbatim: sort.title))
+        .accessibilityIdentifier("Honbako.Library.Sort")
+    }
+
+    private var filterMenu: some View {
+        let formats = contents.formats
+        let selectedFormat = HonbakoBookFormat(rawValue: formatChoice)
+        let selectedTag = selectedTag
+        return Menu {
+            if formats.count > 1 || selectedFormat != nil {
+                Picker("Format", selection: $formatChoice) {
+                    Label("All Books", systemImage: "books.vertical").tag("")
+                    ForEach(formats + (selectedFormat.map { formats.contains($0) ? [] : [$0] } ?? [])) { format in
+                        Label(format.title, systemImage: format.systemImage).tag(format.rawValue)
+                    }
+                }
+                .pickerStyle(.inline)
+            }
+            if !tagChips.isEmpty {
+                Section("Tags") {
+                    ForEach(tagChips.compactMap(\.tagName), id: \.self) { tag in
+                        Toggle(isOn: Binding(
+                            get: { selectedTag.map { HonbakoTagName.matches($0, tag) } ?? false },
+                            set: { $0 ? select(.tag(tag)) : select(.library) }
+                        )) {
+                            Label { Text(verbatim: tag) } icon: { Image(systemName: "tag") }
+                        }
+                    }
+                }
+            }
+            Section {
+                Button("Edit Tags…", systemImage: "tag") { showTags(for: nil) }
+            }
+        } label: { HonbakoFilterMark(isOn: selectedFormat != nil) }
+        .honbakoTint(isOn: selectedFormat != nil)
+        .accessibilityLabel("Filter")
+        .accessibilityValue([selectedTag, selectedFormat?.title].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityIdentifier("Honbako.Library.Format")
+    }
+
+    private var tagChips: [HonbakoHomeChip] { contents.tagChips(remembering: tagChoice) }
+
+    private var chips: [HonbakoHomeChip] { HonbakoHomeChip.inserting(tagChips, into: home.chips) }
+
+    private var selectedTag: String? { contents.tag(for: tagChoice) }
+
+    private var highlightedChipID: String {
+        HonbakoHomeChip.highlighted(selectionID: home.selectionID, tag: selectedTag, among: chips)
+    }
+
+    private var shelfTitle: String { selectedTag ?? HonbakoHomeChip.library.title }
+
+    private var highlightedChip: HonbakoHomeChip { chips.first { $0.id == highlightedChipID } ?? .library }
+
+    private func select(_ chip: HonbakoHomeChip) {
+        guard opening.bookID == nil else { return }
+        guard chip.id != highlightedChipID else { return }
+        let tag = chip.tagName ?? ""
+        let selection = chip.sourceKey == nil ? HonbakoHomeChip.libraryID : chip.id
+        if tagChoice != tag { tagChoice = tag }
+        #if DEBUG
+        HonbakoLoadProbe.begin(selection)
+        #endif
+        if home.selectionID != selection { home.selectionID = selection }
+    }
+
+    private var tagging: HonbakoBookTagging {
+        HonbakoBookTagging(tags: contents.userTags,
+            setTag: { [store] tag, applied, book in
+                Task { await store.setTag(tag, applied: applied, on: [book.id]) }
+            },
+            newTag: { book in
+                newTagBookID = book.id
+                newTagRequest = .new
+            },
+            editTags: { book in showTags(for: book.id) })
+    }
+
+    private func showTags(for bookID: MangaIdentifier?) {
+        tagsSheet = TagsSheet(bookID: bookID)
+    }
+
+    private var isBusy: Bool {
+        welcomePresented || tagsSheet != nil || newTagRequest != nil || importPlace != nil
+            || isPreparingImport || isImportingFile || search.isPresented
+    }
+
+    private func promptForApproval() {
+        guard approvalPrompt == nil, whatsNew == nil, tabs.allowsApprovalPrompt,
+              !isBusy, opening.bookID == nil,
+              let next = automation.pendingApprovals.first(where: { !promptedApprovals.contains($0.id) }) else { return }
+        promptedApprovals.insert(next.id)
+        approvalPrompt = .init(id: next.id)
+    }
+
+    private func presentWelcomeIfNeeded() {
+        welcomePresented = HonbakoWelcomeGate.shouldPresent(completedVersion: welcomeCompletedVersion,
+            environment: ProcessInfo.processInfo.environment)
+    }
+
+    private func presentWhatsNewIfNeeded() {
+        let current = HonbakoChangelog.currentVersion
+        if welcomeCompletedVersion == 0 {
+            HonbakoWhatsNewGate.markSeen(current, in: .standard)
+            return
+        }
+        guard HonbakoWhatsNewGate.entryToPresent(currentVersion: current,
+                seenVersion: whatsNewSeenVersion.isEmpty ? nil : whatsNewSeenVersion,
+                welcomeCompleted: welcomeCompletedVersion != 0,
+                isTesting: HonbakoWhatsNewGate.isTesting(environment: ProcessInfo.processInfo.environment)) != nil else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            guard !isBusy, opening.bookID == nil, approvalPrompt == nil, tabs.selection == .library,
+                  let entry = HonbakoWhatsNewGate.entryToPresent(currentVersion: current,
+                      seenVersion: whatsNewSeenVersion.isEmpty ? nil : whatsNewSeenVersion,
+                      welcomeCompleted: welcomeCompletedVersion != 0, isTesting: false) else { return }
+            HonbakoWhatsNewGate.markSeen(current, in: .standard)
+            whatsNew = entry
+        }
+    }
+
+    private func finishWelcome() {
+        HonbakoWhatsNewGate.markSeen(HonbakoChangelog.currentVersion, in: .standard)
+        let version = HonbakoWelcomeGate.completionVersion(from: welcomeCompletedVersion)
+        if version != welcomeCompletedVersion { welcomeCompletedVersion = version }
+        welcomePresented = false
+    }
+
+    private var notificationCount: Int {
+        var count = inbox.badgeCount + automation.pendingApprovals.count
+        #if HONBAKO_JAVA_EXTENSIONS
+        if extensionUpdates.hasUnseen { count += 1 }
+        #endif
+        return count
+    }
+
+    private func sourcesMayHaveChanged() {
+        Task {
+            await home.reload(from: store)
+            await home.retryFailedSelection()
+            if search.isPresented { runSearch() }
+        }
+    }
+
+    private func endEditing() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+
+    private func open(_ book: HonbakoBook) {
+        guard opening.bookID == nil else { return }
+        tabs.bookWillOpen()
+        openBook(book, nil)
+    }
+}
+
+private struct HonbakoSystemSearch: ViewModifier {
+    let isOn: Bool
+    @ObservedObject var search: HonbakoSearchPresentation
+    let close: () -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *), isOn {
+            content
+                .searchable(text: $search.query, isPresented: Binding(get: { search.isPresented },
+                    set: { $0 ? search.reveal() : close() }), placement: .toolbar, prompt: Text("Search"))
+                .searchToolbarBehavior(.minimize)
+        } else { content }
+    }
+}
+
+private struct HonbakoHomeTracking: ViewModifier {
+    @ObservedObject var home: HonbakoHomeModel
+    let store: HonbakoLibraryStore
+    let insertion: HonbakoLibraryInsertionState
+    let showsResults: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .onReceive(NotificationCenter.default.publisher(for: .sourcesChanged)) { _ in reload() }
+            .onReceive(NotificationCenter.default.publisher(for: .sourceArrived)) { _ in reload() }
+            .onReceive(NotificationCenter.default.publisher(for: .sourceLeft)) { _ in reload() }
+            .onChange(of: home.selectedSourceKey != nil || showsResults, initial: true) { _, covers in
+                insertion.isBrowsingSource = covers
+            }
+    }
+
+    private func reload() {
+        Task { await home.reload(from: store) }
+    }
+}
