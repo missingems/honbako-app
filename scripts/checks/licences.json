@@ -1,0 +1,19 @@
+{
+  "about": "Every dependency and bundled binary, with the licence someone read for it. scripts/checks/check_licences.py fails on anything missing here. Read the licence before adding an entry; don't guess.",
+  "compatible": ["MIT", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "Zlib", "ISC", "MPL-2.0", "OFL-1.1", "GPL-3.0-only", "GPL-3.0-or-later", "LGPL-3.0-only"],
+  "swift": {
+    "gifu": {"licence": "MIT", "notice": "Gifu", "version": "3.5.1"},
+    "networkimage": {"licence": "MIT", "notice": "NetworkImage", "version": "6.0.1"},
+    "nuke": {"licence": "MIT", "notice": "Nuke", "version": "13.2.0"},
+    "purchases-ios": {"licence": "MIT", "notice": "purchases-ios", "version": "5.106.0"},
+    "swift-cmark": {"licence": "BSD-2-Clause AND MIT", "notice": "swift-cmark", "version": "0.8.0"},
+    "swift-markdown-ui": {"licence": "MIT", "notice": "swift-markdown-ui", "version": "2.4.1"},
+    "swift-package-manager-google-mobile-ads": {"licence": "LicenseRef-Google-proprietary", "notice": "Google Mobile Ads SDK", "version": "13.12.0", "permission": "Google Mobile Ads SDK"},
+    "swift-package-manager-google-user-messaging-platform": {"licence": "LicenseRef-Google-proprietary", "notice": "Google User Messaging Platform SDK", "version": "3.1.0", "permission": "Google User Messaging Platform SDK"},
+    "swiftsoup": {"licence": "MIT", "notice": "SwiftSoup", "version": "2.13.7"},
+    "texture": {"licence": "Apache-2.0", "notice": "Texture", "version": "3.1.1"},
+    "zipfoundation": {"licence": "MIT", "notice": "ZIPFoundation", "version": "0.9.20"}
+  },
+  "npm": {},
+  "files": {}
+}

@@ -1,0 +1,107 @@
+{
+  "about": "Findings someone looked at and accepted. Each names one value by its SHA-256, in one file.",
+  "allowed": [
+    {
+      "path": "Honbako/Accounts.xcconfig",
+      "rule": "advertising account",
+      "sha256": "0ff6ac2e4325815ba0251dce9eb20cb24c80ee34726fdd466ee7322860a4ba6b",
+      "why": "Google's public test advertising ID"
+    },
+    {
+      "path": "Honbako/Features/Ads/HonbakoAdUnit.swift",
+      "rule": "advertising account",
+      "sha256": "0ff6ac2e4325815ba0251dce9eb20cb24c80ee34726fdd466ee7322860a4ba6b",
+      "why": "Google's public test advertising ID"
+    },
+    {
+      "path": "HonbakoTests/HonbakoAutomationModelTests.swift",
+      "rule": "network address",
+      "sha256": "838c4c2573848f58e74332341a7ca6bc5cd86a8aec7d644137d53b4d597f10f5",
+      "why": "A public address used to test which addresses count as local"
+    },
+    {
+      "path": "HonbakoTests/HonbakoAutomationModelTests.swift",
+      "rule": "network address",
+      "sha256": "87adc527ee51585a9b5ccfef736300c5c04d06e2b30cdfb8e57e850eaa6a931b",
+      "why": "A public address used to test which addresses count as local"
+    },
+    {
+      "path": "HonbakoTests/HonbakoAutomationModelTests.swift",
+      "rule": "network address",
+      "sha256": "b5952feb7a75aa96ff1ad4305e57a347ab357479ba1835114394faee01006ef6",
+      "why": "A public address used to test which addresses count as local"
+    },
+    {
+      "path": "HonbakoTests/HonbakoAutomationModelTests.swift",
+      "rule": "network address",
+      "sha256": "fb0aa83bda811ab460a787d11daf554108b87eb5f11358361916b87db6f5c9ea",
+      "why": "A public address used to test which addresses count as local"
+    },
+    {
+      "path": "HonbakoTests/HonbakoAutomationModelTests.swift",
+      "rule": "network address",
+      "sha256": "ba5b0dbf194e41b81c75ddc5505e01cb94d95fc5ed21f62f5c3f665a3d6a9cfe",
+      "why": "A public address used to test which addresses count as local"
+    },
+    {
+      "path": "HonbakoTests/HonbakoMCPClientGuideTests.swift",
+      "rule": "private host",
+      "sha256": "e8d72e3808a1352f87b93ac763b273a2267359b53605c850ab33cc353d631d2d",
+      "why": "A made-up host"
+    },
+    {
+      "path": "HonbakoTests/HonbakoPersonalServerTests.swift",
+      "rule": "private host",
+      "sha256": "f1b363b3bc88924605bf0b2aeed8f13f19dd72b182e5893494d00d0c1339d66e",
+      "why": "A made-up name used to test which addresses count as local"
+    },
+    {
+      "path": "HonbakoTests/HonbakoPersonalServerTests.swift",
+      "rule": "network address",
+      "sha256": "fb0aa83bda811ab460a787d11daf554108b87eb5f11358361916b87db6f5c9ea",
+      "why": "A public address used to test which addresses count as local"
+    },
+    {
+      "path": "HonbakoTests/HonbakoPersonalServerTests.swift",
+      "rule": "network address",
+      "sha256": "0622464c1cff74f0dc58479d1b5329cb5edc290e50377b38b42c36d528853b3d",
+      "why": "A public address used to test which addresses count as local"
+    },
+    {
+      "path": "HonbakoTests/HonbakoProblemReportTests.swift",
+      "rule": "network address",
+      "sha256": "e14759884124ebda2598c31b6398bac1aa681bec9f10cf3937df021c72e9ea91",
+      "why": "A made-up error message"
+    },
+    {
+      "path": "HonbakoTests/HonbakoRemoteMCPTests.swift",
+      "rule": "email address",
+      "sha256": "3fd92b4c3d4ef0fb73dfb30f1333df983fbe0fbc4c9a0dee8e9ee03bc44d0181",
+      "why": "An address with a user name in it, not an email"
+    },
+    {
+      "path": "HonbakoTests/HonbakoRemoteMCPTests.swift",
+      "rule": "private host",
+      "sha256": "50c7b51abc97345c9ac87d2eb9feb97299b0aee665ea794b49ffae604cb27047",
+      "why": "A made-up address"
+    },
+    {
+      "path": "HonbakoTests/HonbakoRemoteMCPTests.swift",
+      "rule": "private host",
+      "sha256": "270e62e071c4cac2d63e7c2abb14b0b5122a4868a026421311bcedf398db7083",
+      "why": "A made-up address"
+    },
+    {
+      "path": "experiments/extension-runtime/notices/Injekt-MIT.txt",
+      "rule": "email address",
+      "sha256": "580fc5f11137ad5a843c0814e92111236b6cc7536e6505f7e21df901725850b5",
+      "why": "The copyright line of Injekt's licence, which has to stay as it is"
+    },
+    {
+      "path": "experiments/extension-runtime/notices/Injekt-MIT.txt",
+      "rule": "email address",
+      "sha256": "7014dd008fb2943b4ed494687786c00410951af2683871d7013ddf5274ad56be",
+      "why": "The copyright line of Injekt's licence, which has to stay as it is"
+    }
+  ]
+}

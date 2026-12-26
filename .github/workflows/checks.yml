@@ -1,0 +1,30 @@
+name: Licences and secrets
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Licences and secrets
+    if: ${{ !github.event.repository.private || vars.RUN_WHILE_PRIVATE == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: The checks catch what they should
+        run: |
+          python3 scripts/checks/check_licences.py --self-test
+          python3 scripts/checks/check_secrets.py --self-test
+      - name: Every dependency has a listed licence
+        run: python3 scripts/checks/check_licences.py
+      - name: No keys, private hosts, personal emails or private files
+        if: ${{ !cancelled() }}
+        run: python3 scripts/checks/check_secrets.py
