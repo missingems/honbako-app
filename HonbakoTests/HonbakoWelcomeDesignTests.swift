@@ -122,7 +122,7 @@ final class HonbakoWelcomeDesignTests: XCTestCase {
             let image = try snapshot(host.view, expectedSize: window.bounds.size)
             attach(image, name: dark ? "settings-paper-dark" : "settings-paper-light")
             let text = try recognizedText(image)
-            XCTAssertTrue(text.contains("settings") && text.contains("library") && text.contains("searchsources"),
+            XCTAssertTrue(text.contains("settings") && text.contains("searchsources") && text.contains("personalserver"),
                           "Settings controls must remain readable on paper: \(text)")
             window.isHidden = true
             window.rootViewController = nil
