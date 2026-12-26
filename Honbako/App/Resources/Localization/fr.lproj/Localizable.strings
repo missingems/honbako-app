@@ -293,7 +293,6 @@
 "Add" = "Ajouter";
 "Add %lld Books" = "Ajouter %lld livres";
 "Add 1 Book" = "Ajouter 1 livre";
-"Add First" = "Ajouter d’abord";
 "Add Repository" = "Ajouter un dépôt";
 "Add a Widget" = "Ajouter un widget";
 "Add a source in Settings to search for manga." = "Ajoutez une source dans les paramètres pour rechercher des mangas.";
@@ -306,7 +305,6 @@
 "All Books" = "Tous les livres";
 "All Widgets" = "Tous les widgets";
 "All caught up." = "Vous êtes à jour.";
-"Allow" = "Autoriser";
 "Allow %@ to connect?" = "Autoriser %@ à se connecter ?";
 "Allow Connection" = "Autoriser la connexion";
 "Allow notifications for Honbako in System Settings to receive chapter alerts." = "Autorisez les notifications de Honbako dans les Réglages pour recevoir les alertes de chapitres.";
@@ -519,7 +517,6 @@
 "Languages" = "Langues";
 "Languages advertised by this source. Chapter languages for this title have not been confirmed." = "Langues annoncées par cette source. Les langues des chapitres de ce titre n’ont pas été confirmées.";
 "Languages with known chapters for this title. Chapter coverage can vary." = "Langues avec des chapitres connus pour ce titre. La couverture des chapitres peut varier.";
-"Last 7 days" = "7 derniers jours";
 "Last AI Request" = "Dernière requête de l’IA";
 "Last Download" = "Dernier téléchargement";
 "Last Upload" = "Dernier envoi";
@@ -572,8 +569,6 @@
 "New" = "Nouveau";
 "New Chapter Notifications" = "Notifications de nouveaux chapitres";
 "New chapter" = "Nouveau chapitre";
-"New chapter notifications are off." = "Les notifications de nouveaux chapitres sont désactivées.";
-"New chapter notifications are on." = "Les notifications de nouveaux chapitres sont activées.";
 "New chapters" = "Nouveaux chapitres";
 "New chapters appear after your library checks for updates." = "Les nouveaux chapitres apparaissent après la vérification des mises à jour de votre bibliothèque.";
 "New chapters, books added on your other devices and MCP requests appear here." = "Les nouveaux chapitres, les livres ajoutés sur vos autres appareils et les demandes MCP apparaissent ici.";
@@ -621,7 +616,6 @@
 "Open Claude Connectors" = "Ouvrir les connecteurs Claude";
 "Open Customize → Connectors → + Add → Add custom connector. Enter Honbako and the MCP Server URL." = "Ouvrez « Customize » → « Connectors » → « + Add » → « Add custom connector ». Saisissez Honbako et l’URL du serveur MCP.";
 "Open Grok Connectors" = "Ouvrir les connecteurs Grok";
-"Open Honbako" = "Ouvrir Honbako";
 "Open Notification Settings" = "Ouvrir les réglages des notifications";
 "Open a book to start reading." = "Ouvrez un livre pour commencer à lire.";
 "Open book" = "Ouvrir le livre";
@@ -666,7 +660,6 @@
 "Pro purchases restored." = "Achats Pro restaurés.";
 "Pronunciation" = "Prononciation";
 "Purchases couldn’t be restored. Try again later." = "Impossible de restaurer les achats. Réessayez plus tard.";
-"READING TIME" = "TEMPS DE LECTURE";
 "Read" = "Lire";
 "Read Japanese" = "Lire le japonais";
 "Read Library and Sources" = "Lire la bibliothèque et les sources";
@@ -912,7 +905,6 @@
 "iCloud has no room for additional connection details." = "iCloud n’a plus de place pour des informations de connexion supplémentaires.";
 "iCloud is unavailable in this build." = "iCloud n’est pas disponible dans cette version.";
 "libffi" = "libffi";
-"min" = "min";
 "p. %lld" = "p. %lld";
 "p. %lld of %lld" = "p. %lld sur %lld";
 "v%@" = "v%@";

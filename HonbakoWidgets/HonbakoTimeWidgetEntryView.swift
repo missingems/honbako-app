@@ -6,6 +6,6 @@ struct HonbakoTimeWidgetEntryView: View {
     @Environment(\.widgetFamily) private var family
     var body: some View {
         HonbakoReadingTimeWidgetView(snapshot: entry.snapshot, date: entry.date, expanded: family != .systemSmall)
-            .containerBackground(HonbakoPalette.accent.opacity(0.08), for: .widget)
+            .containerBackground(.background, for: .widget)
     }
 }

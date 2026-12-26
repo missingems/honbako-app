@@ -9,6 +9,5 @@ struct HonbakoResumeWidget: Widget {
         .configurationDisplayName("Continue Reading")
         .description("Continue the book you last read.")
         .supportedFamilies([.systemSmall, .systemMedium])
-        .contentMarginsDisabled()
     }
 }

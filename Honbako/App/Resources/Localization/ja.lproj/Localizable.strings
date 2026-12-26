@@ -353,7 +353,6 @@
 "Remove Offline Copies" = "オフラインのデータを削除";
 "New Chapter Notifications" = "新着チャプターの通知";
 "On" = "オン";
-"Allow" = "許可";
 "Off" = "オフ";
 "Pro" = "Pro";
 "Remove offline copies?" = "オフラインのデータを削除しますか？";
@@ -383,11 +382,8 @@
 "Download Chapter" = "チャプターをダウンロード";
 "Offline Options" = "オフラインのオプション";
 "Open Notification Settings" = "通知設定を開く";
-"Add First" = "本棚に追加";
 "Add this manga to your library to enable chapter alerts." = "新着通知を受け取るには、このマンガを本棚に追加してください。";
 "Chapter notifications require Honbako Pro." = "チャプターの通知にはHonbako Proが必要です。";
-"New chapter notifications are off." = "新着チャプターの通知はオフです。";
-"New chapter notifications are on." = "新着チャプターの通知はオンです。";
 "Notification permission wasn’t granted. Try again when you’re ready." = "通知が許可されませんでした。必要なときにもう一度お試しください。";
 "Unread" = "未読";
 "Chapter" = "チャプター";
@@ -690,7 +686,6 @@
 "Resume %@" = "%@の続きを読む";
 "No book in progress." = "読みかけの本はありません。";
 "Open a book to start reading." = "本を開くと読み始められます。";
-"Open Honbako" = "Honbakoを開く";
 "The server does not recognize this phone’s existing pairing (HTTP 401). Its saved pairing must be migrated before moving." = "サーバーがこのiPhoneの既存のペアリングを認識していません（HTTP 401）。移行する前に、保存済みのペアリングをサーバーへ移す必要があります。";
 "The phone endpoint was not found (HTTP 404). Enter the server’s base HTTPS address without /mcp." = "iPhone用のエンドポイントが見つかりません（HTTP 404）。/mcpを含まない、サーバーのベースHTTPSアドレスを入力してください。";
 "The server rejected the connection check (HTTP %lld)." = "サーバーが接続確認を拒否しました（HTTP %lld）。";
@@ -705,10 +700,7 @@
 "Reading time widget. Open Honbako to enable." = "読書時間ウィジェット。Honbakoを開いて有効にしてください。";
 "Reading time" = "読書時間";
 "Minutes read today and over the last 7 days." = "今日と過去7日間の読書時間（分）。";
-"READING TIME" = "読書時間";
 "Today" = "今日";
-"min" = "分";
-"Last 7 days" = "過去7日間";
 "Plan" = "プラン";
 "Access Until" = "利用期限";
 "Change your plan or cancel in your Apple Account. Your Pro access continues until the end of your current period." = "プランの変更や解約はApple Accountで行えます。Proは現在の期間が終わるまで引き続き利用できます。";

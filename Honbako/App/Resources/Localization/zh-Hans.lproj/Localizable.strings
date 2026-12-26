@@ -353,7 +353,6 @@
 "Remove Offline Copies" = "移除离线副本";
 "New Chapter Notifications" = "新章节通知";
 "On" = "已开启";
-"Allow" = "允许";
 "Off" = "已关闭";
 "Pro" = "Pro";
 "Remove offline copies?" = "移除离线副本？";
@@ -383,11 +382,8 @@
 "Download Chapter" = "下载章节";
 "Offline Options" = "离线选项";
 "Open Notification Settings" = "打开通知设置";
-"Add First" = "先添加到书架";
 "Add this manga to your library to enable chapter alerts." = "将此漫画添加到书架后，即可启用章节提醒。";
 "Chapter notifications require Honbako Pro." = "章节通知需要 Honbako Pro。";
-"New chapter notifications are off." = "新章节通知已关闭。";
-"New chapter notifications are on." = "新章节通知已开启。";
 "Notification permission wasn’t granted. Try again when you’re ready." = "尚未授予通知权限。你可以在准备好后重试。";
 "Unread" = "未读";
 "Chapter" = "章节";
@@ -690,7 +686,6 @@
 "Resume %@" = "继续阅读《%@》";
 "No book in progress." = "没有正在阅读的书。";
 "Open a book to start reading." = "打开一本书开始阅读。";
-"Open Honbako" = "打开 Honbako";
 "The server does not recognize this phone’s existing pairing (HTTP 401). Its saved pairing must be migrated before moving." = "服务器无法识别此手机现有的配对（HTTP 401）。必须先迁移其已保存的配对，才能迁移连接。";
 "The phone endpoint was not found (HTTP 404). Enter the server’s base HTTPS address without /mcp." = "未找到手机端点（HTTP 404）。请输入服务器的基础 HTTPS 地址，不要包含 /mcp。";
 "The server rejected the connection check (HTTP %lld)." = "服务器拒绝了连接检查（HTTP %lld）。";
@@ -705,10 +700,7 @@
 "Reading time widget. Open Honbako to enable." = "阅读时间小组件。打开 Honbako 以启用。";
 "Reading time" = "阅读时间";
 "Minutes read today and over the last 7 days." = "今天和过去 7 天的阅读分钟数。";
-"READING TIME" = "阅读时间";
 "Today" = "今天";
-"min" = "分钟";
-"Last 7 days" = "最近 7 天";
 "Plan" = "方案";
 "Access Until" = "有效期至";
 "Change your plan or cancel in your Apple Account. Your Pro access continues until the end of your current period." = "你可以在 Apple 账户中更改方案或取消订阅。Pro 访问权限将持续到当前周期结束。";

@@ -11,45 +11,56 @@ struct HonbakoUpdatesWidgetView: View {
         Group {
             if snapshot.hasPro(at: date) {
                 VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        Label("New chapters", systemImage: "sparkle").font(.headline)
-                        Spacer(minLength: 0)
-                    }
+                    HonbakoWidgetName(name: "New Chapters")
                     if snapshot.updates.isEmpty {
-                        Spacer(minLength: 0)
-                        Text("All caught up.").font(.title3.weight(.semibold))
-                        Text("New chapters appear after your library checks for updates.")
-                            .font(.caption).foregroundStyle(.secondary)
-                        Spacer(minLength: 0)
-                    } else {
-                        ForEach(Array(snapshot.updates.prefix(large ? 4 : 1))) { book in
-                            Link(destination: book.chapterURL ?? URL(string: "honbako://widget/library")!) {
-                                HStack(spacing: 10) {
-                                    HonbakoWidgetCover(book: book).frame(width: 36, height: 49)
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        Text(book.title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary).lineLimit(1)
-                                        Text(book.chapter ?? String(localized: "New chapter"))
-                                            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                                    }
-                                    Spacer(minLength: 0)
-                                    Text("+\(book.updateCount)").font(.system(.subheadline, design: .rounded, weight: .bold))
-                                        .foregroundStyle(HonbakoPalette.accent)
-                                }
-                                .accessibilityElement(children: .combine)
-                            }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("All caught up.").font(.headline)
+                            Text("New chapters appear after your library checks for updates.")
+                                .font(.caption).foregroundStyle(.secondary)
                         }
-                        Spacer(minLength: 0)
+                    } else {
+                        ViewThatFits(in: .vertical) {
+                            rows(large ? 5 : 2, coverHeight: 46)
+                            rows(large ? 5 : 2, coverHeight: 36)
+                            rows(large ? 3 : 1, coverHeight: 46)
+                            rows(1, coverHeight: 36)
+                        }
                     }
-                    if let checked = snapshot.libraryCheckedAt {
+                    Spacer(minLength: 0)
+                    if let checked = snapshot.libraryCheckedAt, large || snapshot.updates.count < 2 {
                         Text("Library updated \(checked.formatted(date: .abbreviated, time: .shortened))")
-                            .font(.system(size: 9)).foregroundStyle(.secondary).lineLimit(1)
+                            .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                HonbakoWidgetProPrompt(title: "New chapters", symbol: "sparkle", detail: "New chapters in your library.")
+                HonbakoWidgetProPrompt(title: "New chapters", detail: "New chapters in your library.")
             }
         }
         .widgetURL(URL(string: snapshot.hasPro(at: date) ? "honbako://widget/library" : "honbako://widget/pro"))
+    }
+
+    private func rows(_ count: Int, coverHeight: CGFloat) -> some View {
+        VStack(spacing: 8) {
+            ForEach(Array(snapshot.updates.prefix(count))) { book in
+                Link(destination: book.chapterURL ?? URL(string: "honbako://widget/library")!) { row(book, coverHeight: coverHeight) }
+            }
+        }
+    }
+
+    private func row(_ book: HonbakoWidgetSnapshot.Book, coverHeight: CGFloat) -> some View {
+        HStack(spacing: 12) {
+            HonbakoWidgetCover(book: book).frame(width: coverHeight * 2 / 3, height: coverHeight)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(book.title).font(.subheadline.weight(.semibold)).foregroundStyle(Color.primary).lineLimit(1)
+                Text(book.chapter ?? String(localized: "New chapter"))
+                    .font(.caption).foregroundStyle(Color.secondary).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            Text("+\(book.updateCount)").font(.subheadline.weight(.semibold)).monospacedDigit()
+                .foregroundStyle(HonbakoPalette.accent)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

@@ -29,7 +29,7 @@ struct HonbakoWidgetCover: View {
                             path.closeSubpath()
                         }.fill(.white.opacity(0.18))
                         Text(book?.title ?? "")
-                            .font(.system(size: geometry.size.width * 0.16, weight: .black, design: .serif))
+                            .font(.system(size: geometry.size.width * 0.16, weight: .bold))
                             .foregroundStyle(.white)
                             .multilineTextAlignment(.center)
                             .lineLimit(2)
@@ -48,7 +48,9 @@ struct HonbakoWidgetCover: View {
             .frame(width: geometry.size.width, height: geometry.size.height)
             .clipped()
         }
-        .clipShape(.rect(cornerRadius: 7))
+        .aspectRatio(2 / 3, contentMode: .fit)
+        .clipShape(.rect(cornerRadius: 4))
+        .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.5) }
         .accessibilityHidden(true)
     }
 }

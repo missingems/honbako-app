@@ -5,63 +5,67 @@ import WidgetKit
 struct HonbakoResumeWidgetView: View {
     let snapshot: HonbakoWidgetSnapshot
     var expanded = false
-    @Environment(\.widgetRenderingMode) private var renderingMode
 
     var body: some View {
-        Group {
-            if let book = snapshot.resume {
+        if let book = snapshot.resume {
+            Group {
                 if expanded {
                     HStack(spacing: 16) {
                         HonbakoWidgetCover(book: book)
-                            .frame(width: 82)
-                            .rotationEffect(.degrees(-4))
-                            .shadow(color: .black.opacity(0.15), radius: 3, y: 3)
-                        VStack(alignment: .leading, spacing: 8) {
-                            ViewThatFits(in: .vertical) {
-                                heading(book, titleLines: 2, showsPlace: true)
-                                heading(book, titleLines: 1, showsPlace: true)
-                                heading(book, titleLines: 1, showsPlace: false)
-                            }
-                            .frame(maxHeight: .infinity, alignment: .top)
-                            if let progress = book.progress { progressBar(progress) }
-                            resumeLabel
-                                .accessibilityLabel("Resume \(book.title)")
+                        text(of: book) {
+                            heading(book, titleLines: 2, showsName: true, showsPlace: true)
+                            heading(book, titleLines: 2, showsName: false, showsPlace: true)
+                            heading(book, titleLines: 1, showsName: false, showsPlace: true)
+                            heading(book, titleLines: 1, showsName: false, showsPlace: false)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 } else {
-                    ZStack(alignment: .bottomLeading) {
-                        HonbakoWidgetCover(book: book)
-                        if renderingMode == .fullColor {
-                            LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .center, endPoint: .bottom)
+                    VStack(alignment: .leading, spacing: 10) {
+                        HonbakoWidgetCover(book: book).frame(maxHeight: 78)
+                        text(of: book) {
+                            heading(book, titleLines: 1, showsName: false, showsPlace: true)
+                            heading(book, titleLines: 1, showsName: false, showsPlace: false)
                         }
-                        Label("Resume", systemImage: "play.fill")
-                            .font(.caption2.weight(.semibold))
-                            .accessibilityLabel("Resume \(book.title)")
-                        .foregroundStyle(.white)
-                        .padding(12)
                     }
-                    .clipShape(.rect(cornerRadius: 14))
                 }
-            } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    Spacer(minLength: 0)
-                    Image(systemName: "book.closed").font(.title)
-                    Text("No book in progress.").font(.headline)
-                    Text("Open a book to start reading.").font(.caption).foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Resume \(book.title)")
+            .accessibilityValue(place(in: book) ?? "")
+            .widgetURL(book.resumeURL)
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                HonbakoWidgetName(name: "Continue Reading")
+                Spacer(minLength: 0)
+                Text("No book in progress.").font(.headline)
+                Text("Open a book to start reading.").font(.caption).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .widgetURL(URL(string: "honbako://widget/library"))
         }
-        .accessibilityElement(children: .combine)
-        .widgetURL(snapshot.resume?.resumeURL ?? URL(string: "honbako://widget/library"))
     }
 
-    private func heading(_ book: HonbakoWidgetSnapshot.Book, titleLines: Int, showsPlace: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(book.title).font(.headline).foregroundStyle(.primary).lineLimit(titleLines)
+    private func text(of book: HonbakoWidgetSnapshot.Book, @ViewBuilder headings: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ViewThatFits(in: .vertical, content: headings)
+                .frame(maxHeight: .infinity, alignment: .top)
+            if let progress = book.progress { HonbakoWidgetProgress(progress: progress) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func heading(_ book: HonbakoWidgetSnapshot.Book, titleLines: Int, showsName: Bool, showsPlace: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if showsName { HonbakoWidgetName(name: "Continue Reading").padding(.bottom, 4) }
+            Text(book.title).font(expanded ? .headline : .subheadline.weight(.semibold)).lineLimit(titleLines)
             if showsPlace, let place = place(in: book) {
-                Text(place).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                ViewThatFits(in: .horizontal) {
+                    Text(place)
+                    Text(book.chapter ?? place)
+                }
+                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -71,27 +75,6 @@ struct HonbakoResumeWidgetView: View {
         let page = book.page.flatMap { $0 > 0 ? String(localized: "Page \($0)") : nil }
         let parts = [book.chapter, page].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
-    private func progressBar(_ progress: Double) -> some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.primary.opacity(0.16))
-                Capsule().fill(renderingMode == .fullColor ? HonbakoPalette.accent : Color.primary)
-                    .frame(width: max(3, geometry.size.width * progress))
-                    .widgetAccentable()
-            }
-        }
-        .frame(height: 3)
-        .accessibilityHidden(true)
-    }
-
-    private var resumeLabel: some View {
-        Label("Resume", systemImage: "play.fill")
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(HonbakoPalette.onAction)
-            .padding(.horizontal, 12).padding(.vertical, 7)
-            .background(HonbakoPalette.action, in: .capsule)
     }
 }
 

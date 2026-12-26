@@ -354,7 +354,6 @@
 "Remove Offline Copies" = "Remove Offline Copies";
 "New Chapter Notifications" = "New Chapter Notifications";
 "On" = "On";
-"Allow" = "Allow";
 "Off" = "Off";
 "Pro" = "Pro";
 "Remove offline copies?" = "Remove offline copies?";
@@ -384,11 +383,8 @@
 "Download Chapter" = "Download Chapter";
 "Offline Options" = "Offline Options";
 "Open Notification Settings" = "Open Notification Settings";
-"Add First" = "Add First";
 "Add this manga to your library to enable chapter alerts." = "Add this manga to your library to enable chapter alerts.";
 "Chapter notifications require Honbako Pro." = "Chapter notifications require Honbako Pro.";
-"New chapter notifications are off." = "New chapter notifications are off.";
-"New chapter notifications are on." = "New chapter notifications are on.";
 "Notification permission wasn’t granted. Try again when you’re ready." = "Notification permission wasn’t granted. Try again when you’re ready.";
 "Unread" = "Unread";
 "Connected" = "Connected";
@@ -1010,7 +1006,6 @@
 "Java Modules" = "Java Modules";
 "Join Wi-Fi to get an address" = "Join Wi-Fi to get an address";
 "Join a Wi-Fi network to connect your AI" = "Join a Wi-Fi network to connect your AI";
-"Last 7 days" = "Last 7 days";
 "Last AI Request" = "Last AI Request";
 "Last active %@" = "Last active %@";
 "Latest" = "Latest";
@@ -1071,7 +1066,6 @@
 "Open Claude Connectors" = "Open Claude Connectors";
 "Open Customize → Connectors → + Add → Add custom connector. Enter Honbako and the MCP Server URL." = "Open Customize → Connectors → + Add → Add custom connector. Enter Honbako and the MCP Server URL.";
 "Open Grok Connectors" = "Open Grok Connectors";
-"Open Honbako" = "Open Honbako";
 "Open a book to start reading." = "Open a book to start reading.";
 "Open chapter" = "Open chapter";
 "Open grok.com/connectors, choose New Connector, then Custom." = "Open grok.com/connectors, choose New Connector, then Custom.";
@@ -1089,7 +1083,6 @@
 "Popular" = "Popular";
 "Previous Page" = "Previous Page";
 "Previous page" = "Previous page";
-"READING TIME" = "READING TIME";
 "Read Library and Sources" = "Read Library and Sources";
 "Read Reading History and Progress" = "Read Reading History and Progress";
 "Read your library, reading history and position" = "Read your library, reading history and position";
@@ -1204,7 +1197,6 @@
 "iCloud Sync Off" = "iCloud Sync Off";
 "iCloud has no room for additional connection details." = "iCloud has no room for additional connection details.";
 "libffi" = "libffi";
-"min" = "min";
 "p. %lld" = "p. %lld";
 "p. %lld of %lld" = "p. %lld of %lld";
 "v%@" = "v%@";

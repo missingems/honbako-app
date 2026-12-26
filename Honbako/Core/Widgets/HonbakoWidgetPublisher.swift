@@ -140,6 +140,7 @@ final class HonbakoWidgetPublisher {
                     if chapter.sourceOrder > oldest[id, default: .min] {
                         oldest[id] = chapter.sourceOrder
                         updates[index].chapterKey = chapter.id
+                        updates[index].chapter = label(of: chapter, in: manga)
                     }
                 } else if updates.count < 6 {
                     indices[id] = updates.count
@@ -178,13 +179,12 @@ final class HonbakoWidgetPublisher {
     }
 
     nonisolated private static func widgetBook(manga: SeriesRow, chapter: ChapterRow?) -> HonbakoWidgetSnapshot.Book {
-        let chapterLabel: String?
-        if let chapter, HonbakoSeriesVolumes.keepsVolumes(sourceKey: manga.sourceId) {
-            chapterLabel = HonbakoSeriesVolumes.title(for: chapter.asGiven())
-        } else if let number = chapter?.chapter {
-            chapterLabel = String(localized: "Chapter \(String(format: "%g", number.doubleValue))")
-        } else { chapterLabel = chapter?.title }
-        return .init(sourceID: manga.sourceId, mangaID: manga.id, title: manga.title,
-                     chapter: chapterLabel)
+        .init(sourceID: manga.sourceId, mangaID: manga.id, title: manga.title, chapter: chapter.flatMap { label(of: $0, in: manga) })
+    }
+
+    nonisolated private static func label(of chapter: ChapterRow, in manga: SeriesRow) -> String? {
+        if HonbakoSeriesVolumes.keepsVolumes(sourceKey: manga.sourceId) { return HonbakoSeriesVolumes.title(for: chapter.asGiven()) }
+        guard let number = chapter.chapter else { return chapter.title }
+        return String(localized: "Chapter \(String(format: "%g", number.doubleValue))")
     }
 }

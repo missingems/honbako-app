@@ -9,23 +9,29 @@ final class HonbakoWidgetDesignTests: XCTestCase {
     func testWidgetDesignsInLightDarkAndLargeText() throws {
         for dark in [false, true] {
             let snapshot = HonbakoWidgetSnapshot.preview
+            var long = snapshot
+            long.updates = (1...6).map { .init(sourceID: "preview", mangaID: "\($0)", title: "Book \($0) of a Long Shelf of Books to Read", chapter: "Chapter \($0)", updateCount: $0) }
+            long.readingDays[6].seconds = 5100
+            var locked = snapshot
+            locked.proExpiresAt = nil
             let view = VStack(alignment: .leading, spacing: 16) {
-                Text("Honbako Widgets").font(.largeTitle.bold())
                 HStack(spacing: 16) {
-                    HonbakoResumeWidgetView(snapshot: snapshot)
-                        .padding(8).frame(width: 170, height: 170)
-                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
-                    HonbakoReadingTimeWidgetView(snapshot: snapshot, date: snapshot.generatedAt)
-                        .padding(16).frame(width: 170, height: 170)
-                        .background(Color.blue.opacity(0.1), in: .rect(cornerRadius: 24))
+                    HonbakoResumeWidgetView(snapshot: snapshot).widgetShape(170, 170)
+                    HonbakoReadingTimeWidgetView(snapshot: snapshot, date: snapshot.generatedAt).widgetShape(170, 170)
                 }
-                HonbakoResumeWidgetView(snapshot: snapshot, expanded: true)
-                    .padding(16).frame(width: 356, height: 170)
-                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
-                HonbakoUpdatesWidgetView(snapshot: snapshot, date: snapshot.generatedAt)
-                    .padding(16).frame(width: 356, height: 170)
-                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
-                Text("Your library, at a glance.").font(.footnote).foregroundStyle(.secondary)
+                HonbakoResumeWidgetView(snapshot: snapshot, expanded: true).widgetShape(356, 170)
+                HonbakoReadingTimeWidgetView(snapshot: long, date: snapshot.generatedAt, expanded: true).widgetShape(356, 170)
+                HonbakoUpdatesWidgetView(snapshot: snapshot, date: snapshot.generatedAt).widgetShape(356, 170)
+                HonbakoUpdatesWidgetView(snapshot: long, date: snapshot.generatedAt, large: true).widgetShape(356, 372)
+                HStack(spacing: 16) {
+                    HonbakoReadingTimeWidgetView(snapshot: locked, date: snapshot.generatedAt).widgetShape(170, 170)
+                    HonbakoResumeWidgetView(snapshot: .empty).widgetShape(170, 170)
+                }
+                HStack(spacing: 16) {
+                    HonbakoResumeWidgetView(snapshot: snapshot).widgetShape(141, 141)
+                    HonbakoReadingTimeWidgetView(snapshot: long, date: snapshot.generatedAt).widgetShape(141, 141)
+                }
+                HonbakoUpdatesWidgetView(snapshot: long, date: snapshot.generatedAt).widgetShape(292, 141)
             }
             .padding(24)
             .background(Color(uiColor: .systemGroupedBackground))
@@ -40,7 +46,8 @@ final class HonbakoWidgetDesignTests: XCTestCase {
             let request = VNRecognizeTextRequest()
             try VNImageRequestHandler(cgImage: try XCTUnwrap(image.cgImage)).perform([request])
             let text = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ").lowercased()
-            XCTAssertTrue(text.contains("resume") && text.contains("reading time") && text.contains("new chapters"), text)
+            XCTAssertTrue(text.contains("continue reading") && text.contains("reading time") && text.contains("new chapters"), text)
+            XCTAssertTrue(text.contains("24 min") && text.contains("1h 25m"), text)
             XCTAssertTrue(text.contains("paper moon"), text)
         }
         var long = HonbakoWidgetSnapshot.preview
@@ -59,7 +66,7 @@ final class HonbakoWidgetDesignTests: XCTestCase {
             let request = VNRecognizeTextRequest()
             try VNImageRequestHandler(cgImage: try XCTUnwrap(image.cgImage)).perform([request])
             let text = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ").lowercased()
-            XCTAssertTrue(text.contains("remarkably") && text.contains("resume"), "\(size): \(text)")
+            XCTAssertTrue(text.contains("remarkably"), "\(size): \(text)")
         }
         let empty = HonbakoWidgetSnapshot.empty
         let renderer = ImageRenderer(content: HStack {
@@ -67,5 +74,12 @@ final class HonbakoWidgetDesignTests: XCTestCase {
             HonbakoReadingTimeWidgetView(snapshot: empty, date: .now).padding(16).frame(width: 170, height: 170)
         }.environment(\.dynamicTypeSize, .accessibility1))
         XCTAssertNotNil(renderer.uiImage)
+    }
+}
+
+private extension View {
+    func widgetShape(_ width: CGFloat, _ height: CGFloat) -> some View {
+        padding(16).frame(width: width, height: height)
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
     }
 }
