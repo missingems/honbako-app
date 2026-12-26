@@ -1,0 +1,893 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 71;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		FB17114B296770CC00AD523D /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = FB17114A296770CC00AD523D /* NukeUI */; };
+		FB2C83992E43F074003CA85F /* SwiftSoup in Frameworks */ = {isa = PBXBuildFile; productRef = FB2C83982E43F074003CA85F /* SwiftSoup */; };
+		FB3737D12D17458400AB1551 /* HonbakoKit in Frameworks */ = {isa = PBXBuildFile; productRef = FB3737D02D17458400AB1551 /* HonbakoKit */; };
+		FB4EEBE027A4F5C1005081A3 /* CloudKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FB4EEBDF27A4F5C1005081A3 /* CloudKit.framework */; };
+		FB662EDE2DA816CF00007514 /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = FB662EDD2DA816CF00007514 /* MarkdownUI */; };
+		FB7B7ED8278CE949001E6EAF /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = FB7B7ED7278CE949001E6EAF /* ZIPFoundation */; };
+		FBBCB31D2E08D6B000ED5CAB /* Gifu in Frameworks */ = {isa = PBXBuildFile; productRef = FBBCB31C2E08D6B000ED5CAB /* Gifu */; };
+		EE5A7C032F80A00000AB1001 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = EE5A7C022F80A00000AB1001 /* RevenueCat */; };
+		AD5A7C032F80A00000AB1001 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = AD5A7C022F80A00000AB1001 /* GoogleMobileAds */; };
+		AD5A7C062F80A00000AB1001 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = AD5A7C052F80A00000AB1001 /* GoogleUserMessagingPlatform */; };
+		FBE53F0C29CC015E00899601 /* AsyncDisplayKit in Frameworks */ = {isa = PBXBuildFile; productRef = FBE53F0B29CC015E00899601 /* AsyncDisplayKit */; };
+		A2C02699AED045ACBB135805 /* HonbakoWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4805BCD73AD64E24A31428D0; };
+		0B5B76142BE24C05AB0D0742 /* HonbakoWidgetProPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = E95BA5D337CC4BB8872B4545; };
+		7B5B98BFB0124388A2083327 /* HonbakoUpdatesWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A763F7BC32074F1B9B21FAB0; };
+		17E4EA9317FD42B4B0C90998 /* HonbakoWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C1C4AA9FD0458DBCDA384E; };
+		A92C32A3207C4E28A4D4738A /* HonbakoWidgetSnapshot+Preview.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA4E1FE17887437DB88245AE; };
+		8F5F21D3868946CDABB821EB /* HonbakoWidgetCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 852A4D640E614BE0BFA69719; };
+		EBA867A33D8A4EC7A3ACC73D /* HonbakoReadingTimeWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F3989B4F3DD472383E83926; };
+		BC174C9BDFDA45D19026DFBD /* HonbakoResumeWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30855FCE436B479CBD863DEB; };
+		6A227308BF0F4A589E64804C /* HonbakoWidgets.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = E07670AA9690479CAE10D1E3; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E6C239B5282E4FDF944250F3 /* HonbakoWidgetEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 165936365AE947778CAEFE67; };
+		EB5348406171439AB93315D9 /* HonbakoWidgetProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EEA427204A049E49DCA1647; };
+		B304ED6FF23B4B7DB085D404 /* HonbakoResumeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ACBA2DC7BE94D1FB88B82DD; };
+		4AA71FF5B94D493BA0D5F6F0 /* HonbakoResumeWidgetEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6EFA6A814B44EBE8DA7D8A3; };
+		346D96C97D9A4E4D96ED5C67 /* HonbakoReadingTimeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3793F662E87848C19AC0AA46; };
+		4C57A452CFA9406B9624605C /* HonbakoTimeWidgetEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1DB790DA27B4AEFA7446E57; };
+		0D5AEC6A1B984ED096023BDF /* HonbakoChapterUpdatesWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD240C84E1374B10A23E17E6; };
+		A9A48EACE03B49498F7E0BEC /* HonbakoUpdatesWidgetEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64BED0FA79C145FC9C6CF0EE; };
+		FBE969B40DB140C0813FDD50 /* HonbakoPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D6E26A47BC43639770364E; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		BE05EFC276B67F7C4CA4D0C3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FB1B4826277CE18D0056D02C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3E365F52C231C670FEA1FCB6;
+			remoteInfo = Honbako;
+		};
+		8AD717C0F9C54B4CB4FA5BB4 = {isa = PBXContainerItemProxy; containerPortal = FB1B4826277CE18D0056D02C; proxyType = 1; remoteGlobalIDString = 971A6C549396459B8CF306FC; remoteInfo = HonbakoWidgets; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		8C5133688FF646509223068D /* Embed App Extensions */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (6A227308BF0F4A589E64804C, ); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		FB4EEBDF27A4F5C1005081A3 /* CloudKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CloudKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS15.2.sdk/System/Library/Frameworks/CloudKit.framework; sourceTree = DEVELOPER_DIR; };
+		C759BCA53E3BC1A4C908721D /* Honbako.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Honbako.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C6F9A2A04BF96FF077135341 /* HonbakoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HonbakoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4805BCD73AD64E24A31428D0 /* HonbakoWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HonbakoWidgets.swift"; sourceTree = "<group>"; };
+		E95BA5D337CC4BB8872B4545 /* HonbakoWidgetProPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HonbakoWidgetProPrompt.swift"; sourceTree = "<group>"; };
+		A763F7BC32074F1B9B21FAB0 /* HonbakoUpdatesWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HonbakoUpdatesWidgetView.swift"; sourceTree = "<group>"; };
+		B1C1C4AA9FD0458DBCDA384E /* HonbakoWidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HonbakoWidgetSnapshot.swift"; sourceTree = "<group>"; };
+		DA4E1FE17887437DB88245AE /* HonbakoWidgetSnapshot+Preview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HonbakoWidgetSnapshot+Preview.swift"; sourceTree = "<group>"; };
+		852A4D640E614BE0BFA69719 /* HonbakoWidgetCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HonbakoWidgetCover.swift"; sourceTree = "<group>"; };
+		8F3989B4F3DD472383E83926 /* HonbakoReadingTimeWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HonbakoReadingTimeWidgetView.swift"; sourceTree = "<group>"; };
+		30855FCE436B479CBD863DEB /* HonbakoResumeWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HonbakoResumeWidgetView.swift"; sourceTree = "<group>"; };
+		E07670AA9690479CAE10D1E3 /* HonbakoWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HonbakoWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		33F585FA174B4D13AECC5998 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		2BF8A3CB61B64D64B3B079C4 = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HonbakoWidgets.entitlements; sourceTree = "<group>"; };
+		165936365AE947778CAEFE67 /* HonbakoWidgetEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HonbakoWidgetEntry.swift; sourceTree = "<group>"; };
+		5EEA427204A049E49DCA1647 /* HonbakoWidgetProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HonbakoWidgetProvider.swift; sourceTree = "<group>"; };
+		4ACBA2DC7BE94D1FB88B82DD /* HonbakoResumeWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HonbakoResumeWidget.swift; sourceTree = "<group>"; };
+		F6EFA6A814B44EBE8DA7D8A3 /* HonbakoResumeWidgetEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HonbakoResumeWidgetEntryView.swift; sourceTree = "<group>"; };
+		3793F662E87848C19AC0AA46 /* HonbakoReadingTimeWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HonbakoReadingTimeWidget.swift; sourceTree = "<group>"; };
+		F1DB790DA27B4AEFA7446E57 /* HonbakoTimeWidgetEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HonbakoTimeWidgetEntryView.swift; sourceTree = "<group>"; };
+		FD240C84E1374B10A23E17E6 /* HonbakoChapterUpdatesWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HonbakoChapterUpdatesWidget.swift; sourceTree = "<group>"; };
+		64BED0FA79C145FC9C6CF0EE /* HonbakoUpdatesWidgetEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HonbakoUpdatesWidgetEntryView.swift; sourceTree = "<group>"; };
+		A2D6E26A47BC43639770364E /* HonbakoPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HonbakoPalette.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		EB2C502497E359E889EB8DAE /* Honbako exceptions */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (Honbako.xcconfig, LocalJavaExtensions.xcconfig, "Honbako-Info.plist", "Honbako-External-Info.plist", "App/Resources/Localization/InfoPlist.strings", );
+			target = 3E365F52C231C670FEA1FCB6 /* Honbako */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		FB77CD38303A838B00DF3DA3 /* Honbako */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = ( EB2C502497E359E889EB8DAE /* Honbako exceptions */, ); explicitFileTypes = {}; explicitFolders = (); path = Honbako; sourceTree = "<group>"; };
+		E2F7C0DEE8D0CD541ECA0CF1 /* HonbakoTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = HonbakoTests; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6E21C85E8635CA5AECA5B2A9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FB17114B296770CC00AD523D /* NukeUI in Frameworks */,
+				FB662EDE2DA816CF00007514 /* MarkdownUI in Frameworks */,
+				FB3737D12D17458400AB1551 /* HonbakoKit in Frameworks */,
+				FB4EEBE027A4F5C1005081A3 /* CloudKit.framework in Frameworks */,
+				FBBCB31D2E08D6B000ED5CAB /* Gifu in Frameworks */,
+				EE5A7C032F80A00000AB1001 /* RevenueCat in Frameworks */,
+				AD5A7C032F80A00000AB1001 /* GoogleMobileAds in Frameworks */,
+				AD5A7C062F80A00000AB1001 /* GoogleUserMessagingPlatform in Frameworks */,
+				FBE53F0C29CC015E00899601 /* AsyncDisplayKit in Frameworks */,
+				FB7B7ED8278CE949001E6EAF /* ZIPFoundation in Frameworks */,
+				FB2C83992E43F074003CA85F /* SwiftSoup in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0BEA3E1021C0C2CFBA3EF672 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		388EA37EBD7149A89465BBCA = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		FB1B4825277CE18D0056D02C = {
+			isa = PBXGroup;
+			children = (
+				FB77CD38303A838B00DF3DA3 /* Honbako */,
+                1E56DFF56271414BA8CFF8F0 /* HonbakoWidgets */,
+                385F661E5A9842BFA77DF961 /* Widget Shared */,
+				E2F7C0DEE8D0CD541ECA0CF1 /* HonbakoTests */,
+				FB1B4836277CE1920056D02C /* Products */,
+				FB1B4875277CE7FE0056D02C /* Frameworks */,
+				FB82E9632BF07649006A9314 /* Recovered References */,
+			);
+			indentWidth = 4;
+			sourceTree = "<group>";
+			tabWidth = 4;
+		};
+		FB1B4836277CE1920056D02C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E07670AA9690479CAE10D1E3 /* HonbakoWidgets.appex */,
+                C759BCA53E3BC1A4C908721D /* Honbako.app */,
+				C6F9A2A04BF96FF077135341 /* HonbakoTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FB1B4875277CE7FE0056D02C /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				FB4EEBDF27A4F5C1005081A3 /* CloudKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		FB82E9632BF07649006A9314 /* Recovered References */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = "Recovered References";
+			sourceTree = "<group>";
+		};
+		1E56DFF56271414BA8CFF8F0 /* HonbakoWidgets */ = {isa = PBXGroup; children = (165936365AE947778CAEFE67, 5EEA427204A049E49DCA1647, 4ACBA2DC7BE94D1FB88B82DD, F6EFA6A814B44EBE8DA7D8A3, 3793F662E87848C19AC0AA46, F1DB790DA27B4AEFA7446E57, FD240C84E1374B10A23E17E6, 64BED0FA79C145FC9C6CF0EE, 4805BCD73AD64E24A31428D0, 33F585FA174B4D13AECC5998, 2BF8A3CB61B64D64B3B079C4, ); path = HonbakoWidgets; sourceTree = "<group>"; };
+		385F661E5A9842BFA77DF961 /* Widget Shared */ = {isa = PBXGroup; children = (A2D6E26A47BC43639770364E, E95BA5D337CC4BB8872B4545, A763F7BC32074F1B9B21FAB0, B1C1C4AA9FD0458DBCDA384E, DA4E1FE17887437DB88245AE, 852A4D640E614BE0BFA69719, 8F3989B4F3DD472383E83926, 30855FCE436B479CBD863DEB, ); name = "Widget Shared"; path = Honbako/Core/Widgets/Shared; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3E365F52C231C670FEA1FCB6 /* Honbako */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8B0A4C3E7CD8B41C75D35B4B /* Build configuration list for PBXNativeTarget "Honbako" */;
+			buildPhases = (
+                8C5133688FF646509223068D /* Embed App Extensions */,
+				39183B5C09D91D33E8F3F31B /* Sources */,
+				6E21C85E8635CA5AECA5B2A9 /* Frameworks */,
+				CC6B1982AE3EB6758FFCAAC7 /* Resources */,
+				E716A02116A0000000000001 /* Localize Honbako Permissions */,
+				E716A02116A0000000000003 /* Bundle Java Extension Runtime */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+                CD91E2C738D04A53A1102F3B /* HonbakoWidgets */,
+			);
+			fileSystemSynchronizedGroups = (
+				FB77CD38303A838B00DF3DA3 /* Honbako */,
+			);
+			name = Honbako;
+			packageProductDependencies = (
+				FB7B7ED7278CE949001E6EAF /* ZIPFoundation */,
+				FB17114A296770CC00AD523D /* NukeUI */,
+				FBE53F0B29CC015E00899601 /* AsyncDisplayKit */,
+				FB3737D02D17458400AB1551 /* HonbakoKit */,
+				FB662EDD2DA816CF00007514 /* MarkdownUI */,
+				FBBCB31C2E08D6B000ED5CAB /* Gifu */,
+				EE5A7C022F80A00000AB1001 /* RevenueCat */,
+				AD5A7C022F80A00000AB1001 /* GoogleMobileAds */,
+				AD5A7C052F80A00000AB1001 /* GoogleUserMessagingPlatform */,
+				FB2C83982E43F074003CA85F /* SwiftSoup */,
+			);
+			productName = Honbako;
+			productReference = C759BCA53E3BC1A4C908721D /* Honbako.app */;
+			productType = "com.apple.product-type.application";
+		};
+		5D05B450700A594AA238D105 /* HonbakoTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 97DC6584BDEBDDDBFDE2D0C7 /* Build configuration list for PBXNativeTarget "HonbakoTests" */;
+			buildPhases = (
+				09A39891D25390C108CF54CB /* Sources */,
+				0BEA3E1021C0C2CFBA3EF672 /* Frameworks */,
+				3EE88C358FBBD21DE6E74889 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2CDA1E576CF0E7AD071754E5 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E2F7C0DEE8D0CD541ECA0CF1 /* HonbakoTests */,
+			);
+			name = HonbakoTests;
+			packageProductDependencies = (
+			);
+			productName = HonbakoTests;
+			productReference = C6F9A2A04BF96FF077135341 /* HonbakoTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		971A6C549396459B8CF306FC /* HonbakoWidgets */ = {isa = PBXNativeTarget; buildConfigurationList = 6CE02BD70E2D40609564916F; buildPhases = (505BDFB82DAA4C1289C71036, 388EA37EBD7149A89465BBCA, DBD70EC4A29D4C598098CCFD, E716A02116A0000000000002 /* Localize Honbako Widgets */, ); buildRules = (); dependencies = (); name = HonbakoWidgets; productName = HonbakoWidgets; productReference = E07670AA9690479CAE10D1E3; productType = "com.apple.product-type.app-extension"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		FB1B4826277CE18D0056D02C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = FB1B4829277CE18D0056D02C /* Build configuration list for PBXProject "Honbako" */;
+			compatibilityVersion = "Xcode 13.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				ja,
+				Base,
+				"zh-Hans",
+				fr,
+				"zh-Hant",
+			);
+			mainGroup = FB1B4825277CE18D0056D02C;
+			packageReferences = (
+				A1B2C3D4E5F60718293A4B5C /* XCLocalSwiftPackageReference "Packages/HonbakoKit" */,
+				FB7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+				FB171149296770CC00AD523D /* XCRemoteSwiftPackageReference "Nuke" */,
+				FBE53F0A29CC015E00899601 /* XCRemoteSwiftPackageReference "Texture" */,
+				FB662EDC2DA816CF00007514 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */,
+				FBBCB31B2E08D6AF00ED5CAB /* XCRemoteSwiftPackageReference "Gifu" */,
+				EE5A7C012F80A00000AB1001 /* XCRemoteSwiftPackageReference "purchases-ios" */,
+				AD5A7C012F80A00000AB1001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				AD5A7C042F80A00000AB1001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */,
+				FB2C83972E43F074003CA85F /* XCRemoteSwiftPackageReference "SwiftSoup" */,
+			);
+			productRefGroup = FB1B4836277CE1920056D02C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+                971A6C549396459B8CF306FC /* HonbakoWidgets */,
+				3E365F52C231C670FEA1FCB6 /* Honbako */,
+				5D05B450700A594AA238D105 /* HonbakoTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		CC6B1982AE3EB6758FFCAAC7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3EE88C358FBBD21DE6E74889 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DBD70EC4A29D4C598098CCFD = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		E716A02116A0000000000003 /* Bundle Java Extension Runtime */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+			);
+			name = "Bundle Java Extension Runtime";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"${SRCROOT}/scripts/copy_honbako_java_runtime.sh\"\n";
+		};
+		E716A02116A0000000000001 /* Localize Honbako Permissions */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+				"$(SRCROOT)/scripts/copy_honbako_permission_strings.sh",
+				"$(SRCROOT)/AppStore/permission-strings/en.strings",
+				"$(SRCROOT)/AppStore/permission-strings/ja.strings",
+				"$(SRCROOT)/AppStore/permission-strings/zh-Hans.strings",
+				"$(SRCROOT)/AppStore/permission-strings/zh-Hant.strings",
+				"$(SRCROOT)/AppStore/permission-strings/fr.strings",
+				"$(SRCROOT)/Honbako/App/Resources/Localization/en.lproj/Localizable.strings",
+				"$(SRCROOT)/Honbako/App/Resources/Localization/ja.lproj/Localizable.strings",
+				"$(SRCROOT)/Honbako/App/Resources/Localization/zh-Hans.lproj/Localizable.strings",
+				"$(SRCROOT)/Honbako/App/Resources/Localization/zh-Hant.lproj/Localizable.strings",
+				"$(SRCROOT)/Honbako/App/Resources/Localization/fr.lproj/Localizable.strings",
+				"$(SRCROOT)/Honbako/App/Resources/Localization/en.lproj/Localizable.stringsdict",
+				"$(SRCROOT)/Honbako/App/Resources/Localization/fr.lproj/Localizable.stringsdict",
+			);
+			name = "Localize Honbako Permissions";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/en.lproj/InfoPlist.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/en.lproj/Localizable.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/ja.lproj/InfoPlist.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/ja.lproj/Localizable.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/zh-Hans.lproj/InfoPlist.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/zh-Hans.lproj/Localizable.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/zh-Hant.lproj/InfoPlist.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fr.lproj/InfoPlist.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/zh-Hant.lproj/Localizable.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fr.lproj/Localizable.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/en.lproj/Localizable.stringsdict",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fr.lproj/Localizable.stringsdict",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"${SRCROOT}/scripts/copy_honbako_permission_strings.sh\"\n";
+		};
+		E716A02116A0000000000002 /* Localize Honbako Widgets */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+				"$(SRCROOT)/scripts/copy_honbako_widget_strings.sh",
+				"$(SRCROOT)/Honbako/App/Resources/Localization/en.lproj/Localizable.strings",
+				"$(SRCROOT)/Honbako/App/Resources/Localization/ja.lproj/Localizable.strings",
+				"$(SRCROOT)/Honbako/App/Resources/Localization/zh-Hans.lproj/Localizable.strings",
+				"$(SRCROOT)/Honbako/App/Resources/Localization/zh-Hant.lproj/Localizable.strings",
+				"$(SRCROOT)/Honbako/App/Resources/Localization/fr.lproj/Localizable.strings",
+				"$(SRCROOT)/Honbako/App/Resources/Localization/en.lproj/Localizable.stringsdict",
+				"$(SRCROOT)/Honbako/App/Resources/Localization/fr.lproj/Localizable.stringsdict",
+			);
+			name = "Localize Honbako Widgets";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/en.lproj/Localizable.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/ja.lproj/Localizable.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/zh-Hans.lproj/Localizable.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/zh-Hant.lproj/Localizable.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fr.lproj/Localizable.strings",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/en.lproj/Localizable.stringsdict",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/fr.lproj/Localizable.stringsdict",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"${SRCROOT}/scripts/copy_honbako_widget_strings.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		39183B5C09D91D33E8F3F31B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		09A39891D25390C108CF54CB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		505BDFB82DAA4C1289C71036 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (FBE969B40DB140C0813FDD50, E6C239B5282E4FDF944250F3, EB5348406171439AB93315D9, B304ED6FF23B4B7DB085D404, 4AA71FF5B94D493BA0D5F6F0, 346D96C97D9A4E4D96ED5C67, 4C57A452CFA9406B9624605C, 0D5AEC6A1B984ED096023BDF, A9A48EACE03B49498F7E0BEC, A2C02699AED045ACBB135805, 0B5B76142BE24C05AB0D0742, 7B5B98BFB0124388A2083327, 17E4EA9317FD42B4B0C90998, A92C32A3207C4E28A4D4738A, 8F5F21D3868946CDABB821EB, EBA867A33D8A4EC7A3ACC73D, BC174C9BDFDA45D19026DFBD, ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2CDA1E576CF0E7AD071754E5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3E365F52C231C670FEA1FCB6 /* Honbako */;
+			targetProxy = BE05EFC276B67F7C4CA4D0C3 /* PBXContainerItemProxy */;
+		};
+		CD91E2C738D04A53A1102F3B = {isa = PBXTargetDependency; target = 971A6C549396459B8CF306FC; targetProxy = 8AD717C0F9C54B4CB4FA5BB4; };
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		FB1B4848277CE1920056D02C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = FB77CD38303A838B00DF3DA3 /* Honbako */;
+			baseConfigurationReferenceRelativePath = Accounts.xcconfig;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CURRENT_PROJECT_VERSION = 87;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES = YES;
+			};
+			name = Debug;
+		};
+		FB1B4849277CE1920056D02C /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = FB77CD38303A838B00DF3DA3 /* Honbako */;
+			baseConfigurationReferenceRelativePath = Accounts.xcconfig;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CURRENT_PROJECT_VERSION = 87;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES = YES;
+			};
+			name = Release;
+		};
+		8358BCACC116F507751208C6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = FB77CD38303A838B00DF3DA3 /* Honbako */;
+			baseConfigurationReferenceRelativePath = Honbako.xcconfig;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = HonbakoIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = HonbakoAccent;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Honbako/Honbako.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "$(HONBAKO_INFO_PLIST_$(HONBAKO_EXTERNAL_SOURCES))";
+				INFOPLIST_KEY_CFBundleDisplayName = Honbako;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = NO;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Honbako needs FaceID permissions for user-defined settings";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Honbako connects to your local book servers and paired Mac companion, and lets AI apps on your Wi-Fi reach Honbako when you host on this iPhone";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Honbako needs permission to save pages in your photo library";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UISupportsDocumentBrowser = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_NAME = Honbako;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		49080C05BC234017544502FF /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = FB77CD38303A838B00DF3DA3 /* Honbako */;
+			baseConfigurationReferenceRelativePath = Honbako.xcconfig;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = HonbakoIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = HonbakoAccent;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Honbako/Honbako.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "$(HONBAKO_INFO_PLIST_$(HONBAKO_EXTERNAL_SOURCES))";
+				INFOPLIST_KEY_CFBundleDisplayName = Honbako;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = NO;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Honbako needs FaceID permissions for user-defined settings";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Honbako connects to your local book servers and paired Mac companion, and lets AI apps on your Wi-Fi reach Honbako when you host on this iPhone";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Honbako needs permission to save pages in your photo library";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UISupportsDocumentBrowser = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_NAME = Honbako;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		18610D932DB1BD7AD84A9943 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = E2F7C0DEE8D0CD541ECA0CF1 /* HonbakoTests */;
+			baseConfigurationReferenceRelativePath = HonbakoTests.xcconfig;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSPrincipalClass = HonbakoTestEnvironment;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.jun.SumiTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Honbako.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Honbako";
+				XROS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		E130B059F3DFCDA1E0B8E67E /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = E2F7C0DEE8D0CD541ECA0CF1 /* HonbakoTests */;
+			baseConfigurationReferenceRelativePath = HonbakoTests.xcconfig;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSPrincipalClass = HonbakoTestEnvironment;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.jun.SumiTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Honbako.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Honbako";
+				XROS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+		B3F6EC4951E24730A917106D /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES;
+                CLANG_ENABLE_MODULES = YES;
+                CODE_SIGN_ENTITLEMENTS = HonbakoWidgets/HonbakoWidgets.entitlements;
+                CODE_SIGN_STYLE = Automatic;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_FILE = HonbakoWidgets/Info.plist;
+                INFOPLIST_KEY_CFBundleDisplayName = Honbako;
+                IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+                LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+                MARKETING_VERSION = 1.0.3;
+                PRODUCT_BUNDLE_IDENTIFIER = com.missingems.honbaku.widgets;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = iphoneos;
+                SKIP_INSTALL = YES;
+                SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) HONBAKO_WIDGET_EXTENSION";
+                SWIFT_EMIT_LOC_STRINGS = YES;
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+            }; name = Debug; };
+		9CEB0F21E12C4B6FB7BCA62A /* Release */ = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES;
+                CLANG_ENABLE_MODULES = YES;
+                CODE_SIGN_ENTITLEMENTS = HonbakoWidgets/HonbakoWidgets.entitlements;
+                CODE_SIGN_STYLE = Automatic;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_FILE = HonbakoWidgets/Info.plist;
+                INFOPLIST_KEY_CFBundleDisplayName = Honbako;
+                IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+                LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+                MARKETING_VERSION = 1.0.3;
+                PRODUCT_BUNDLE_IDENTIFIER = com.missingems.honbaku.widgets;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SDKROOT = iphoneos;
+                SKIP_INSTALL = YES;
+                SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) HONBAKO_WIDGET_EXTENSION";
+                SWIFT_EMIT_LOC_STRINGS = YES;
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+            }; name = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		FB1B4829277CE18D0056D02C /* Build configuration list for PBXProject "Honbako" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FB1B4848277CE1920056D02C /* Debug */,
+				FB1B4849277CE1920056D02C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8B0A4C3E7CD8B41C75D35B4B /* Build configuration list for PBXNativeTarget "Honbako" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8358BCACC116F507751208C6 /* Debug */,
+				49080C05BC234017544502FF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		97DC6584BDEBDDDBFDE2D0C7 /* Build configuration list for PBXNativeTarget "HonbakoTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				18610D932DB1BD7AD84A9943 /* Debug */,
+				E130B059F3DFCDA1E0B8E67E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6CE02BD70E2D40609564916F = {isa = XCConfigurationList; buildConfigurations = (B3F6EC4951E24730A917106D, 9CEB0F21E12C4B6FB7BCA62A, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A1B2C3D4E5F60718293A4B5C /* XCLocalSwiftPackageReference "Packages/HonbakoKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/HonbakoKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		AD5A7C012F80A00000AB1001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
+			requirement = {
+				kind = exactVersion;
+				version = 13.12.0;
+			};
+		};
+		AD5A7C042F80A00000AB1001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git";
+			requirement = {
+				kind = exactVersion;
+				version = 3.1.0;
+			};
+		};
+		EE5A7C012F80A00000AB1001 /* XCRemoteSwiftPackageReference "purchases-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/RevenueCat/purchases-ios.git";
+			requirement = {
+				kind = exactVersion;
+				version = 5.106.0;
+			};
+		};
+		FB171149296770CC00AD523D /* XCRemoteSwiftPackageReference "Nuke" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/kean/Nuke";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.0.0;
+			};
+		};
+		FB2C83972E43F074003CA85F /* XCRemoteSwiftPackageReference "SwiftSoup" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/scinfu/SwiftSoup";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.10.1;
+			};
+		};
+		FB662EDC2DA816CF00007514 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/gonzalezreal/swift-markdown-ui";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.4.1;
+			};
+		};
+		FB7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "ZIPFoundation" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/weichsel/ZIPFoundation.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.9.9;
+			};
+		};
+		FBBCB31B2E08D6AF00ED5CAB /* XCRemoteSwiftPackageReference "Gifu" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/kaishin/Gifu.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.4.0;
+			};
+		};
+		FBE53F0A29CC015E00899601 /* XCRemoteSwiftPackageReference "Texture" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Skittyblock/Texture.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.1.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AD5A7C022F80A00000AB1001 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AD5A7C012F80A00000AB1001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+		AD5A7C052F80A00000AB1001 /* GoogleUserMessagingPlatform */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AD5A7C042F80A00000AB1001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */;
+			productName = GoogleUserMessagingPlatform;
+		};
+		EE5A7C022F80A00000AB1001 /* RevenueCat */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EE5A7C012F80A00000AB1001 /* XCRemoteSwiftPackageReference "purchases-ios" */;
+			productName = RevenueCat;
+		};
+		FB17114A296770CC00AD523D /* NukeUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FB171149296770CC00AD523D /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = NukeUI;
+		};
+		FB2C83982E43F074003CA85F /* SwiftSoup */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FB2C83972E43F074003CA85F /* XCRemoteSwiftPackageReference "SwiftSoup" */;
+			productName = SwiftSoup;
+		};
+		FB3737D02D17458400AB1551 /* HonbakoKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1B2C3D4E5F60718293A4B5C /* XCLocalSwiftPackageReference "Packages/HonbakoKit" */;
+			productName = HonbakoKit;
+		};
+		FB662EDD2DA816CF00007514 /* MarkdownUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FB662EDC2DA816CF00007514 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */;
+			productName = MarkdownUI;
+		};
+		FB7B7ED7278CE949001E6EAF /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FB7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
+		};
+		FBBCB31C2E08D6B000ED5CAB /* Gifu */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FBBCB31B2E08D6AF00ED5CAB /* XCRemoteSwiftPackageReference "Gifu" */;
+			productName = Gifu;
+		};
+		FBE53F0B29CC015E00899601 /* AsyncDisplayKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FBE53F0A29CC015E00899601 /* XCRemoteSwiftPackageReference "Texture" */;
+			productName = AsyncDisplayKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = FB1B4826277CE18D0056D02C /* Project object */;
+}
