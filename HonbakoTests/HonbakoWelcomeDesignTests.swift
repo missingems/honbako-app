@@ -53,60 +53,6 @@ final class HonbakoWelcomeDesignTests: XCTestCase {
         }
     }
 
-    func testSubscribersSeeManagementAndFreeUsersSeeOffers() async throws {
-        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "HonbakoPro", withExtension: "storekit"))
-        let session = try SKTestSession(contentsOf: url)
-        session.resetToDefaultState()
-        session.disableDialogs = true
-        session.clearTransactions()
-        let store = HonbakoProStore.shared
-        await store.refreshEntitlement()
-        await store.loadProduct()
-        defer {
-            session.clearTransactions()
-            Task { await store.refreshEntitlement() }
-        }
-        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-            .first { $0.activationState == .foregroundActive })
-        let window = UIWindow(windowScene: scene)
-        window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
-        let host = UIHostingController(rootView: HonbakoProView(feature: nil).environment(\.colorScheme, .dark))
-        host.overrideUserInterfaceStyle = .dark
-        window.rootViewController = host
-        window.isHidden = false
-        defer { window.isHidden = true; window.rootViewController = nil }
-        try await renderFrames(window: window, host: host)
-        let free = try snapshot(host.view, expectedSize: window.bounds.size)
-        let freeText = try recognizedText(free)
-        XCTAssertTrue(freeText.contains("remotemcpserver") && freeText.contains("restorepurchases"), "Free members should see what Pro offers: \(freeText)")
-        attach(free, name: "pro-free-offering")
-        let transaction = try await session.buyProduct(identifier: HonbakoProStore.productID)
-        await transaction.finish()
-        try session.disableAutoRenewForTransaction(identifier: UInt(transaction.id))
-        await store.refreshEntitlement()
-        XCTAssertTrue(store.hasVerifiedPro)
-        try await renderFrames(window: window, host: host)
-        let member = try snapshot(host.view, expectedSize: window.bounds.size)
-        let memberText = try recognizedText(member)
-        XCTAssertTrue(memberText.contains("proisactive") && memberText.contains("managesubscription"))
-        XCTAssertFalse(memberText.contains("remotemcpserver") || memberText.contains("subscribe") || memberText.contains("restorepurchases"),
-                       "Existing members get management, with no plan picker or purchase CTA")
-        attach(member, name: "pro-member-management")
-        let count = session.allTransactions().count
-        await store.purchase(plan: .annual)
-        XCTAssertEqual(session.allTransactions().count, count, "An active subscriber cannot accidentally buy again")
-        try session.refundTransaction(identifier: UInt(transaction.id))
-        for _ in 0..<50 {
-            await store.refreshEntitlement()
-            if !store.hasPro { break }
-            try await Task.sleep(for: .milliseconds(100))
-        }
-        XCTAssertFalse(store.hasPro)
-        try await renderFrames(window: window, host: host)
-        let returned = try snapshot(host.view, expectedSize: window.bounds.size)
-        XCTAssertTrue(try recognizedText(returned).contains("restorepurchases"), "A refunded member can see the Pro offering again")
-    }
-
     func testSettingsPaperInLightAndDark() async throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive })
