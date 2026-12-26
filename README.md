@@ -128,13 +128,12 @@ flowchart TB
     executor <-->|"JSON"| bridge
     bridge <--> extension
     extension <--> site
-    bridge -.->|"needs a web page, a script or a picture"| host
-    host -.-> bridge
+    host <-.->|"web pages, scripts, pictures"| bridge
     pictures <--> site
 ```
 
-A search goes down the left side and comes back as JSON. The app then downloads the
-pictures itself, unless the extension has to unscramble them. Java has no browser,
+A search goes from HonbakoKit down to the extension, and the answer comes back up as
+JSON. The app then downloads the pictures itself, unless the extension has to unscramble them. Java has no browser,
 script engine or graphics here, so it asks the app for those.
 
 An extension that arrives as an Android package is converted to a JAR once, when it
