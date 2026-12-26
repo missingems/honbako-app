@@ -315,7 +315,7 @@ enum HonbakoPanelBorderFinder {
             if isClear(line) { return line.width >= 0.6 * (known.min() ?? 0) }
             if !known.isEmpty {
                 guard known.contains(where: { abs(line.width - $0) <= max(2.5, 0.3 * $0) }) else { return false }
-            } else if line.openEnds < 2, line.bordered < 0.45 || line.white < 0.6 {
+            } else if line.openEnds < 2, line.bordered < 0.45 || line.white < 0.8 {
                 return false
             }
             return line.bordered >= options.doubtfulBordered || (line.white >= options.doubtfulWhite && line.openEnds == 2)

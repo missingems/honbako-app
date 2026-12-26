@@ -16,7 +16,7 @@ import Testing
             score.add(result)
             if !result.exact { misses.append("\(page.name): found \(found.count), want \(page.expected.count)") }
             if page.family == "splash" { #expect(found.isEmpty, "\(page.name)") }
-            if ["owner-diagonal-a", "owner-staggered-a", "owner-sfx-stack-a"].contains(page.name) {
+            if ["owner-diagonal-a", "owner-staggered-a", "owner-sfx-stack-a", "owner-floorboards-a"].contains(page.name) {
                 #expect(result.exact, "\(page.name): \(found)")
             }
         }

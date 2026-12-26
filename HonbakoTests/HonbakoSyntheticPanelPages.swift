@@ -563,6 +563,27 @@ enum SyntheticPanelPages {
                                   canvas.bubble(CGRect(x: 0.08, y: 0.78, width: 0.2, height: 0.14))
                               }))
         }
+
+        for (i, variant) in ["a", "b"].enumerated() {
+            let room = Panel.quad(pt(0, 0), pt(0.74, 0), pt(0.64, 1), pt(0, 1), art: .dark)
+            let slanted = Panel.quad(pt(0.755, 0), pt(1, 0), pt(1, 1), pt(0.655, 1), art: .dark)
+            pages.append(b.page("owner-floorboards-\(variant)", family: "owner layout", rightToLeft: true,
+                              panels: [room, slanted], order: [1, 0], seed: UInt64(170 + i),
+                              extras: { canvas in
+                                  func board(_ from: CGFloat, _ to: CGFloat) {
+                                      let y: CGFloat = 0.89, h: CGFloat = 0.015
+                                      canvas.context.setFillColor(CGColor(gray: 1, alpha: 1))
+                                      canvas.context.addPath(canvas.path([pt(from, y), pt(to, y), pt(to, y + h), pt(from, y + h)]))
+                                      canvas.context.fillPath()
+                                      canvas.stroke([pt(from, y), pt(to, y)], width: 3)
+                                      canvas.stroke([pt(from, y + h), pt(to, y + h)], width: 3)
+                                  }
+                                  board(0, 0.2)
+                                  board(0.27, 0.42)
+                                  board(0.46, 0.56)
+                                  canvas.blot([pt(0.56, 0.8), pt(0.62, 0.8), pt(0.625, 0.93), pt(0.56, 0.93)])
+                              }))
+        }
         return pages
     }
 }
