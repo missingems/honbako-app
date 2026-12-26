@@ -3,6 +3,7 @@ import Foundation
 @testable import Honbako
 import HonbakoKit
 import Testing
+import WebKit
 import UIKit
 
 @Suite(.serialized) struct HonbakoJavaExtensionHostTests {
@@ -268,6 +269,28 @@ import UIKit
         }
         #expect(site("Loading the image: java.io.IOException: HonbakoCloudflareChallenge:https://i.example/a/1.jpg") == "https://i.example/a/1.jpg")
         #expect(site("Loading the image: HTTP error 403") == nil)
+    }
+
+    @Test("The pass Cloudflare gives a browser reaches the extension")
+    func cloudflarePass() throws {
+        let site = try #require(URL(string: "https://passed.example/comics")), shared = HTTPCookieStorage.shared
+        let given = try #require(HTTPCookie.cookies(withResponseHeaderFields: [
+            "Set-Cookie": "cf_clearance=good; Path=/; Domain=.passed.example; Max-Age=3000; HttpOnly; Secure; SameSite=None"
+        ], for: site).first)
+        var properties = try #require(given.properties)
+        properties[HTTPCookiePropertyKey("StoragePartition")] = "https://passed.example"
+        let kept = try #require(HTTPCookie(properties: properties))
+        #expect(kept.properties?[HTTPCookiePropertyKey("StoragePartition")] != nil)
+        let pass = HonbakoCloudflareCheck.outsideBrowser(kept)
+        defer { for cookie in [kept, pass] { shared.deleteCookie(cookie) } }
+        shared.setCookie(kept)
+        #expect(shared.cookies(for: site)?.contains { $0.name == "cf_clearance" } != true)
+        shared.setCookie(pass)
+        let sent = try #require(shared.cookies(for: site)?.first { $0.name == "cf_clearance" })
+        #expect(sent.value == "good" && sent.isHTTPOnly && sent.isSecure && sent.domain == ".passed.example")
+        #expect(HonbakoCloudflareCheck.outsideBrowser(given) == given)
+        shared.deleteCookie(pass)
+        #expect(shared.cookies(for: site)?.contains { $0.name == "cf_clearance" } != true)
     }
 
     @Test("A host neither way could reach is asked again after a minute")

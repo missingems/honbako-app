@@ -98,6 +98,7 @@ final class HonbakoCloudflareCheck: UIViewController, WKNavigationDelegate {
     private func forgetClearance() async {
         for cookie in await siteCookies() where Self.passes.contains(cookie.name) {
             HTTPCookieStorage.shared.deleteCookie(cookie)
+            HTTPCookieStorage.shared.deleteCookie(Self.outsideBrowser(cookie))
             await webView.configuration.websiteDataStore.httpCookieStore.deleteCookie(cookie)
         }
     }
@@ -105,8 +106,14 @@ final class HonbakoCloudflareCheck: UIViewController, WKNavigationDelegate {
     private func keepClearance() async -> Bool {
         let cookies = await siteCookies()
         guard cookies.contains(where: { Self.passes.contains($0.name) }) else { return false }
-        for cookie in cookies { HTTPCookieStorage.shared.setCookie(cookie) }
+        for cookie in cookies { HTTPCookieStorage.shared.setCookie(Self.outsideBrowser(cookie)) }
         return true
+    }
+
+    nonisolated static func outsideBrowser(_ cookie: HTTPCookie) -> HTTPCookie {
+        guard var properties = cookie.properties,
+              properties.removeValue(forKey: HTTPCookiePropertyKey("StoragePartition")) != nil else { return cookie }
+        return HTTPCookie(properties: properties) ?? cookie
     }
 
     private func complete(_ passed: Bool) {
