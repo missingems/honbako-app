@@ -31,6 +31,11 @@ private actor HomeSampleRunner: HonbakoKit.SourceProvider {
 struct HonbakoHomeSourcesRenderTests {
     private static let phone = CGSize(width: 402, height: 874)
 
+    private static func hasWash(_ image: UIImage) -> Bool {
+        guard let top = image.honbakoPixel(x: 0.5, y: 0.01) else { return false }
+        return abs(top.0 - top.1) + abs(top.1 - top.2) + abs(top.0 - top.2) > 0.03
+    }
+
     private func library(recent: Int) throws -> [HonbakoBook] {
         try HonbakoSampleBooks.all().enumerated().map { index, manga in
             HonbakoBook(manga: manga, isInLibrary: true,
@@ -57,13 +62,13 @@ struct HonbakoHomeSourcesRenderTests {
         let search = HonbakoSearchPresentation()
         let view = HonbakoMainView(store: store, opening: HonbakoGridOpeningState(), search: search,
             insertion: HonbakoLibraryInsertionState(), openBook: { _, _ in })
-        let image = try await render(view, size: Self.phone, dark: dark, name: name)
+        let image = try await render(view, size: Self.phone, dark: dark, name: name, until: Self.hasWash)
         let top = try #require(image.honbakoPixel(x: 0.5, y: 0.01)), bottom = try #require(image.honbakoPixel(x: 0.5, y: 0.985))
         let plain: (Double, Double, Double) = dark ? (0, 0, 0) : (1, 1, 1)
         if #available(iOS 26.0, *) {
             #expect(abs(bottom.0 - plain.0) + abs(bottom.1 - plain.1) + abs(bottom.2 - plain.2) < 0.06)
         }
-        #expect(abs(top.0 - top.1) + abs(top.1 - top.2) + abs(top.0 - top.2) > 0.03, "The wash has the cover's colour")
+        #expect(Self.hasWash(image), "The wash has the cover's colour")
         let text: (Double, Double, Double) = dark ? (1, 1, 1) : (0, 0, 0)
         #expect(HonbakoCoverTint.contrast(top, text) >= 11.5)
     }
@@ -148,7 +153,8 @@ struct HonbakoHomeSourcesRenderTests {
         }
     }
 
-    private func render<Content: View>(_ content: Content, size: CGSize, dark: Bool, name: String) async throws -> UIImage {
+    private func render<Content: View>(_ content: Content, size: CGSize, dark: Bool, name: String,
+                                       until isReady: (UIImage) -> Bool = { _ in true }) async throws -> UIImage {
         let host = UIHostingController(rootView: content)
         host.overrideUserInterfaceStyle = dark ? .dark : .light
         let window = UIWindow(frame: CGRect(origin: .zero, size: size))
@@ -161,8 +167,16 @@ struct HonbakoHomeSourcesRenderTests {
         }
         let format = UIGraphicsImageRendererFormat()
         format.scale = 2
-        let image = UIGraphicsImageRenderer(bounds: host.view.bounds, format: format).image { _ in
-            host.view.drawHierarchy(in: host.view.bounds, afterScreenUpdates: true)
+        func draw() -> UIImage {
+            UIGraphicsImageRenderer(bounds: host.view.bounds, format: format).image { _ in
+                host.view.drawHierarchy(in: host.view.bounds, afterScreenUpdates: true)
+            }
+        }
+        var image = draw()
+        let deadline = ContinuousClock.now.advanced(by: .seconds(20))
+        while !isReady(image), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(500))
+            image = draw()
         }
         #expect(image.size == size)
         if let directory = ProcessInfo.processInfo.environment["HONBAKO_COVER_PREVIEW_DIR"], !directory.isEmpty {

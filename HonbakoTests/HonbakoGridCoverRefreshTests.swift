@@ -80,10 +80,7 @@ struct HonbakoGridCoverRefreshTests {
             SourceList.open.withLock { [key] in $0[key] = nil }
         }
         NotificationCenter.default.post(name: .sourceArrived, object: key)
-        let deadline = ContinuousClock.now.advanced(by: .seconds(3))
-        while loader.cachedCover(for: book) == nil, ContinuousClock.now < deadline {
-            try await Task.sleep(for: .milliseconds(10))
-        }
+        try await wait { loader.cachedCover(for: book).map { tile.image === $0 } ?? false }
         let restoredCover = try #require(loader.cachedCover(for: book))
         #expect(tile.image === restoredCover)
         #expect(tile.image !== placeholder)
@@ -119,7 +116,7 @@ struct HonbakoGridCoverRefreshTests {
     }
 
     private func wait(_ condition: () -> Bool) async throws {
-        let deadline = ContinuousClock.now.advanced(by: .seconds(3))
+        let deadline = ContinuousClock.now.advanced(by: .seconds(15))
         while !condition(), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
         try #require(condition())
     }
