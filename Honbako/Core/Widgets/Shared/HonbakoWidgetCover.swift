@@ -5,6 +5,8 @@ import WidgetKit
 
 struct HonbakoWidgetCover: View {
     let book: HonbakoWidgetSnapshot.Book?
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
     var body: some View {
         GeometryReader { geometry in
             Group {
@@ -28,8 +30,9 @@ struct HonbakoWidgetCover: View {
     }
 
     private func plain(width: CGFloat) -> some View {
-        ZStack(alignment: .leading) {
-            Color(red: 0.95, green: 0.945, blue: 0.93)
+        let isTinted = renderingMode != .fullColor
+        return ZStack(alignment: .leading) {
+            Color(red: 0.95, green: 0.945, blue: 0.93).opacity(isTinted ? 0.2 : 1)
             Text(width < 40 ? "" : book?.title ?? "")
                 .font(.system(size: width * 0.14, weight: .semibold))
                 .foregroundStyle(Color(white: 0.12))
@@ -38,7 +41,7 @@ struct HonbakoWidgetCover: View {
                 .padding(width * 0.07)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.leading, width * 0.1)
-            Color(white: 0.28).frame(width: width * 0.1)
+            Color(white: 0.28).opacity(isTinted ? 0.4 : 1).frame(width: width * 0.1)
         }
     }
 }

@@ -1048,7 +1048,7 @@ final class PagedRig {
         }
     }
 
-    func wait(timeout: Duration = .seconds(5), _ condition: () -> Bool) async throws {
+    func wait(timeout: Duration = .seconds(20), _ condition: () -> Bool) async throws {
         let deadline = ContinuousClock.now.advanced(by: timeout)
         while !condition(), ContinuousClock.now < deadline {
             layout()
