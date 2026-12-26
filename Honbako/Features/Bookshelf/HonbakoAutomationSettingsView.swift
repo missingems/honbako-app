@@ -138,8 +138,7 @@ struct HonbakoAutomationSettingsView: View {
             .honbakoPaperRows()
         }
         .honbakoPaperListBackground()
-        .navigationTitle("MCP Server")
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text("MCP Server"))
         .honbakoAIConsent(isPresented: $askingConsent, remote: remote) { consented?() }
         .confirmationDialog("Disconnect All Devices?", isPresented: $confirmingDisconnectAll, titleVisibility: .visible) {
             Button("Disconnect All Devices", role: .destructive) { Task { await service.disconnectAllDevices() } }

@@ -135,8 +135,7 @@ struct HonbakoExtensionsHelpView: View {
             .honbakoPaperRows()
         }
         .honbakoPaperListBackground()
-        .navigationTitle("Extensions Help")
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text("Extensions Help"))
     }
 
     private func binding(_ id: String) -> Binding<Bool> {

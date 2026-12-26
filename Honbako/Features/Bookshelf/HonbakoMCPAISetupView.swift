@@ -44,7 +44,6 @@ struct HonbakoMCPAISetupView: View {
             .honbakoPaperRows()
         }
         .honbakoPaperListBackground()
-        .navigationTitle(client.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text(verbatim: client.title))
     }
 }

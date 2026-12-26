@@ -44,8 +44,7 @@ struct HonbakoReadingSettingsView: View {
             .honbakoPaperRows()
         }
         .honbakoPaperListBackground()
-        .navigationTitle("Appearance and Reading")
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text("Appearance and Reading"))
         .sheet(item: $requestedPro) { HonbakoProView(feature: $0) }
     }
 }
@@ -97,8 +96,7 @@ struct HonbakoSearchSourcesView: View {
             .honbakoPaperRows()
         }
         .honbakoPaperListBackground()
-        .navigationTitle("Search Sources")
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text("Search Sources"))
         .honbakoFileImport(isRequested: $importsFile, isPreparing: $preparingLocalImport)
         .task { await reload() }
         .onReceive(NotificationCenter.default.publisher(for: .sourceArrived)) { _ in Task { await reload() } }
@@ -208,7 +206,6 @@ struct HonbakoAboutView: View {
             .honbakoPaperRows()
         }
         .honbakoPaperListBackground()
-        .navigationTitle("About")
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text("About"))
     }
 }

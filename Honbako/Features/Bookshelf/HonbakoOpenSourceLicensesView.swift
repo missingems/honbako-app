@@ -49,8 +49,7 @@ struct HonbakoOpenSourceLicensesView: View {
             .honbakoPaperRows()
         }
         .honbakoPaperListBackground()
-        .navigationTitle("Open-Source Licenses")
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text("Open-Source Licenses"))
     }
 
     @ViewBuilder
@@ -93,8 +92,7 @@ private struct HonbakoLicenseFolderView: View {
             .honbakoPaperRows()
         }
         .honbakoPaperListBackground()
-        .navigationTitle(folder.lastPathComponent)
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text(verbatim: folder.lastPathComponent))
     }
 }
 
@@ -111,8 +109,7 @@ private struct HonbakoLicenseTextView: View {
                 .padding()
         }
         .honbakoPaperListBackground()
-        .navigationTitle(file.lastPathComponent)
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text(verbatim: file.lastPathComponent))
         .task { text = await Self.read(file) }
     }
 

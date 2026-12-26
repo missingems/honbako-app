@@ -33,6 +33,7 @@ struct HonbakoMainView: View {
     @State private var filtersSource = false
     @State private var header = HonbakoHomeHeader()
     @State private var screen = CGSize.zero
+    @State private var windowControls: CGFloat = 0
     @Environment(\.horizontalSizeClass) private var widthClass
     @State private var isRoomy = true
     @State private var hidesSidebar = UserDefaults.standard.bool(forKey: Self.hiddenSidebarKey)
@@ -106,35 +107,40 @@ struct HonbakoMainView: View {
             .honbakoSafeAreaBar(edge: .top) {
                 HonbakoHomeHeaderBar(header: header, grid: shown,
                                      title: ownTitle) {
-                    if searchesInRow, hasTabsInBar { searchField.padding(.horizontal, HonbakoVolumeGridLayout.margin) }
-                    if chips.count > 1, !hasPadLayout {
+                    if searchesInRow, layout == .tabs { searchField.padding(.horizontal, HonbakoVolumeGridLayout.margin) }
+                    if chips.count > 1, layout == .phone {
                         HonbakoHomeChipsBar(chips: chips, selectionID: highlightedChipID, select: select)
                             .equatable()
                     }
                 }
             }
-            .padding(.leading, hasPadLayout && leavesRoom ? HonbakoPadSidebarWidth : 0)
+            .padding(.leading, isWidePad && isRoomy && leavesRoom ? HonbakoPadSidebarWidth : 0)
             .background {
                 HonbakoTintedBackground(tint: tint)
                     .onGeometryChange(for: CGSize.self) { proxy in
                         CGSize(width: proxy.size.width + proxy.safeAreaInsets.leading + proxy.safeAreaInsets.trailing,
                                height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom)
                     } action: { screen = $0 }
+                    .onGeometryChange(for: CGFloat.self) { proxy in
+                        if #available(iOS 26.0, *) { proxy.containerCornerInsets.topLeading.width } else { 0 }
+                    } action: { windowControls = $0 }
             }
-            .navigationTitle(Text(verbatim: showsNoTitle ? "" : placeTitle))
-            .toolbarTitleDisplayMode(showsNoTitle || hasPadLayout ? .inline : .inlineLarge)
+            .navigationTitle(Text(verbatim: showsNoTitle ? "" : HonbakoHomeChip.library.title))
+            .toolbarTitleDisplayMode(showsNoTitle ? .inline : .inlineLarge)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .toolbar {
-                if hasPadLayout, hidesSidebar {
+                if let showSidebar {
+                    ToolbarItem(placement: .topBarLeading) { HonbakoShowSidebarButton(show: showSidebar) }
+                }
+                if layout == .tabs, chips.count > 1 {
+                    HonbakoToolbarGap(placement: .topBarLeading)
                     ToolbarItem(placement: .topBarLeading) {
-                        Button("Show Sidebar", systemImage: "sidebar.leading") { setSidebar(hidden: false) }
-                            .tint(Color.primary)
-                            .accessibilityIdentifier("Honbako.Sidebar.Show")
+                        HonbakoHomeMenu(chips: chips, chosen: highlightedChip, room: menuRoom, select: select).equatable()
                     }
                 }
-                if searchesInRow, !hasTabsInBar {
+                if searchesInRow, layout != .tabs {
                     ToolbarItem(placement: .principal) {
-                        searchField.padding(.leading, showsSidebar ? HonbakoPadSidebarWidth : 0)
+                        searchField.padding(.leading, layout == .sidebar ? HonbakoPadSidebarWidth : 0)
                     }
                 }
                 if !searchesInRow {
@@ -173,15 +179,20 @@ struct HonbakoMainView: View {
 
     private static let hasOwnSearchField = HonbakoDeviceModel.isPhoneDuo || !HonbakoSystemLooks.hasGlass
     private var isWidePad: Bool { UIDevice.current.userInterfaceIdiom == .pad && widthClass == .regular }
-    private var hasPadLayout: Bool { isWidePad && isRoomy }
-    private var showsSidebar: Bool { hasPadLayout && !hidesSidebar }
-    private var hasTabsInBar: Bool { isWidePad && !isRoomy }
-    private var showsNoTitle: Bool { searchesInRow || hasTabsInBar || showsSidebar || ownTitle != nil }
+    private enum Layout {
+        case phone
+        case tabs
+        case sidebar
+    }
+
+    private var layout: Layout { !isWidePad ? .phone : hidesSidebar || !isRoomy ? .tabs : .sidebar }
+    private var showSidebar: (() -> Void)? { layout == .tabs && isRoomy ? { setSidebar(hidden: false) } : nil }
+    private var menuRoom: CGFloat { ((screen.width - 340) / 2 - 125 - windowControls).rounded() }
+    private var showsNoTitle: Bool { searchesInRow || layout != .phone || ownTitle != nil }
     private var ownTitle: HonbakoRowTitle? {
         guard !HonbakoSystemLooks.hasGlass, !isWidePad, !searchesInRow else { return nil }
-        return .init(name: placeTitle, width: screen.width - 190)
+        return .init(name: HonbakoHomeChip.library.title, width: screen.width - 190)
     }
-    private var placeTitle: String { hasPadLayout ? highlightedChip.gridTitle : HonbakoHomeChip.library.title }
     private var searchesInRow: Bool { Self.hasOwnSearchField && search.isPresented }
     private var searchQuery: String { search.query.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var showsResults: Bool { search.isPresented && !searchQuery.isEmpty }
@@ -208,24 +219,26 @@ struct HonbakoMainView: View {
         })) {
             Tab(HonbakoAppTab.library.title, systemImage: HonbakoAppTab.library.systemImage, value: HonbakoAppTab.library) {
                 navigation
-                    .toolbarVisibility(hasPadLayout ? .hidden : .automatic, for: .tabBar)
+                    .toolbarVisibility(layout == .sidebar ? .hidden : .automatic, for: .tabBar)
             }
             .accessibilityIdentifier(HonbakoAppTab.library.accessibilityIdentifier)
             Tab(HonbakoAppTab.notifications.title, systemImage: HonbakoAppTab.notifications.systemImage,
                 value: HonbakoAppTab.notifications) {
-                HonbakoInboxView(isShowing: tabs.selection == .notifications, openBook: { id in
+                HonbakoInboxView(isShowing: tabs.selection == .notifications, showSidebar: showSidebar, openBook: { id in
                     guard let book = store.library.first(where: { $0.id == id }) else { return false }
                     open(book)
                     return true
                 })
-                .padding(.leading, hasPadLayout ? HonbakoPadSidebarWidth : 0)
-                .toolbarVisibility(hasPadLayout ? .hidden : .automatic, for: .tabBar)
+                .environment(\.honbakoPageTitlePlace, layout == .tabs ? .leading : .centred)
+                .padding(.leading, layout == .sidebar ? HonbakoPadSidebarWidth : 0)
+                .toolbarVisibility(layout == .sidebar ? .hidden : .automatic, for: .tabBar)
             }
             .badge(notificationCount)
             .accessibilityIdentifier(HonbakoAppTab.notifications.accessibilityIdentifier)
             Tab(HonbakoAppTab.settings.title, systemImage: HonbakoAppTab.settings.systemImage, value: HonbakoAppTab.settings) {
-                HonbakoSourcesView(leave: hasPadLayout ? { go(to: .library) } : nil)
-                    .toolbarVisibility(hasPadLayout ? .hidden : .automatic, for: .tabBar)
+                HonbakoSourcesView(isUnderTabs: layout == .tabs, showSidebar: showSidebar)
+                    .padding(.leading, layout == .sidebar ? HonbakoPadSidebarWidth : 0)
+                    .toolbarVisibility(layout == .sidebar ? .hidden : .automatic, for: .tabBar)
             }
             .accessibilityIdentifier(HonbakoAppTab.settings.accessibilityIdentifier)
         }
@@ -235,16 +248,11 @@ struct HonbakoMainView: View {
 
     private func go(to tab: HonbakoAppTab) {
         endEditing()
-        if tab == .library, hidesSidebar {
-            UserDefaults.standard.set(false, forKey: Self.hiddenSidebarKey)
-            hidesSidebar = false
-            leavesRoom = true
-        }
         tabs.show(tab)
     }
 
     @ViewBuilder private var sidebar: some View {
-        if hasPadLayout {
+        if isWidePad, isRoomy {
             HonbakoHomeSidebar(chips: chips, selection: tabs.selection == .library ? .chip(highlightedChipID) : .tab(tabs.selection),
                                notifications: notificationCount) { place in
                 switch place {
@@ -261,14 +269,11 @@ struct HonbakoMainView: View {
             .background {
                 if tabs.selection == .library { HonbakoTintedBackground(tint: tint) } else { HonbakoPaperBackground().ignoresSafeArea() }
             }
-            .offset(x: isSidebarAway ? -HonbakoPadSidebarWidth : 0)
-            .opacity(tabs.selection == .settings ? 0 : 1)
-            .allowsHitTesting(tabs.selection != .settings)
-            .accessibilityHidden(tabs.selection == .settings || isSidebarAway)
+            .offset(x: hidesSidebar ? -HonbakoPadSidebarWidth : 0)
+            .allowsHitTesting(!hidesSidebar)
+            .accessibilityHidden(hidesSidebar)
         }
     }
-
-    private var isSidebarAway: Bool { hidesSidebar && tabs.selection == .library }
 
     private func setSidebar(hidden: Bool) {
         UserDefaults.standard.set(hidden, forKey: Self.hiddenSidebarKey)

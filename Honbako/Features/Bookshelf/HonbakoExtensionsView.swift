@@ -52,8 +52,7 @@ struct HonbakoExtensionsView: View {
         .searchable(text: $query, placement: widthClass == .regular ? .automatic : .navigationBarDrawer(displayMode: .always),
                     prompt: "Find an extension")
         #endif
-        .navigationTitle("Extensions")
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text("Extensions"))
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button("Add Repository", systemImage: "plus") { adding = true }

@@ -91,8 +91,7 @@ struct HonbakoMCPClientGuideView: View {
             .honbakoPaperRows()
         }
         .honbakoPaperListBackground()
-        .navigationTitle(client.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text(verbatim: client.title))
         .accessibilityIdentifier("Honbako.MCP.GuideDetail.\(client.rawValue)")
     }
 

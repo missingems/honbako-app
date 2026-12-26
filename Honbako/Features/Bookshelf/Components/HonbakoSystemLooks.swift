@@ -95,8 +95,10 @@ struct HonbakoGlassGroup<Content: View>: View {
 }
 
 struct HonbakoToolbarGap: ToolbarContent {
+    var placement = ToolbarItemPlacement.topBarTrailing
+
     var body: some ToolbarContent {
-        if #available(iOS 26.0, *) { ToolbarSpacer(.fixed, placement: .topBarTrailing) }
+        if #available(iOS 26.0, *) { ToolbarSpacer(.fixed, placement: placement) }
     }
 }
 

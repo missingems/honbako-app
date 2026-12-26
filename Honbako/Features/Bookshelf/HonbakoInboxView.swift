@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HonbakoInboxView: View {
     var isShowing = true
+    var showSidebar: (() -> Void)?
     let openBook: (MangaIdentifier) -> Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.isPresented) private var isPresented
@@ -86,6 +87,9 @@ struct HonbakoInboxView: View {
                     ToolbarItem(placement: .cancellationAction) {
                         SheetCloseButton { dismiss() }
                     }
+                }
+                if let showSidebar {
+                    ToolbarItem(placement: .topBarLeading) { HonbakoShowSidebarButton(show: showSidebar) }
                 }
                 if !inbox.entries.isEmpty {
                     ToolbarItem(placement: .primaryAction) {

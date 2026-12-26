@@ -77,8 +77,7 @@ struct HonbakoAutomationApprovalView: View {
             .honbakoPaperRows()
         }
         .honbakoPaperListBackground()
-        .navigationTitle(approval?.isSourceChange == true ? "Review Source Change" : approval?.isRemoval == true ? "Review Removal" : "Review Books")
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(approval?.isSourceChange == true ? Text("Review Source Change") : approval?.isRemoval == true ? Text("Review Removal") : Text("Review Books"))
         .onChange(of: waiting?.id, initial: true) { if let waiting { last = waiting } }
         .onChange(of: waiting == nil) {
             if waiting == nil, service.handledNotice(for: jobID) == nil, service.failedApprovals[jobID] == nil { dismiss() }

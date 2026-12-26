@@ -42,8 +42,7 @@ struct HonbakoPersonalServerView: View {
         }
         .honbakoPaperListBackground()
         .disabled(work != nil)
-        .navigationTitle("Personal Server")
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text("Personal Server"))
         .sheet(isPresented: $showsPage) {
             if case .browser(let page) = method {
                 OIDCLoginView(loginURL: page) { add(with: .browser($0)) }.interactiveDismissDisabled()

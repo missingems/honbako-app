@@ -1,5 +1,6 @@
 import HonbakoKit
 import SwiftUI
+import UIKit
 
 struct HonbakoHomeSidebar: View, Equatable {
     enum Place: Hashable {
@@ -14,8 +15,6 @@ struct HonbakoHomeSidebar: View, Equatable {
     let chooseLanguage: (HonbakoHomeChip) -> Void
     let hide: () -> Void
     @Environment(\.dynamicTypeSize) private var textSize
-
-    private var canHide: Bool { if case .chip = selection { true } else { false } }
 
     nonisolated static func == (one: Self, other: Self) -> Bool {
         one.selection == other.selection && one.chips == other.chips && one.notifications == other.notifications
@@ -32,17 +31,15 @@ struct HonbakoHomeSidebar: View, Equatable {
             if !sources.isEmpty { Section("Sources") { rows(sources) }.textCase(nil) }
         }
         .modifier(HonbakoPadSidebar {
-            if canHide {
-                Button("Hide Sidebar", systemImage: "sidebar.leading", action: hide)
-                    .labelStyle(.iconOnly)
-                    .font(.title3)
-                    .frame(width: 44, height: 44)
-                    .contentShape(.rect)
-                    .buttonStyle(.plain)
-                    .hoverEffect()
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .accessibilityIdentifier("Honbako.Sidebar.Hide")
-            }
+            Button("Hide Sidebar", systemImage: "sidebar.leading", action: hide)
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+                .buttonStyle(.plain)
+                .hoverEffect()
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .accessibilityIdentifier("Honbako.Sidebar.Hide")
         })
         .accessibilityIdentifier("Honbako.Home.Sidebar")
     }
@@ -148,24 +145,28 @@ struct HonbakoPadWindow: ViewModifier {
 }
 
 struct HonbakoPadSidebar<Accessory: View>: ViewModifier {
-    var clearsTabs = false
+    var title: LocalizedStringKey?
+    var isUnderTabs = false
     @ViewBuilder let accessory: Accessory
 
     func body(content: Content) -> some View {
         content
             .listStyle(.sidebar)
             .listSectionSpacing(.compact)
-            .contentMargins(.top, clearsTabs ? 88 : 0, for: .scrollContent)
             .scrollContentBackground(.hidden)
+            .contentMargins(.top, isUnderTabs ? 88 : 0, for: .scrollContent)
             .honbakoSafeAreaBar(edge: .top) {
-                if !clearsTabs {
+                if !isUnderTabs {
                     HStack {
                         Spacer(minLength: 0)
                         accessory
                     }
                     .frame(height: HonbakoSystemLooks.hasGlass ? 44 : 50)
+                    .overlay {
+                        if let title { Text(title).font(.headline).lineLimit(1).accessibilityAddTraits(.isHeader) }
+                    }
                     .padding(.bottom, HonbakoSystemLooks.hasGlass ? 10 : 4)
-                    .padding(.trailing, 8)
+                    .padding(.trailing, title == nil ? 8 : 0)
                 }
             }
             .background {
@@ -174,7 +175,7 @@ struct HonbakoPadSidebar<Accessory: View>: ViewModifier {
                     .ignoresSafeArea()
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .frame(width: HonbakoPadSidebarWidth)
+            .frame(width: isUnderTabs ? 280 : HonbakoPadSidebarWidth)
     }
 }
 
@@ -188,7 +189,84 @@ private struct HonbakoReadableWidth: ViewModifier {
     }
 }
 
+enum HonbakoPageTitlePlace {
+    case centred
+    case leading
+    case inPage
+}
+
+extension EnvironmentValues {
+    @Entry var honbakoPageTitlePlace = HonbakoPageTitlePlace.centred
+}
+
+private struct HonbakoSwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Finder { Finder() }
+    func updateUIViewController(_ finder: Finder, context: Context) {}
+
+    final class Finder: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let navigation = navigationController else { return }
+            navigation.interactivePopGestureRecognizer?.delegate = Rule.shared
+            if #available(iOS 26.0, *) { navigation.interactiveContentPopGestureRecognizer?.delegate = Rule.shared }
+        }
+    }
+
+    private final class Rule: NSObject, UIGestureRecognizerDelegate {
+        static let shared = Rule()
+
+        func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
+            guard let navigation = gesture.view?.next as? UINavigationController else { return false }
+            return navigation.viewControllers.count > 1 && navigation.transitionCoordinator == nil
+        }
+    }
+}
+
+private struct HonbakoPageTitle: ViewModifier {
+    let title: Text
+    @Environment(\.honbakoPageTitlePlace) private var place
+    @Environment(\.isPresented) private var isOpened
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content
+            .honbakoSafeAreaBar(edge: .top) {
+                if place == .inPage, isOpened {
+                    HStack(spacing: 0) {
+                        Button("Back", systemImage: "chevron.backward") { dismiss() }
+                            .labelStyle(.iconOnly)
+                            .font(.title3.weight(.semibold))
+                            .frame(width: 36, height: 44, alignment: .leading)
+                            .contentShape(.rect)
+                            .buttonStyle(.plain)
+                            .hoverEffect()
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                            .accessibilityIdentifier("Honbako.Page.Back")
+                        title.font(.title2.bold()).lineLimit(2).accessibilityAddTraits(.isHeader)
+                    }
+                    .frame(maxWidth: 640, alignment: .leading)
+                    .padding(.horizontal, HonbakoSystemLooks.hasGlass ? 40 : 36)
+                    .padding(.top, 4)
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .navigationBarBackButtonHidden(place == .inPage)
+            .background { if place == .inPage, isOpened { HonbakoSwipeBack().accessibilityHidden(true) } }
+            .navigationTitle(place == .inPage ? Text(verbatim: "") : title)
+            .toolbarRole(place == .centred ? .automatic : .browser)
+            .toolbarTitleDisplayMode(.inline)
+    }
+}
+
 extension View {
+    @ViewBuilder func honbakoPageTitle(_ title: Text) -> some View {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            modifier(HonbakoPageTitle(title: title))
+        } else {
+            navigationTitle(title).toolbarTitleDisplayMode(.inline)
+        }
+    }
+
     @ViewBuilder func honbakoReadableWidth() -> some View {
         if UIDevice.current.userInterfaceIdiom == .pad { modifier(HonbakoReadableWidth()) } else { self }
     }

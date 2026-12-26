@@ -6,11 +6,13 @@ struct HonbakoSourcesView: View {
         case reading, sources, extensions, server, iCloud, widgets, automation, data, about
     }
 
-    var leave: (() -> Void)?
+    var isUnderTabs = false
+    var showSidebar: (() -> Void)?
     @State private var chosen: Page?
     @State private var columns = NavigationSplitViewVisibility.all
     @State private var narrowColumn = NavigationSplitViewColumn.sidebar
     @State private var isSnug = false
+    @State private var hasRoomForTwo = true
     @State private var proPresented = false
     @Environment(\.horizontalSizeClass) private var widthClass
     @ObservedObject private var pro = HonbakoProStore.shared
@@ -19,15 +21,16 @@ struct HonbakoSourcesView: View {
     @ObservedObject private var extensionUpdates = JavaExtensionUpdates.shared
     #endif
 
-    private var isWide: Bool { widthClass == .regular }
+    private var isWide: Bool { widthClass == .regular && (hasRoomForTwo || !isPad) }
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
     private var page: Page { chosen ?? .reading }
 
     var body: some View {
         Group {
-            if isWide, isPad { besideEachOther } else { split }
+            if isWide, isPad { besideEachOther } else if isPad, widthClass == .regular { oneAfterTheOther } else { split }
         }
             .onGeometryChange(for: Bool.self) { $0.size.width < 760 } action: { isSnug = $0 }
+            .onGeometryChange(for: Bool.self) { $0.size.width >= HonbakoPadSidebarWidth + 280 } action: { hasRoomForTwo = $0 }
             .background { HonbakoPaperBackground().ignoresSafeArea() }
             .sheet(isPresented: $proPresented) { HonbakoProView(feature: nil) }
             .onChange(of: automation.pendingApprovals.map(\.id)) { _, waiting in
@@ -41,6 +44,19 @@ struct HonbakoSourcesView: View {
             list
             NavigationStack { detail }.id(page)
                 .honbakoReadableWidth()
+                .environment(\.honbakoPageTitlePlace, isUnderTabs ? .inPage : .centred)
+        }
+        .overlay(alignment: .topLeading) {
+            if isUnderTabs, let showSidebar { HonbakoShowSidebarButton(show: showSidebar).standingAlone() }
+        }
+    }
+
+    private var oneAfterTheOther: some View {
+        NavigationStack(path: Binding(get: { chosen.map { [$0] } ?? [] }, set: { chosen = $0.last })) {
+            list
+                .navigationTitle("Settings")
+                .navigationBarTitleDisplayMode(.inline)
+                .navigationDestination(for: Page.self) { detail(of: $0) }
         }
     }
 
@@ -61,7 +77,7 @@ struct HonbakoSourcesView: View {
     @ViewBuilder private var list: some View {
         let places = List(selection: Binding(get: { isWide ? page : chosen }, set: { chosen = $0 })) { places }
         if isWide, isPad {
-            places.modifier(HonbakoPadSidebar(clearsTabs: leave == nil) { EmptyView() }).background { HonbakoPaperBackground().ignoresSafeArea() }
+            places.modifier(HonbakoPadSidebar(title: "Settings", isUnderTabs: isUnderTabs) { EmptyView() }).background { HonbakoPaperBackground().ignoresSafeArea() }
         } else if isWide {
             places
                 .listStyle(.sidebar)
@@ -92,12 +108,6 @@ struct HonbakoSourcesView: View {
     }
 
     @ViewBuilder private var places: some View {
-        if let leave {
-            Button(action: leave) { Label("Library", systemImage: "chevron.backward") }
-                .listRowBackground(rowBackground())
-                .listRowSeparator(.hidden)
-                .accessibilityIdentifier("Honbako.Settings.Leave")
-        }
         if !automation.pendingApprovals.isEmpty {
             Section {
                 ForEach(automation.pendingApprovals) { approval in
@@ -109,7 +119,7 @@ struct HonbakoSourcesView: View {
         Section {
             place(.reading) {
                 Label("Appearance and Reading", systemImage: "textformat.size")
-                    .lineLimit(isWide && !isSnug ? 1 : nil).minimumScaleFactor(0.8)
+                    .lineLimit(isWide && (isPad || !isSnug) ? 1 : nil).minimumScaleFactor(0.7)
             }
             .accessibilityIdentifier("Honbako.Settings.Reading")
         }
@@ -170,7 +180,9 @@ struct HonbakoSourcesView: View {
         .listRowSeparator(isWide ? .hidden : .automatic)
     }
 
-    @ViewBuilder private var detail: some View {
+    private var detail: some View { detail(of: page) }
+
+    @ViewBuilder private func detail(of page: Page) -> some View {
         switch page {
         case .approval(let id): HonbakoAutomationApprovalView(jobID: id)
         case .reading: HonbakoReadingSettingsView()

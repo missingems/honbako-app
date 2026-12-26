@@ -44,8 +44,7 @@ struct HonbakoCloudSyncView: View {
             .honbakoPaperRows()
         }
         .honbakoPaperListBackground()
-        .navigationTitle("iCloud Sync")
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text("iCloud Sync"))
         .honbakoTint()
         .sheet(isPresented: $showingPro) { HonbakoProView(feature: .cloudProgress) }
         .task { status.start(); await status.refreshAccount() }

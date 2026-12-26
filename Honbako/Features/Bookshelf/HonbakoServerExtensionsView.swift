@@ -64,8 +64,7 @@ struct HonbakoServerExtensionsView: View {
         }
         .honbakoPaperListBackground()
         .searchable(text: $query, prompt: "Find an extension")
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text(verbatim: title))
         .refreshable { await reload() }
         .task { await reload() }
         .alert("Couldn’t Change Extension", isPresented: Binding(get: { changeError != nil }, set: { if !$0 { changeError = nil } })) {

@@ -40,8 +40,7 @@ struct HonbakoYourDataView: View {
             .honbakoPaperRows()
         }
         .honbakoPaperListBackground()
-        .navigationTitle("Your Data")
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text("Your Data"))
     }
 
     private func row(_ title: LocalizedStringKey, _ symbol: String, isOn: Bool? = nil, _ words: LocalizedStringKey) -> some View {

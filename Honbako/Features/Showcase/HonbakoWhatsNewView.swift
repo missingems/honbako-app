@@ -49,8 +49,7 @@ struct HonbakoWhatsNewListView: View {
         }
         .honbakoScrollsShowcaseRows()
         .background { HonbakoPaperBackground().ignoresSafeArea() }
-        .navigationTitle("What’s New")
-        .navigationBarTitleDisplayMode(.inline)
+        .honbakoPageTitle(Text("What’s New"))
         .sheet(item: $shown) { selection in
             HonbakoShowcaseSheet(title: "What’s New", selection: selection, showPro: { showingPro = true })
                 .sheet(isPresented: $showingPro) { HonbakoProView(feature: nil) }
