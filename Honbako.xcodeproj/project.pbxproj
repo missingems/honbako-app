@@ -553,9 +553,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Honbako;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = NO;
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Honbako needs FaceID permissions for user-defined settings";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Honbako connects to your local book servers and paired Mac companion, and lets AI apps on your Wi-Fi reach Honbako when you host on this iPhone";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Honbako needs permission to save pages in your photo library";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait";
@@ -595,9 +593,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Honbako;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = NO;
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Honbako needs FaceID permissions for user-defined settings";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Honbako connects to your local book servers and paired Mac companion, and lets AI apps on your Wi-Fi reach Honbako when you host on this iPhone";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Honbako needs permission to save pages in your photo library";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait";
