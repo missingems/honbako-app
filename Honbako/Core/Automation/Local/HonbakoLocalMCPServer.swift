@@ -92,7 +92,8 @@ final class HonbakoLocalMCPServer: ObservableObject {
         _ = token
         if store == nil {
             store = HonbakoLocalMCPStore(deviceId: Self.deviceID(), deviceName: HonbakoAutomationService.deviceName, jobsFile: Self.jobsFile())
-            store?.permissions = { HonbakoAutomationService.shared.permissions }
+            store?.permissions = { HonbakoAutomationService.shared.localPermissions }
+            store?.current = { await HonbakoAutomationService.shared.currentState() }
             store?.nudge = { HonbakoAutomationService.shared.wakePolling() }
         }
         if deviceToken.isEmpty { deviceToken = Self.randomToken() }
@@ -146,7 +147,7 @@ final class HonbakoLocalMCPServer: ObservableObject {
 
     private func handle(_ request: HonbakoLocalMCPHTTP.Request) async -> HonbakoLocalMCPHTTP.Response {
         let agent = request.headers["user-agent"].map { String($0.prefix { $0 != " " }.prefix(40)) } ?? ""
-        let source = request.fromLoopback || addresses.contains(request.peer) ? "This iPhone" : request.peer
+        let source = request.fromLoopback || addresses.contains(request.peer) ? HonbakoAutomationService.deviceName : request.peer
         let client = agent.isEmpty ? source : "\(source) · \(agent)"
         guard let store, isOn else { return HonbakoLocalMCPHTTP.error(503, code: "unavailable", message: "Local MCP is off") }
         guard allowedHost(request.headers["host"]) else {
@@ -323,10 +324,11 @@ struct HonbakoLocalMCPRateLimiter {
 enum HonbakoLocalMCPProtocol {
     typealias J = HonbakoAutomationJSON
     static let supportedVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
-    private static let definitions: (instructions: String, tools: J) = {
+    static let definitions: (instructions: String, tools: J) = {
         guard case .object(let root)? = try? JSONDecoder().decode(J.self, from: Data(HonbakoLocalMCPTools.json.utf8)),
-              let instructions = root["instructions"]?.string, let tools = root["tools"] else { return ("", .array([])) }
-        return (instructions, tools)
+              let instructions = root["instructions"]?.string, case .array(let tools)? = root["tools"],
+              case .array(let reader)? = try? JSONDecoder().decode(J.self, from: Data(HonbakoMCPReaderTools.json.utf8)) else { return ("", .array([])) }
+        return (instructions + " " + HonbakoMCPReaderTools.instructions, .array(tools + reader))
     }()
 
     static func handle(_ body: Data, store: HonbakoLocalMCPStore) async -> HonbakoLocalMCPHTTP.Response {
@@ -369,7 +371,7 @@ enum HonbakoLocalMCPProtocol {
             return reply(id, result: .object([
                 "protocolVersion": .string(supportedVersions.contains(asked) ? asked : supportedVersions[0]),
                 "capabilities": .object(["tools": .object(["listChanged": .bool(false)])]),
-                "serverInfo": .object(["name": .string("honbako"), "title": .string("Honbako on iPhone"), "version": .string("0.2.0")]),
+                "serverInfo": .object(["name": .string("honbako"), "title": .string("Honbako"), "version": .string("0.2.0")]),
                 "instructions": .string(definitions.instructions)]))
         case "ping": return reply(id, result: .object([:]))
         case "tools/list": return reply(id, result: .object(["tools": definitions.tools]))

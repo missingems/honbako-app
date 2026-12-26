@@ -38,6 +38,7 @@ final class HonbakoLocalMCPStore {
     let deviceName: String
     var permissions: () -> [String: Bool] = { [:] }
     var nudge: () -> Void = {}
+    var current: () async -> HonbakoAutomationModels.State? = { nil }
     private(set) var snapshot: HonbakoAutomationModels.State?
     private var snapshotReceivedAt: Date?
     private var lastSeen: Date?
@@ -220,6 +221,18 @@ final class HonbakoLocalMCPStore {
     func call(_ name: String, _ args: [String: J]) async throws -> J {
         if let id = args["deviceId"] {
             guard id.string?.lowercased() == deviceId else { throw Failure(404, "device_not_found", "Paired device not found") }
+        }
+        if ["honbako_get_reading_context", "honbako_search_library", "honbako_list_sources"].contains(name), let state = await current() {
+            _ = try? updateSnapshot(decoded: state)
+        }
+        if HonbakoMCPReaderTools.handles(name) {
+            if HonbakoMCPReaderTools.changing.contains(name) {
+                guard permissions()["readingWrite"] == true else {
+                    throw Failure(403, "permission_disabled", "Turn on Open and Organize Books in Honbako’s MCP Permissions first")
+                }
+            } else { try require("libraryRead") }
+            let progress = permissions()["readingRead"] != false && snapshot?.permissions?["readingRead"] != false
+            return try await HonbakoMCPReaderTools.call(name, args, readsProgress: progress)
         }
         switch name {
         case "honbako_get_status": return status()

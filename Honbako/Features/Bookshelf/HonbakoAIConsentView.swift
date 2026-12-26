@@ -19,9 +19,11 @@ struct HonbakoAIConsentView: View {
                         choice("Change Library", "libraryWrite")
                         if HonbakoSourceScope.externalSourcesEnabled { choice("Manage Sources", "sourcesWrite") }
                         choice("Annotate Manga Pages", "annotationsWrite")
+                        if !remote { choice("Open and Organize Books", "readingWrite") }
                     } header: { Text("Your AI Can Change") } footer: {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Adding or removing books and changing sources also need your approval each time.")
+                            if !remote { Text("Open and Organize Books lets an AI open a book, change read marks and tags, and save or remove downloads without asking each time.") }
                             if remote {
                                 Text("Remote MCP is shared by your other devices signed in to the same Apple Account. These choices apply to all of them.")
                             }
@@ -69,7 +71,7 @@ private struct HonbakoAIConsent: ViewModifier {
             agreed = false
             onContinue()
         }) {
-            HonbakoAIConsentView(remote: remote, choices: HonbakoAutomationService.shared.permissions) { choices in
+            HonbakoAIConsentView(remote: remote, choices: HonbakoAutomationService.shared.localPermissions) { choices in
                 HonbakoAutomationService.shared.choosePermissions(choices)
                 agreed = true
             }

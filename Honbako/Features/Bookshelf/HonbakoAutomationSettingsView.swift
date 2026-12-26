@@ -11,6 +11,7 @@ struct HonbakoAutomationSettingsView: View {
     @State private var askingConsent = false
     @State private var consented: (() -> Void)?
     @State private var confirmingDisconnectAll = false
+    @State private var remoteFailure: String?
 
     var body: some View {
         Form {
@@ -26,7 +27,7 @@ struct HonbakoAutomationSettingsView: View {
                             Text("Local").tag(false)
                         }
                         .pickerStyle(.segmented)
-                        .disabled((service.isEnabled && !remote) || service.usesLocalServer || isChangingConnection)
+                        .disabled(isChangingConnection)
                         .accessibilityIdentifier("Honbako.MCP.Mode")
                     }
                     if remote {
@@ -70,13 +71,17 @@ struct HonbakoAutomationSettingsView: View {
                     } else {
                         localConnection
                     }
-                    if let error = service.errorMessage { Text(error).foregroundStyle(.secondary) }
+                    if let error = service.errorMessage ?? (remote ? remoteFailure : nil) { Text(error).foregroundStyle(.secondary) }
                     if let limit = service.limitMessage {
                         Label(limit, systemImage: "hourglass").foregroundStyle(.secondary)
                             .accessibilityIdentifier("Honbako.MCP.Limit")
                     }
                 } header: { Text("Connection") } footer: {
-                    if remote {
+                    if remote, local.isOn {
+                        Text(String(localized: "Cloud AI apps such as Grok Bot connect from their own servers and can’t reach this iPhone. They need Remote, which turns off hosting on this iPhone.").namingThisDevice)
+                    } else if remote, pairedWithMac {
+                        Text("Turning this on replaces the connection to your Mac.")
+                    } else if remote {
                         Text(service.pushAvailable
                             ? "Works without a Mac. With notifications on, Honbako alerts you when an AI needs your approval."
                             : "Works without a Mac.")
@@ -120,10 +125,14 @@ struct HonbakoAutomationSettingsView: View {
                         permission("Manage Sources", key: "SourceChanges", value: service.sourceChangesAllowed)
                     }
                     permission("Annotate Manga Pages", key: "Annotations", value: service.annotationsAllowed)
+                    if !remote, local.isOn { permission("Open and Organize Books", key: HonbakoAutomationService.organizingKey, value: service.organizingAllowed) }
                 } header: { Text("MCP Permissions") } footer: {
-                    Text(service.isEnabled && service.usesManagedRemote
-                        ? "Controls what connected AIs can read and change. These switches apply to all your connected devices. Adding or removing books and changing sources also need your approval on one of them. Private reading is never shared. Requests are handled while Honbako is open."
-                        : "Controls what connected AIs can read and change. Adding or removing books and changing sources also need your approval. Private reading is never shared. Requests are handled while Honbako is open.")
+                    VStack(alignment: .leading, spacing: 8) {
+                        if !remote, local.isOn { Text("Open and Organize Books lets an AI open a book, change read marks and tags, and save or remove downloads without asking each time.") }
+                        Text(service.isEnabled && service.usesManagedRemote
+                            ? "Controls what connected AIs can read and change. These switches apply to all your connected devices. Adding or removing books and changing sources also need your approval on one of them. Private reading is never shared. Requests are handled while Honbako is open."
+                            : "Controls what connected AIs can read and change. Adding or removing books and changing sources also need your approval. Private reading is never shared. Requests are handled while Honbako is open.")
+                    }
                 }
             }
             .honbakoPaperRows()
@@ -246,17 +255,6 @@ struct HonbakoAutomationSettingsView: View {
         } header: { Text("Connect an AI App") } footer: {
             Text("Paste this address into an AI app on this Wi-Fi, such as Grok Build, Claude Code or Cursor. It includes a private key: anyone with it on this Wi-Fi can use the permissions below. The address can change when you switch networks.")
         }
-
-        Section {
-            Button("Use Remote Instead", systemImage: "icloud") {
-                local.setOn(false)
-                remote = true
-            }
-            .disabled(!HonbakoRemoteMCP.availableInBuild)
-            .accessibilityIdentifier("Honbako.MCP.Local.UseRemote")
-        } footer: {
-            Text(String(localized: "Cloud AI apps such as Grok Bot connect from their own servers and can’t reach this iPhone. They need Remote, which turns off hosting on this iPhone.").namingThisDevice)
-        }
         .confirmationDialog("Reset Address?", isPresented: $confirmingKeyReset, titleVisibility: .visible) {
             Button("Reset Address", role: .destructive) { local.resetToken() }
         } message: { Text("AI apps using the current address stop working until you give them the new one.") }
@@ -313,17 +311,18 @@ struct HonbakoAutomationSettingsView: View {
         Toggle(title, isOn: Binding(get: { value }, set: { service.setPermission(key, enabled: $0) }))
             .accessibilityIdentifier("Honbako.MCP.Permission.\(key)")
     }
+    private var pairedWithMac: Bool { service.isEnabled && !service.usesLocalServer && !service.usesManagedRemote }
     private var isChangingConnection: Bool { isPreparing || service.isConnecting || service.isDisconnecting || service.isMovingConnection }
     private var selectedEndpoint: String {
-        if service.isEnabled { return service.endpoint }
+        if service.isEnabled, !service.usesLocalServer, service.usesManagedRemote == remote { return service.endpoint }
         if remote { return HonbakoRemoteMCP.endpoint.absoluteString }
         let input = localAddress.trimmingCharacters(in: .whitespacesAndNewlines)
         if input.contains("://") { return input }
         return input.contains(":") ? "http://\(input)" : "http://\(input):43187"
     }
     private var serverAddress: String {
-        if service.usesLocalServer || (!remote && local.isOn) { return local.primaryURL ?? "Join Wi-Fi to get an address" }
-        if !remote, localAddress.isEmpty, !service.isEnabled { return "http://<Mac IP>:43187/mcp" }
+        if !remote, local.isOn { return local.primaryURL ?? "Join Wi-Fi to get an address" }
+        if !remote, localAddress.isEmpty { return "http://<Mac IP>:43187/mcp" }
         guard let endpoint = URL(string: selectedEndpoint) else { return selectedEndpoint }
         let address = HonbakoRemoteMCP.preferredAIConnectionEndpoint(for: endpoint) ?? endpoint
         return address.appendingPathComponent("mcp").absoluteString
@@ -331,10 +330,22 @@ struct HonbakoAutomationSettingsView: View {
     private func setServerEnabled(_ enabled: Bool) async {
         guard !isChangingConnection else { return }
         guard enabled else { await service.disconnect(); return }
+        remoteFailure = nil
+        if service.hasPausedRemote { local.setOn(false); return }
         isPreparing = true
         defer { isPreparing = false }
         guard await service.checkRemoteAvailability() else { return }
-        askConsent { Task { await service.enableRemoteServer() } }
+        askConsent {
+            Task {
+                let hosted = local.isOn
+                local.setOn(false)
+                if pairedWithMac { await service.disconnect() }
+                await service.enableRemoteServer()
+                guard hosted, !service.isEnabled else { return }
+                remoteFailure = service.errorMessage
+                local.setOn(true)
+            }
+        }
     }
     private func askConsent(then action: @escaping () -> Void) {
         consented = action

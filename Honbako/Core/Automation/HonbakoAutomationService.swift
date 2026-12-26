@@ -278,6 +278,10 @@ final class HonbakoAutomationService: ObservableObject {
         }
     }
 
+    var hasPausedRemote: Bool {
+        usesLocalServer && defaults.bool(forKey: Self.enabledKey)
+            && HonbakoAutomationCredentials.load().map { HonbakoRemoteMCP.isManaged($0.endpoint) } == true
+    }
     var usesManagedRemote: Bool { connection.map { HonbakoRemoteMCP.isManaged($0.endpoint) } ?? false }
     private var usesSharedWorkspace: Bool { usesManagedRemote && defaults.string(forKey: Self.workspaceKey) != nil }
 
@@ -625,6 +629,7 @@ final class HonbakoAutomationService: ObservableObject {
             if let value = choices[field] { defaults.set(value, forKey: "Honbako.MCP." + key) }
         }
         if let reading = choices["readingRead"] { defaults.set(reading, forKey: sharingKey) }
+        if let organizing = choices["readingWrite"] { defaults.set(organizing, forKey: "Honbako.MCP." + organizingKey) }
     }
 
     func choosePermissions(_ choices: [String: Bool]) {
@@ -662,12 +667,15 @@ final class HonbakoAutomationService: ObservableObject {
     var sourceChangesAllowed: Bool { Self.allows("SourceChanges", in: defaults) }
     var pageAccessAllowed: Bool { Self.allows("PageAccess", in: defaults) }
     var annotationsAllowed: Bool { Self.allows("Annotations", in: defaults) }
+    static let organizingKey = "ReadingChanges"
+    var organizingAllowed: Bool { Self.allows(Self.organizingKey, in: defaults) }
+    var localPermissions: [String: Bool] { permissions.merging(["readingWrite": organizingAllowed]) { $1 } }
     var permissions: [String: Bool] {
         ["libraryRead": libraryAccessAllowed, "readingRead": sharesReadingPosition, "pageRead": pageAccessAllowed,
          "libraryWrite": libraryChangesAllowed, "sourcesWrite": sourceChangesAllowed, "annotationsWrite": annotationsAllowed]
     }
     func setPermission(_ key: String, enabled: Bool) {
-        guard ["LibraryAccess", "LibraryChanges", "SourceChanges", "PageAccess", "Annotations"].contains(key) else { return }
+        guard ["LibraryAccess", "LibraryChanges", "SourceChanges", "PageAccess", "Annotations", Self.organizingKey].contains(key) else { return }
         objectWillChange.send()
         defaults.set(enabled, forKey: "Honbako.MCP." + key)
         markPermissionsChanged()
@@ -943,7 +951,7 @@ final class HonbakoAutomationService: ObservableObject {
     private func check(_ identity: UUID) throws {
         guard !Task.isCancelled, identity == generation, canPoll else { throw CancellationError() }
     }
-    private func store() -> HonbakoLibraryStore {
+    func store() -> HonbakoLibraryStore {
         if let libraryStore { return libraryStore }
         let store = HonbakoLibraryStore(coverPreparer: { _ in }, followsChanges: false)
         libraryStore = store
@@ -1049,6 +1057,10 @@ final class HonbakoAutomationService: ObservableObject {
         }
     }
 
+    func currentState() async -> Models.State? {
+        guard usesLocalServer, isEnabled else { return nil }
+        return try? await snapshot(generation)
+    }
     private func snapshot(_ identity: UUID) async throws -> Models.State {
         if libraryDirty {
             let refreshedRevision = libraryRevision
