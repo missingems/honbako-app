@@ -16,7 +16,7 @@ struct HonbakoSourceBrowseFailure: Equatable, Sendable {
     var message: String {
         switch failure.kind {
         case .sourceOff: String(localized: "Turn it on to browse this source.")
-        case .personalServerSignIn, .personalServerUnreachable, .offline, .slow:
+        case .personalServerSignIn, .personalServerUnreachable, .offline, .slow, .needsBrowser:
             failure.message
         default: String(localized: "Something went wrong. Try again in a moment.")
         }

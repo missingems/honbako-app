@@ -119,7 +119,10 @@ final class ReaderPageShapeProbe {
             return (pixelSize(of: data), "cache")
         }
         #if HONBAKO_JAVA_EXTENSIONS
-        if JavaExtensionPicture.of(request) != nil { return (nil, "reworked") }
+        if let picture = JavaExtensionPicture.of(request) {
+            guard picture.triesSiteFirst else { return (nil, "reworked") }
+            request = JavaExtensionPicture.plain(request)
+        }
         #endif
         let header = await headerSize(of: request)
         return (header.size, "header \(header.bytes) B")

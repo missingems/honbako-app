@@ -7,69 +7,6 @@ import UniformTypeIdentifiers
 final class JavaExtensionHost: NSObject, JavaExtensionHosting, @unchecked Sendable {
     static let shared = JavaExtensionHost()
 
-    private let lock = NSLock()
-    private var number = 0
-    private var pages: [Int: JavaExtensionWebPage] = [:]
-    private var scripts: [Int: JavaExtensionScript] = [:]
-
-    private func keep<Item>(_ item: Item, in list: ReferenceWritableKeyPath<JavaExtensionHost, [Int: Item]>) -> Int {
-        lock.withLock { number += 1; self[keyPath: list][number] = item; return number }
-    }
-
-    struct Refused: LocalizedError {
-        let errorDescription: String?
-        init(_ reason: String) { errorDescription = reason }
-    }
-
-    func answer(_ request: String) -> String? {
-        let reply: [String: Any]
-        do {
-            guard let question = try JSONSerialization.jsonObject(with: Data(request.utf8)) as? [String: Any],
-                  let operation = question["op"] as? String else { throw Refused("Invalid question") }
-            reply = try answer(operation, question)
-        } catch {
-            reply = ["error": error.localizedDescription]
-        }
-        guard JSONSerialization.isValidJSONObject(reply), let data = try? JSONSerialization.data(withJSONObject: reply) else {
-            return #"{"error":"The answer can't be given as text"}"#
-        }
-        return String(decoding: data, as: UTF8.self)
-    }
-
-    private func answer(_ operation: String, _ question: [String: Any]) throws -> [String: Any] {
-        let id = question["id"] as? Int ?? 0
-        switch operation {
-            case "page.open":
-                return ["id": keep(JavaExtensionWebPage(blockedSites: question["blocked"] as? [String] ?? []), in: \.pages)]
-            case "page.close":
-                lock.withLock { pages.removeValue(forKey: id) }?.close()
-                return [:]
-            case "page.next":
-                return page(id)?.next() ?? ["event": "closed"]
-            case _ where operation.hasPrefix("page."):
-                page(id)?.perform(String(operation.dropFirst(5)), question)
-                return [:]
-            case "script.open":
-                return ["id": keep(try JavaExtensionScript(), in: \.scripts)]
-            case "script.close":
-                lock.withLock { scripts.removeValue(forKey: id) }?.close()
-                return [:]
-            case _ where operation.hasPrefix("script."):
-                guard let script = lock.withLock({ scripts[id] }) else { throw Refused("The script engine is closed") }
-                switch operation {
-                    case "script.run": return try script.run(question["source"] as? String ?? "")
-                    case "script.answer": return try script.answer(question["value"], failure: question["failure"] as? String)
-                    case "script.bind":
-                        script.bind(question["name"] as? String ?? "", methods: question["methods"] as? [String] ?? [])
-                        return [:]
-                    default: throw Refused("Unknown question")
-                }
-            default: throw Refused("Unknown question")
-        }
-    }
-
-    private func page(_ id: Int) -> JavaExtensionWebPage? { lock.withLock { pages[id] } }
-
     private static let maximumPixels = 20_000_000
 
     func pixels(ofPicture picture: Data, sample: Int) -> Data? {

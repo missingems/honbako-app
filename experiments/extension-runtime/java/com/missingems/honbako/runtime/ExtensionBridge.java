@@ -79,7 +79,7 @@ public final class ExtensionBridge {
             throw new SecurityException("Extensions can't call the bridge");
         if (DEADLINE_MS <= 0) {
             TURN.acquire();
-            try { return task.run(); } finally { AppPages.closeAll(); TURN.release(); }
+            try { return task.run(); } finally { TURN.release(); }
         }
         String path = extensionPath(input);
         boolean converting = path == null;
@@ -98,7 +98,7 @@ public final class ExtensionBridge {
                 try { return task.run(); }
                 catch (Exception | Error failure) { throw failure; }
                 catch (Throwable failure) { throw new ExecutionException(failure); }
-                finally { if (!handedOn.get()) AppPages.closeAll(); handOn.run(); ended.complete(null); }
+                finally { handOn.run(); ended.complete(null); }
             });
         } catch (Throwable failure) { handOn.run(); throw failure; }
         try {
@@ -106,7 +106,6 @@ public final class ExtensionBridge {
         } catch (TimeoutException late) {
             running.cancel(true);
             OVERDUE.put(converting ? "convert" : path, ended);
-            AppPages.closeAll();
             handOn.run();
             throw new Overdue("The extension took too long");
         } catch (ExecutionException failure) {
@@ -155,7 +154,7 @@ public final class ExtensionBridge {
         java.security.Security.addProvider(new ZeroBytePadding());
         if (System.getProperty("http.agent") == null)
             System.setProperty("http.agent", "Dalvik/2.1.0 (Linux; U; Android " + android.os.Build.VERSION.RELEASE + "; " + android.os.Build.MODEL + " Build/" + android.os.Build.ID + ")");
-        AppPages.start();
+        AndroidMain.start();
         initialized = true;
     }
 
@@ -278,7 +277,6 @@ public final class ExtensionBridge {
         if (Boolean.getBoolean("honbako.bridge.trace")) error.printStackTrace();
         try {
             String challenge = cloudflareChallenge(error);
-            if (challenge == null) challenge = AppPages.check();
             if (challenge != null) return encode(fields("ok", false, "errorType", "cloudflare", "url", challenge, "error", "Cloudflare check"));
             if (error instanceof Overdue) return encode(fields("ok", false, "errorType", "timeout", "error", error.getMessage()));
             if (error instanceof SandboxUnavailable) return encode(fields("ok", false, "errorType", "sandboxUnavailable", "error", error.getMessage()));
@@ -301,7 +299,6 @@ public final class ExtensionBridge {
     }
 
     private static void limits(Map<String, Object> request) throws SandboxUnavailable {
-        AppPages.forgetCheck();
         if (ExtensionSandbox.unavailable()) throw new SandboxUnavailable();
         Object blocked = request.get("blockedSites");
         if (blocked instanceof Collection) ExtensionSandbox.setBlockedSites((Collection<?>) blocked);
@@ -386,9 +383,7 @@ public final class ExtensionBridge {
         };
         Object result = operation.apply(continuation);
         if (result != IntrinsicsKt.getCOROUTINE_SUSPENDED()) { @SuppressWarnings("unchecked") T immediate = (T) result; return immediate; }
-        try { return future.get(35, TimeUnit.SECONDS); }
-        catch (TimeoutException slow) { if (!AppPages.working()) throw slow; }
-        return future.get(40, TimeUnit.SECONDS);
+        return future.get(35, TimeUnit.SECONDS);
     }
 
     public static ImageResult image(String input) throws Exception {

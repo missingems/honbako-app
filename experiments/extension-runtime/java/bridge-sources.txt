@@ -18,14 +18,11 @@ okhttp3/zstd/Zstd.java
 xyz/nulldev/androidcompat/replace/java/text/SimpleDateFormat.java
 suwayomi/tachidesk/manga/impl/util/lang/RxCoroutineBridgeKt.java
 com/missingems/honbako/runtime/AppHost.java
-com/missingems/honbako/runtime/AppPages.java
-com/missingems/honbako/runtime/AppScript.java
-com/missingems/honbako/runtime/AppWebView.java
+com/missingems/honbako/runtime/AndroidMain.java
 com/missingems/honbako/runtime/Pictures.java
 android/graphics/Bitmap.java
 android/graphics/BitmapFactory.java
 android/graphics/Canvas.java
-android/webkit/HonbakoResourceError.java
 app/cash/quickjs/QuickJs.java
 libcore/net/UriCodec.java
 android/graphics/RectF.java

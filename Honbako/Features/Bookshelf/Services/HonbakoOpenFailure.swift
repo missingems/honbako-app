@@ -7,6 +7,7 @@ struct HonbakoOpenFailure: Equatable, Sendable {
         case personalServerMissing, personalServerSignIn, personalServerUnreachable
         case offline, slow
         case siteCheck
+        case needsBrowser
         case noChapters, chapterRemoved, chapterLocked, languageUnavailable
         case generic
     }
@@ -35,7 +36,7 @@ struct HonbakoOpenFailure: Equatable, Sendable {
     }
 
     enum Signal: Equatable, Sendable {
-        case offline, timedOut, unreachable, notSignedIn, noServer, siteCheck, other
+        case offline, timedOut, unreachable, notSignedIn, noServer, siteCheck, needsBrowser, other
     }
 
     enum SourceFamily: Equatable, Sendable {
@@ -72,7 +73,7 @@ struct HonbakoOpenFailure: Equatable, Sendable {
         self.kind = kind
         recovery = Self.recovery(for: kind, context: context)
         offersRetry = switch kind {
-        case .chapterRemoved, .chapterLocked: false
+        case .chapterRemoved, .chapterLocked, .needsBrowser: false
         default: true
         }
         serverKey = context.serverKey
@@ -110,6 +111,7 @@ struct HonbakoOpenFailure: Equatable, Sendable {
         switch signal {
         case .timedOut: return .slow
         case .siteCheck: return .siteCheck
+        case .needsBrowser: return .needsBrowser
         default: return .generic
         }
     }
@@ -154,7 +156,7 @@ struct HonbakoOpenFailure: Equatable, Sendable {
     static func refusesChapter(_ error: Error) -> Bool {
         switch signal(for: error) {
         case .notSignedIn: return true
-        case .offline, .timedOut, .unreachable, .noServer, .siteCheck: return false
+        case .offline, .timedOut, .unreachable, .noServer, .siteCheck, .needsBrowser: return false
         case .other: break
         }
         guard case .message(let text)? = error as? SourceError else { return false }
@@ -207,7 +209,7 @@ struct HonbakoOpenFailure: Equatable, Sendable {
         case .chapterRemoved: String(localized: "Chapter No Longer Available")
         case .chapterLocked: String(localized: "Chapter Is Locked")
         case .languageUnavailable: String(localized: "Not in Your Language")
-        case .siteCheck, .generic: String(localized: "Couldn’t Open This Book")
+        case .siteCheck, .needsBrowser, .generic: String(localized: "Couldn’t Open This Book")
         }
     }
 
@@ -225,6 +227,7 @@ struct HonbakoOpenFailure: Equatable, Sendable {
         case .chapterLocked: String(localized: "Its source keeps this chapter locked, and it isn’t downloaded.")
         case .languageUnavailable: String(localized: "No chapter in your reading language could be opened.")
         case .siteCheck: String(localized: "This site’s Cloudflare check didn’t pass. Try again, or try another network.")
+        case .needsBrowser: String(localized: "This source only works in a web browser, so Honbako can’t read it.")
         case .generic: String(localized: "Something went wrong. Try again in a moment.")
         }
     }
@@ -242,7 +245,7 @@ enum HonbakoReaderOpeningOutcome {
 extension HonbakoOpenFailure {
     static var ownSignals: [String: Signal] {
         #if HONBAKO_JAVA_EXTENSIONS
-        [JavaExtensionRuntime.cloudflareMessage: .siteCheck]
+        [JavaExtensionRuntime.cloudflareMessage: .siteCheck, JavaExtensionRuntime.needsBrowserMessage: .needsBrowser]
         #else
         [:]
         #endif

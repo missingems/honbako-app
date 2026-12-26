@@ -65,6 +65,32 @@ enum JavaExtensionRuntime {
     }
 
     static func picture(_ picture: JavaExtensionPicture) async throws -> Picture {
+        do { return try await made(picture) } catch {
+            guard let site = challengedSite(in: error), await pictureChecks.mayAsk(site) else { throw error }
+            let userAgent = await UserAgentProvider.shared.getUserAgent()
+            guard await HonbakoCloudflareCheck.pass(url: site, userAgent: userAgent) else {
+                await pictureChecks.wasClosed(site)
+                throw error
+            }
+            if let host = picture.baseURL?.host(), site.host() != host { await checkedHosts.add(site, for: host) }
+            return try await made(picture)
+        }
+    }
+
+    static func challengedSite(in error: any Error) -> URL? {
+        let words = (error as NSError).localizedDescription
+        guard let mark = words.range(of: "HonbakoCloudflareChallenge:") else { return nil }
+        return URL(string: String(words[mark.upperBound...].prefix { !$0.isWhitespace }))
+    }
+
+    private actor PictureChecks {
+        private var closed: [String: Date] = [:]
+        func mayAsk(_ site: URL) -> Bool { closed[site.host() ?? ""].map { Date().timeIntervalSince($0) > 60 } ?? true }
+        func wasClosed(_ site: URL) { closed[site.host() ?? ""] = Date() }
+    }
+    private static let pictureChecks = PictureChecks()
+
+    private static func made(_ picture: JavaExtensionPicture) async throws -> Picture {
         #if DEBUG
         if let pictureStandIn { return try pictureStandIn(picture.request) }
         #endif
@@ -102,12 +128,16 @@ enum JavaExtensionRuntime {
         String(localized: "This site’s Cloudflare check didn’t pass. Try again, or try another network.")
     }
 
+    static var needsBrowserMessage: String {
+        String(localized: "This source only works in a web browser, so Honbako can’t read it.")
+    }
+
     private static let deniedMessage = String(localized: "This extension tried to do something Honbako doesn’t allow, so the request was stopped.")
     private static let timeoutMessage = String(localized: "The extension took too long to answer. Try again.")
     private static let sandboxMessage = String(localized: "Extensions can’t run safely in this version of Honbako. Update Honbako and try again.")
 
     static func isOwnMessage(_ text: String) -> Bool {
-        [cloudflareMessage, deniedMessage, timeoutMessage, sandboxMessage, JavaExtensionPolicy.changedFileMessage,
+        [cloudflareMessage, needsBrowserMessage, deniedMessage, timeoutMessage, sandboxMessage, JavaExtensionPolicy.changedFileMessage,
          JavaExtensionConfig.blockedExtensionMessage, JavaExtensionConfig.blockedSourceMessage,
          unavailableMessage].contains(text)
     }
@@ -125,6 +155,9 @@ enum JavaExtensionRuntime {
         }
         if errorType == timeoutType {
             return .message(timeoutMessage)
+        }
+        if error?.contains("This extension needs a web browser") == true {
+            return .message(needsBrowserMessage)
         }
         if errorType == "sandboxUnavailable" {
             return .message(sandboxMessage)

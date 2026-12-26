@@ -30,7 +30,6 @@ NS_SWIFT_NAME(JavaImagePayload)
 
 NS_SWIFT_NAME(JavaExtensionHosting)
 @protocol HBJavaExtensionHost <NSObject>
-- (nullable NSString *)answer:(NSString *)requestJSON NS_SWIFT_NAME(answer(_:));
 - (nullable NSData *)pixelsOfPicture:(NSData *)picture sample:(NSInteger)sample NS_SWIFT_NAME(pixels(ofPicture:sample:));
 - (nullable NSData *)pictureFromPixels:(NSData *)pixels width:(NSInteger)width height:(NSInteger)height
                                 opaque:(BOOL)opaque png:(BOOL)png quality:(NSInteger)quality

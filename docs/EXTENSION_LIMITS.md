@@ -27,24 +27,14 @@ fallback: extensions run on the device or not at all.
 
 ## What the app does for extensions
 
-Java on the device has no web view, JavaScript engine or graphics, so the
-bridge asks the app (`AppHost.java`, answered by `JavaExtensionHost.swift`).
-Nothing else can be asked, and extension code can't reach `AppHost` by name.
+Java on the device has no graphics, so the bridge asks the app to read and
+write pictures (`AppHost.java`, answered by `JavaExtensionHost.swift` with
+ImageIO, up to 20 million pixels). Nothing else can be asked, and extension code
+can't reach `AppHost` by name. Boxes and lines of text can be drawn into a
+picture, with a font the extension brings; text isn't broken into lines.
 
-| What | How it is held |
-| --- | --- |
-| Web pages (`AppWebView.java`, `JavaExtensionWebPage.swift`) | WebKit, in a page nobody sees. It starts empty: no cookies or storage of the app's or of another extension's, only the cookies this extension already has for the site, and those it gets go back to it. `http` and `https` only, not this device, the local network or a blocklisted site, for the page and everything in it. Closed when the request ends; at most eight pages and scripts open at once. |
-| Scripts (`AppScript.java`, `JavaExtensionScript.swift`) | JavaScriptCore with the language alone: no page, network or files. A minute for each script. One that runs on can't be stopped; after two of those no more are started until the app is. |
-| Pictures (`Pictures.java`) | ImageIO, up to 20 million pixels. Boxes and lines of text can be drawn into one, with a font the extension brings; text isn't broken into lines. |
-
-**A site's check for people is the reader's to answer.** Some extensions load
-the check (Cloudflare Turnstile and the like) in a hidden page and hope it
-passes. Hidden pages refuse to load those checks, the request ends as a
-Cloudflare check does, and the app shows the reader the site
-(`HonbakoCloudflareCheck`).
-
-iOS doesn't let an app answer a page's own requests. `shouldInterceptRequest`
-hears of requests made by scripts, and what it returns is ignored.
+There is no web view and no JavaScript engine for extensions. One that asks for
+either fails, and the app says the source only works in a web browser.
 
 A page picture whose address has a note after `#` is fetched by the extension
 (`JavaExtensionPicture`), since many sites send pages scrambled. After six in
@@ -52,11 +42,6 @@ a row that it leaves unchanged, others with that kind of note come straight
 from the site.
 
 ## What is not limited
-
-- **Names that lead home.** A hidden web page is held to addresses by name. A
-  public name that resolves to an address on the local network is refused for
-  the extension's own requests and not for what a page loads. WebKit doesn't
-  say where a name leads.
 
 - **Which public sites an extension talks to.** It is not held to the sites it
   declares. Extensions call API, image and login hosts that differ from their
@@ -88,9 +73,7 @@ from the site.
 - Extensions that read or write shared storage outside their own folder
   (local-folder sources, downloads to external storage).
 - Extensions that load code at run time (a class loader of their own, a
-  native library) or evaluate JavaScript through `javax.script`.
-- On a host without the app, such as the tests: extensions that need a web
-  page or a script.
+  native library), need a web page, or evaluate JavaScript.
 - Extensions that set a `java.*` or similar system property, or call
   `System.getProperties()`: the call throws `SecurityException`.
 - Very slow sites or very large chapter lists that need more than 90 seconds

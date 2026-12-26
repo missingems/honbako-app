@@ -1,12 +1,14 @@
 #if HONBAKO_APP
 import Foundation
+import ImageIO
 import Nuke
 
 struct JavaExtensionPicture: Sendable {
     let request: JavaBridgeRequest
     let baseURL: URL?
     let urgency: @Sendable () -> HonbakoSourceUrgency
-    let onAnswer: @Sendable (_ asSent: Bool) async -> Void
+    var triesSiteFirst = false
+    let onAnswer: @Sendable (JavaExtensionPictureRoutes.Outcome) async -> Void
 
     static func note(on address: String) -> String? {
         guard let mark = address.firstIndex(of: "#") else { return nil }
@@ -30,6 +32,62 @@ struct JavaExtensionPicture: Sendable {
 
     static func of(_ request: URLRequest) -> Self? {
         (URLProtocol.property(forKey: key, in: request) as? Box)?.picture
+    }
+
+    func carried(by request: URLRequest) -> URLRequest {
+        guard let request = (request as NSURLRequest).mutableCopy() as? NSMutableURLRequest else { return request }
+        request.timeoutInterval = 300
+        URLProtocol.setProperty(Box(self), forKey: Self.key, in: request)
+        return request as URLRequest
+    }
+
+    static func plain(_ request: URLRequest) -> URLRequest {
+        guard let request = (request as NSURLRequest).mutableCopy() as? NSMutableURLRequest else { return request }
+        URLProtocol.removeProperty(forKey: key, in: request)
+        request.timeoutInterval = 60
+        return request as URLRequest
+    }
+
+    enum SiteAnswer {
+        case picture(Data, HTTPURLResponse)
+        case other(Data, HTTPURLResponse)
+        case busy(Data, HTTPURLResponse)
+        case failed(any Error)
+    }
+
+    private static let session: URLSession = {
+        let configuration = URLSessionConfiguration.default
+        configuration.urlCache = nil
+        return URLSession(configuration: configuration, delegate: Redirects.Unsigned(), delegateQueue: nil)
+    }()
+
+    #if DEBUG
+    nonisolated(unsafe) static var sessionStandIn: URLSession?
+    #endif
+
+    static func ask(_ request: URLRequest) async -> SiteAnswer {
+        var session = session
+        #if DEBUG
+        session = sessionStandIn ?? session
+        #endif
+        do {
+            let (data, response) = try await session.data(for: plain(request))
+            guard let response = response as? HTTPURLResponse else { return .failed(URLError(.badServerResponse)) }
+            if response.statusCode == 429 || response.statusCode / 100 == 5 { return .busy(data, response) }
+            return (200..<300).contains(response.statusCode) && isPicture(data) ? .picture(data, response) : .other(data, response)
+        } catch { return .failed(error) }
+    }
+
+    static func isPicture(_ data: Data) -> Bool {
+        guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
+              let traits = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = traits[kCGImagePropertyPixelWidth] as? Int, let height = traits[kCGImagePropertyPixelHeight] as? Int else { return false }
+        return width > 1 || height > 1
+    }
+
+    static func isWorthAsking(after error: any Error) -> Bool {
+        guard !Task.isCancelled else { return false }
+        return ![.cancelled, .notConnectedToInternet, .networkConnectionLost, .timedOut, .dataNotAllowed].contains((error as? URLError)?.code)
     }
 
     static let since: Date = {
@@ -70,6 +128,35 @@ struct JavaExtensionPictureHabits {
     }
 }
 
+struct JavaExtensionPictureRoutes {
+    enum Route { case unproven, site, `extension` }
+    enum Outcome { case site, `extension`, nowhere }
+
+    static let enough = 3
+    static let refusals = 2
+    static let hopeless = 6
+    static let pause: TimeInterval = 60
+    private var counts: [String: (site: Int, extension: Int, nowhere: Int, last: Date)] = [:]
+
+    subscript(host: String) -> Route { self[host, .now] }
+    subscript(host: String, now: Date) -> Route {
+        guard let count = counts[host] else { return .unproven }
+        if count.extension >= Self.refusals { return .extension }
+        return count.site >= Self.enough || (count.nowhere >= Self.hopeless && now.timeIntervalSince(count.last) < Self.pause) ? .site : .unproven
+    }
+
+    mutating func note(_ host: String, _ outcome: Outcome) {
+        var count = counts[host] ?? (0, 0, 0, .now)
+        switch outcome {
+        case .site: count.site += 1; count.nowhere = 0
+        case .extension: count.extension += 1; count.nowhere = 0
+        case .nowhere: count.nowhere += 1
+        }
+        count.last = .now
+        counts[host] = count
+    }
+}
+
 final class JavaExtensionPictureProtocol: URLProtocol, @unchecked Sendable {
     private var work: Task<Void, Never>?
 
@@ -88,19 +175,43 @@ final class JavaExtensionPictureProtocol: URLProtocol, @unchecked Sendable {
             return
         }
         let answer = Answer(loader: self, thread: .current, mode: RunLoop.current.currentMode ?? .default)
+        let asked = request
         work = Task {
             do {
+                if picture.triesSiteFirst {
+                    let site = await JavaExtensionPicture.ask(asked)
+                    try Task.checkCancellation()
+                    switch site {
+                    case .picture(let data, let response):
+                        await picture.onAnswer(.site)
+                        answer.give(data, as: response)
+                        return
+                    case .busy(let data, let response):
+                        answer.give(data, as: response)
+                        return
+                    case .failed(let error) where !JavaExtensionPicture.isWorthAsking(after: error):
+                        throw error
+                    case .other, .failed:
+                        let made = try? await JavaExtensionRuntime.picture(picture)
+                        try Task.checkCancellation()
+                        if let made, JavaExtensionPicture.isPicture(made.data) {
+                            await picture.onAnswer(.extension)
+                            answer.give(made, at: url)
+                            return
+                        }
+                        await picture.onAnswer(.nowhere)
+                        if case .other(let data, let response) = site {
+                            answer.give(data, as: response)
+                        } else if case .failed(let error) = site {
+                            throw error
+                        }
+                        return
+                    }
+                }
                 let made = try await JavaExtensionRuntime.picture(picture)
                 try Task.checkCancellation()
-                await picture.onAnswer(made.asSent)
-                answer.give {
-                    let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: [
-                        "Content-Type": made.mediaType, "Content-Length": String(made.data.count)
-                    ])!
-                    $0.client?.urlProtocol($0, didReceive: response, cacheStoragePolicy: .notAllowed)
-                    $0.client?.urlProtocol($0, didLoad: made.data)
-                    $0.client?.urlProtocolDidFinishLoading($0)
-                }
+                await picture.onAnswer(made.asSent ? .site : .extension)
+                answer.give(made, at: url)
             } catch {
                 guard !Task.isCancelled else { return }
                 answer.give { $0.client?.urlProtocol($0, didFailWithError: error) }
@@ -128,6 +239,20 @@ final class JavaExtensionPictureProtocol: URLProtocol, @unchecked Sendable {
         func give(_ body: @escaping (JavaExtensionPictureProtocol) -> Void) {
             self.body = body
             perform(#selector(run), on: thread, with: nil, waitUntilDone: false, modes: [mode.rawValue])
+        }
+
+        func give(_ data: Data, as response: HTTPURLResponse) {
+            give {
+                $0.client?.urlProtocol($0, didReceive: response, cacheStoragePolicy: .notAllowed)
+                $0.client?.urlProtocol($0, didLoad: data)
+                $0.client?.urlProtocolDidFinishLoading($0)
+            }
+        }
+
+        func give(_ made: JavaExtensionRuntime.Picture, at url: URL) {
+            give(made.data, as: HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: [
+                "Content-Type": made.mediaType, "Content-Length": String(made.data.count)
+            ])!)
         }
 
         @objc private func run() {

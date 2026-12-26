@@ -63,9 +63,9 @@ of the code is built.
 6. `JavaExtensionUpdates` asks the reader's own repositories for newer versions
    once a day. It tells the reader, and installs nothing until they ask.
 
-Java here has no web view, script engine or graphics. An extension that needs one
-asks the app (`JavaExtensionHost`), which answers with WebKit, JavaScriptCore or
-ImageIO.
+Java here has no graphics, so an extension that reworks a picture asks the app
+(`JavaExtensionHost`), which answers with ImageIO. It has no web view or script
+engine, and an extension that needs one says so.
 
 ### Its limits
 

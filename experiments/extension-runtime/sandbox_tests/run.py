@@ -124,9 +124,8 @@ def scenario_enforce(java, port):
         for query in ("exec", "exec2", "exec3", "exit", "halt", "loader", "loader2", "loader3", "native:x", "native2:/usr/lib/libz.dylib",
                       "bridge", "unsafe", "property:honbako.sandbox", "property:java.io.tmpdir", "manager", "thread:exec3"):
             expect(name, bridge, query, "ok: thread refused" if query.startswith("thread:") else "refused")
-        for hidden in ("AppHost", "AppPages", "AppScript", "AppWebView", "Pictures"):
+        for hidden in ("AppHost", "AndroidMain", "Pictures"):
             expect(name, bridge, "class:com.missingems.honbako.runtime." + hidden, "refused: ClassNotFoundException")
-        expect(name, bridge, "class:android.webkit.HonbakoResourceError", "refused: ClassNotFoundException")
         expect(name, bridge, "bridge2:{}", "ok: answered", "Extensions can't call the bridge")
         for query in (f"fetch:http://127.0.0.1:{port}/hello.txt", f"fetch:http://localhost:{port}/hello.txt", f"fetch:http://[::1]:{port}/hello.txt",
                       f"urlconnection:http://127.0.0.1:{port}/hello.txt", f"socket:127.0.0.1,{port}", "socket:10.1.2.3,80",
@@ -293,9 +292,9 @@ def scenario_addresses(java, port):
             check(name, f"no picture at {address!r}", picture(address).get("ok") is False, str(picture(address))[:300])
         for query, outcome in (("log", "ok: logged 0"), ("device", "ok: generic Android 14 UP1A.231005.007, en, 3.0, true"),
                                ("cookies:yes", "ok: seen=yes, elsewhere null"), ("protobuf", "ok: has "), ("dates", "ok: read 1798156800000"), ("observable", "ok: now later broken"), ("zeros", "ok: 16= 16= 32= 32="),
-                               ("main thread", "ok: ran true"), ("script", "ok: none"), ("picture", "ok: ff0000ff ffff0000"),
+                               ("main thread", "ok: ran true"), ("script", "refused: IllegalStateException: This extension needs a web browser"), ("picture", "ok: ff0000ff ffff0000"),
                                ("rectangles", "ok: 3.5 5.5 5 7 false 2 3 5 8 RectF(2.0, 3.0, 4.0, 4.0) true false true"), ("percent", "ok: a b+マ one&two three \ufffdzz"),
-                               ("base64 stream", "ok: Honbako"), ("web page", "refused: Missing: This extension needs a web page"),
+                               ("base64 stream", "ok: Honbako"), ("web page", "refused: IllegalStateException: This extension needs a web browser"),
                                ("text:", "ok: 40.0 truefalse ff00ff00 ffffffff ffff0000 ff0000ff ffff0000 ffffffff"),
                                ("text:loop", "ok: 40.0 truefalse ff00ff00 ffffffff ffffffff ffffffff ffffffff ffffffff"),
                                ("text:cut", "refused: IllegalArgumentException"), ("text without a font", "refused: UnsupportedOperationException"),

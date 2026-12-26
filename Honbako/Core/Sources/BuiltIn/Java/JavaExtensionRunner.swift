@@ -10,6 +10,7 @@ actor JavaExtensionRunner: SourceProvider {
     private var pageHeaders: [String: [String: String]] = [:]
     private var askingHeaders: [String: Task<JavaBridge.ImageRequest, Error>] = [:]
     private var pictureHabits = JavaExtensionPictureHabits()
+    private var pictureRoutes = JavaExtensionPictureRoutes()
     private let notes: JavaExtensionNotes
     private lazy var keptHeaders = JavaExtensionPageHeaders(file: HonbakoKeptPageLists.headersFile(
         sourceKey: sourceKey, version: packageSHA256 ?? packageURL?.absoluteString ?? ""))
@@ -127,7 +128,26 @@ actor JavaExtensionRunner: SourceProvider {
         if JavaExtensionConfigStore.shared.current.blocksSite(request.url) {
             throw SourceError.message(JavaExtensionConfig.blockedSourceMessage)
         }
-        return request
+        return routed(request, context: context)
+    }
+
+    private func routed(_ plain: URLRequest, context: PageContext?) -> URLRequest {
+        guard JavaExtensionRuntime.makesPictures, JavaExtensionPicture.of(plain) == nil,
+              let context, let index = context[Self.indexKey].flatMap(Int.init),
+              let address = plain.url?.absoluteString, address.hasPrefix("http"), let host = Self.imageHost(address) else { return plain }
+        let route = pictureRoutes[host]
+        guard route != .site else { return plain }
+        var request = request("image")
+        let given = context[Self.imageKey] ?? ""
+        request.page = .init(index: index, url: context[Self.pageKey] ?? "", imageUrl: given.hasPrefix("http") ? given : address)
+        return JavaExtensionPicture(request: request, baseURL: baseURL, urgency: JavaExtensionRuntime.urgency(of: "image"),
+                                    triesSiteFirst: route == .unproven) { [weak self] outcome in
+            if route == .unproven { await self?.learn(host, outcome) }
+        }.carried(by: plain)
+    }
+
+    private func learn(_ host: String, _ outcome: JavaExtensionPictureRoutes.Outcome) {
+        pictureRoutes.note(host, outcome)
     }
 
     private func imageRequest(url: String, context: PageContext?) async throws -> URLRequest {
@@ -171,8 +191,8 @@ actor JavaExtensionRunner: SourceProvider {
         JavaExtensionPicture.forgetIfKeptBefore(address)
         var request = request("image")
         request.page = .init(index: index, url: page, imageUrl: address)
-        return JavaExtensionPicture(request: request, baseURL: baseURL, urgency: JavaExtensionRuntime.urgency(of: "image")) { [weak self] asSent in
-            await self?.learn(address, asSent: asSent)
+        return JavaExtensionPicture(request: request, baseURL: baseURL, urgency: JavaExtensionRuntime.urgency(of: "image")) { [weak self] outcome in
+            await self?.learn(address, asSent: outcome == .site)
         }.urlRequest(for: address)
     }
 
