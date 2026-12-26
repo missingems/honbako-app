@@ -42,13 +42,12 @@ struct HonbakoGridContentView: View, Equatable {
         GeometryReader { geometry in
             let layout = HonbakoVolumeGridLayout(geometry: geometry, accessibilitySize: dynamicTypeSize.isAccessibilitySize)
             let columns = layout.gridItems
-            let room = max(0, geometry.size.height + geometry.safeAreaInsets.bottom - 44 - HonbakoGridTitleRow.room)
+            let room = max(0, geometry.size.height + geometry.safeAreaInsets.bottom - 44)
             let _ = lookahead.show(shown, columns: columns.count, screenful: layout.screenful(height: geometry.size.height),
                                    isOnTop: isOnTop && opening.isAtRest)
             ScrollViewReader { scroll in
                 ScrollView {
                     VStack(spacing: 0) {
-                        HonbakoGridTitleRow()
                         ZStack(alignment: .top) {
                             if isResolvingLibrary {
                                 HonbakoLibraryLoadingView(outline: memory.outline, columns: columns, availableSize: geometry.size)

@@ -66,7 +66,7 @@ struct HonbakoMainView: View {
                     importBooks: importBooks, openBook: openBook, scrollToTop: tabs.libraryResets, isOnTop: showsShelf)
                     .equatable()
                     .environment(\.honbakoBookTagging, tagging)
-                    .environment(\.honbakoGridTitle, .init(header: header, grid: .shelf, title: shelfTitle))
+                    .environment(\.honbakoGridPlace, .init(header: header, grid: .shelf))
                     .honbakoCoverTint(of: contents.tintBooks(tag: selectedTag), isActive: browsed == nil && contents.loadState == .loaded,
                                       asksForCovers: true, into: $tint)
                     .opacity(showsShelf ? 1 : 0)
@@ -76,7 +76,7 @@ struct HonbakoMainView: View {
                     HonbakoSourceBrowseView(model: browsed, opening: opening, insertion: insertion, tint: $tint,
                         showsOptions: $filtersSource, isOnTop: !showsResults, savedIDs: savedIDs, add: { await store.add(book: $0) },
                         openBook: openBook, importBooks: { importPlace = $0 })
-                        .environment(\.honbakoGridTitle, .init(header: header, grid: .source(browsed.source.key), title: home.title(of: browsed.source)))
+                        .environment(\.honbakoGridPlace, .init(header: header, grid: .source(browsed.source.key)))
                         .id(browsed.source.key)
                         .opacity(showsResults ? 0 : 1)
                         .allowsHitTesting(!showsResults)
@@ -90,30 +90,21 @@ struct HonbakoMainView: View {
                             resumesSearch = store.isSearching
                             openBook(book, source)
                         }, importBooks: { importPlace = $0 })
-                        .environment(\.honbakoGridTitle, .init(header: header, grid: .results, title: highlightedChip.gridTitle))
+                        .environment(\.honbakoGridPlace, .init(header: header, grid: .results))
                         .transition(.opacity)
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: browsed?.source.key)
             .animation(.easeInOut(duration: 0.2), value: showsResults)
             .honbakoSafeAreaBar(edge: .top) {
-                Color(.systemBackground).opacity(0.011)
-                    .frame(height: header.pinnedHeight).allowsHitTesting(false).accessibilityHidden(true)
-            }
-            .overlay(alignment: .top) {
-                HonbakoHomeHeaderBar(header: header) {
-                    if searchesInRow {
-                        HonbakoDuoSearchField(query: $search.query, wantsKeyboard: search.requestsKeyboard)
-                            .frame(height: max(50, header.titleHeight), alignment: .top)
-                    }
+                HonbakoHomeHeaderBar(header: header, grid: shown,
+                                     title: hasTabsInBar ? (highlightedChip.gridTitle, (screen.width - 340) / 2 - 32) : nil) {
                     if chips.count > 1 {
                         HonbakoHomeChipsBar(chips: chips, selectionID: highlightedChipID, select: select)
                             .equatable()
                     }
                 }
             }
-            .onChange(of: shown, initial: true) { withAnimation(.easeInOut(duration: 0.2)) { header.show(shown) } }
-            .onChange(of: searchesInRow, initial: true) { header.hasTitle = !searchesInRow }
             .background {
                 HonbakoTintedBackground(tint: tint)
                     .onGeometryChange(for: CGSize.self) { proxy in
@@ -121,12 +112,14 @@ struct HonbakoMainView: View {
                                height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom)
                     } action: { screen = $0 }
             }
-            .navigationTitle(Text(verbatim: barNamesGrid ? highlightedChip.gridTitle : ""))
-            .toolbarTitleDisplayMode(.inline)
+            .navigationTitle(Text(verbatim: searchesInRow ? "" : highlightedChip.gridTitle))
+            .toolbarTitleDisplayMode(searchesInRow ? .inline : .inlineLarge)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .toolbar {
-                if barNamesGrid, !searchesInRow {
-                    ToolbarItem(placement: .principal) { HonbakoBarTitle(header: header, title: highlightedChip.gridTitle) }
+                if searchesInRow {
+                    ToolbarItem(placement: .principal) {
+                        HonbakoDuoSearchField(query: $search.query, wantsKeyboard: search.requestsKeyboard)
+                    }
                 }
                 if !searchesInRow {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -159,10 +152,7 @@ struct HonbakoMainView: View {
     }
 
     private static let hasOwnSearchField = HonbakoDeviceModel.isPhoneDuo || !HonbakoSystemLooks.hasGlass
-    private var barNamesGrid: Bool {
-        guard UIDevice.current.userInterfaceIdiom == .phone else { return false }
-        return !HonbakoDeviceModel.isPhoneDuo || (widthClass == .regular && screen.height > screen.width)
-    }
+    private var hasTabsInBar: Bool { UIDevice.current.userInterfaceIdiom == .pad && widthClass == .regular }
     private var searchesInRow: Bool { Self.hasOwnSearchField && search.isPresented }
     private var searchQuery: String { search.query.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var showsResults: Bool { search.isPresented && !searchQuery.isEmpty }

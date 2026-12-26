@@ -42,7 +42,6 @@ struct HonbakoLibrarySearchView: View {
                                    screenful: layout.screenful(height: geometry.size.height), isOnTop: opening.isAtRest)
             ScrollView {
                 VStack(spacing: 0) {
-                    HonbakoGridTitleRow()
                     LazyVStack(spacing: 16) {
                         LazyVGrid(columns: layout.gridItems, alignment: .leading, spacing: HonbakoVolumeGridLayout.rowSpacing) {
                             if !own.isEmpty {

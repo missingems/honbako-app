@@ -128,7 +128,6 @@ struct HonbakoSourceBrowseView: View {
                                    isOnTop: isOnTop && opening.isAtRest)
             ScrollView {
                 VStack(spacing: 0) {
-                    HonbakoGridTitleRow()
                     LazyVStack(spacing: 0) {
                         LazyVGrid(columns: layout.gridItems, spacing: HonbakoVolumeGridLayout.rowSpacing) {
                             ForEach(model.books) { book in
