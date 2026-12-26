@@ -1,7 +1,9 @@
 import SwiftUI
 
 struct HonbakoOpenSourceLicensesView: View {
-    static var isAvailable: Bool { runtimeLicenses != nil }
+    static func text(_ name: String) -> URL? {
+        Bundle.main.url(forResource: name, withExtension: nil, subdirectory: "Licenses")
+    }
 
     private static var runtimeLicenses: URL? {
         Bundle.main.url(forResource: "JavaRuntimeLicenses", withExtension: nil)
@@ -14,6 +16,14 @@ struct HonbakoOpenSourceLicensesView: View {
     var body: some View {
         List {
             Group {
+                Section("Honbako") {
+                    file("GNU General Public License", Self.text("LICENSE"))
+                    file("Additional Permission", Self.text("ADDITIONAL-PERMISSION.md"))
+                    Link(destination: HonbakoLinks.sourceCode) { Text("Source Code and Credits") }
+                }
+                Section("App Libraries") {
+                    file("Swift Packages", Self.text("THIRD-PARTY-LICENSES.txt"))
+                }
                 if let folder = Self.runtimeLicenses {
                     Section {
                         row("Extension Libraries", folder.appending(path: "extension-libraries"))
@@ -41,6 +51,11 @@ struct HonbakoOpenSourceLicensesView: View {
         .honbakoPaperListBackground()
         .navigationTitle("Open-Source Licenses")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder
+    private func file(_ title: LocalizedStringKey, _ file: URL?) -> some View {
+        if let file { NavigationLink(title) { HonbakoLicenseTextView(file: file) } }
     }
 
     @ViewBuilder

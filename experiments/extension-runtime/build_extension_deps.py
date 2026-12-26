@@ -19,7 +19,7 @@ keep_packages = {
     'net/dongliu/apk/parser/struct/resource', 'net/dongliu/apk/parser/struct/xml', 'net/dongliu/apk/parser/utils',
     'net/dongliu/apk/parser/utils/xml'}
 drop = ['kotlin/reflect/jvm/internal/', 'eu/kanade/tachiyomi/network/NetworkHelper', 'eu/kanade/tachiyomi/network/interceptor/CloudflareInterceptor',
-        'android/os/SystemClock.class', 'okhttp3/zstd/', 'okhttp3/brotli/Brotli.class', 'META-INF/versions/']
+        'android/util/Log.class', 'android/util/Log$', 'android/os/SystemClock.class', 'okhttp3/zstd/', 'okhttp3/brotli/Brotli.class', 'META-INF/versions/']
 n, seen = 0, set()
 with tempfile.TemporaryDirectory() as scratch:
     staged = os.path.join(scratch, 'staged.jar')

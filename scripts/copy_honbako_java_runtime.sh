@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
 dest="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}"
+mkdir -p "$dest/Licenses"
+for text in LICENSE ADDITIONAL-PERMISSION.md THIRD-PARTY-LICENSES.txt; do
+    cp "${SRCROOT}/$text" "$dest/Licenses/$text"
+done
 rm -rf "$dest/lib/lib" "$dest/lib/conf"
 rmdir "$dest/lib" 2>/dev/null || true
 if [ "${HONBAKO_JAVA_ON_DEVICE:-${HONBAKO_JAVA_EXTENSIONS:-NO}}" != YES ] || [ "${PLATFORM_NAME}" != iphoneos ]; then

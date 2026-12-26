@@ -154,23 +154,26 @@ experiments/extension-runtime/notices:
   BSD-2-Clause  apk-parser
 
 Not established:
-  - android.util.Log in Suwayomi-Server's compatibility layer looks decompiled
-    and has no licence header, so where it came from is unknown. Honbako has its
-    own replacement (experiments/extension-runtime/java/android/util/Log.java), which
-    comes first when the app looks for the class, but the original is still in
-    honbako-extension-deps.jar.
   - The android.jar stubs Suwayomi-Server uses are presumed to be Apache-2.0,
     from the Android Open Source Project. Their source repository could not be
     opened to confirm it.
-  - The NOTICE files of Kotlin, OkHttp, Koin and dex2jar, if they have any, have
-    not been collected.
+
+kotlinx.datetime, OkHttp, Okio, Koin, RxJava 1 and the QuickJS bindings had no
+NOTICE file in their repositories when looked for on 26 December 2026. Kotlin,
+kotlinx.coroutines, kotlinx.serialization and dex2jar have one, and it is copied.
 
 The Java files in this repository that sit in other projects' packages
 (android.*, app.cash.quickjs, eu.kanade.tachiyomi.*, libcore.*, okhttp3.*,
 suwayomi.*, xyz.nulldev.*) were added by Honbako to stand in for classes with
 those names. The package names are needed for extensions to find them. They carry
-no other project's copyright notice, and have not been compared line by line with
-the originals.
+no other project's copyright notice.
+
+On 26 December 2026 the compiled methods of these classes were compared with those
+of the same classes in Suwayomi-Server 2.4.2366. Of 5,096 instructions in methods of
+eight or more, 59 (1.2%) are in the five methods that nearly match one there:
+Canvas.drawText, Rect.set, Paint.setARGB, Paint.getFontMetrics and
+Paint.getFontMetricsInt, which have two to ten lines each. They were not compared
+with the source of the Android Open Source Project.
 
 
 NOT COVERED BY THE LICENCE
