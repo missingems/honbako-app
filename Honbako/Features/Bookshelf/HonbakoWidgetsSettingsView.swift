@@ -49,6 +49,7 @@ struct HonbakoWidgetsSettingsView: View {
         }
         .honbakoPaperListBackground()
         .navigationTitle("Widgets")
+        .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showingPro) { HonbakoProView(feature: .widgets) }
         .task {
             await HonbakoWidgetPublisher.shared.publish()

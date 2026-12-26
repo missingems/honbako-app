@@ -10,6 +10,7 @@ struct HonbakoSourcesView: View {
     @State private var columns = NavigationSplitViewVisibility.all
     @State private var narrowColumn = NavigationSplitViewColumn.sidebar
     @State private var isSnug = false
+    @State private var pageWidth: CGFloat = 0
     @State private var proPresented = false
     @Environment(\.horizontalSizeClass) private var widthClass
     @ObservedObject private var pro = HonbakoProStore.shared
@@ -19,24 +20,34 @@ struct HonbakoSourcesView: View {
     #endif
 
     private var isWide: Bool { widthClass == .regular }
+    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
     private var page: Page { chosen ?? .reading }
 
     var body: some View {
-        split
+        Group {
+            if isWide, isPad { besideEachOther } else { split }
+        }
             .onGeometryChange(for: Bool.self) { $0.size.width < 760 } action: { isSnug = $0 }
             .background { HonbakoPaperBackground().ignoresSafeArea() }
-        .sheet(isPresented: $proPresented) { HonbakoProView(feature: nil) }
-        .onChange(of: automation.pendingApprovals.map(\.id)) { _, waiting in
-            if isWide, case .approval(let id) = chosen, !waiting.contains(id) { chosen = nil }
+            .sheet(isPresented: $proPresented) { HonbakoProView(feature: nil) }
+            .onChange(of: automation.pendingApprovals.map(\.id)) { _, waiting in
+                if isWide, case .approval(let id) = chosen, !waiting.contains(id) { chosen = nil }
+            }
+            .honbakoTint()
+    }
+
+    private var besideEachOther: some View {
+        HStack(spacing: 0) {
+            list.frame(width: 310)
+            NavigationStack { detail }.id(page)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
+                .contentMargins(.horizontal, pageWidth > 720 ? (pageWidth - 680) / 2 : nil, for: .scrollContent)
         }
-        .honbakoTint()
     }
 
     private var split: some View {
         NavigationSplitView(columnVisibility: $columns, preferredCompactColumn: $narrowColumn) {
-            List(selection: Binding(get: { isWide ? page : chosen }, set: { chosen = $0 })) { places }
-                .listStyle(.insetGrouped)
-                .honbakoPaperListBackground()
+            list
                 .navigationTitle("Settings")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar(removing: .sidebarToggle)
@@ -46,6 +57,35 @@ struct HonbakoSourcesView: View {
                 .navigationSplitViewColumnWidth(min: 340, ideal: isSnug ? 400 : 560)
         }
         .navigationSplitViewStyle(.balanced)
+    }
+
+    @ViewBuilder private var list: some View {
+        let places = List(selection: Binding(get: { isWide ? page : chosen }, set: { chosen = $0 })) { places }
+        if isWide {
+            places
+                .listStyle(.sidebar)
+                .listSectionSpacing(.compact)
+                .scrollContentBackground(.hidden)
+                .background {
+                    HonbakoPaperBackground().overlay(Color.primary.opacity(0.04))
+                        .overlay(alignment: .trailing) { Color.primary.opacity(0.1).frame(width: 1) }
+                        .ignoresSafeArea()
+                }
+        } else {
+            places
+                .listStyle(.insetGrouped)
+                .honbakoPaperListBackground()
+        }
+    }
+
+    @ViewBuilder private func rowBackground(isChosen: Bool = false) -> some View {
+        if !isWide {
+            HonbakoPaperBackground(surface: .card)
+        } else if isChosen {
+            RoundedRectangle(cornerRadius: isPad ? 24 : 12, style: .continuous).fill(.tint).opacity(0.16)
+        } else {
+            Color.clear
+        }
     }
 
     @ViewBuilder private var places: some View {
@@ -100,18 +140,23 @@ struct HonbakoSourcesView: View {
             Button { proPresented = true } label: {
                 Label(pro.hasActiveSubscription ? "Manage Subscription" : "Honbako Pro", systemImage: "star.circle")
             }
-            .listRowBackground(HonbakoPaperBackground(surface: .card))
+            .listRowBackground(rowBackground())
+            .listRowSeparator(isWide ? .hidden : .automatic)
             place(.about) { Label("About", systemImage: "info.circle") }
                 .accessibilityIdentifier("Honbako.Settings.About")
         }
     }
 
     private func place(_ place: Page, @ViewBuilder label: () -> some View) -> some View {
-        NavigationLink(value: place, label: label)
-            .listRowBackground(ZStack {
-                HonbakoPaperBackground(surface: .card)
-                if isWide, page == place { Rectangle().fill(.tint).opacity(0.16) }
-            })
+        Group {
+            if isWide, isPad {
+                label().tag(place).accessibilityAddTraits(.isButton)
+            } else {
+                NavigationLink(value: place, label: label)
+            }
+        }
+        .listRowBackground(rowBackground(isChosen: page == place))
+        .listRowSeparator(isWide ? .hidden : .automatic)
     }
 
     @ViewBuilder private var detail: some View {
