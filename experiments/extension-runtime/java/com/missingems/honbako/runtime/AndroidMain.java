@@ -8,7 +8,14 @@ public final class AndroidMain {
 
     private AndroidMain() {}
 
-    public static IllegalStateException noBrowser() { return new IllegalStateException("This extension needs a web browser"); }
+    private static final String NO_BROWSER = "This extension needs a web browser";
+    public static IllegalStateException noBrowser() { return new IllegalStateException(NO_BROWSER); }
+    static boolean isNoBrowser(Throwable error) {
+        int depth = 0;
+        for (Throwable cause = error; cause != null && depth++ < 32; cause = cause.getCause())
+            if (cause instanceof IllegalStateException && NO_BROWSER.equals(cause.getMessage())) return true;
+        return false;
+    }
 
     static synchronized void start() {
         if (started) return;

@@ -22,7 +22,6 @@ import UIKit
         #expect((try ask(["op": "run", "id": id, "source": "nothing.here"])["error"] as? String)?.contains("nothing") == true)
         _ = try ask(["op": "close", "id": id])
         #expect(try ask(["op": "run", "id": id, "source": "1"])["error"] != nil)
-        #expect(try ask(["op": "page.open"])["error"] != nil)
     }
 
     @Test("A script has no page, network, files or timers", arguments: ["window", "document", "fetch", "XMLHttpRequest", "WebSocket", "localStorage", "require", "process", "setTimeout"])
@@ -50,6 +49,94 @@ import UIKit
             #expect(HonbakoOpenFailure.signal(for: failure) == .needsBrowser)
         }
     }
+
+    #if HONBAKO_JAVA_WEB
+    @Test("Hidden pages stay off this device, the local network and refused sites", arguments: [
+        ("https://localhost/", true), ("http://127.0.0.1:8080/", true), ("http://192.168.1.1/", true), ("http://10.0.0.2/", true),
+        ("http://172.20.0.1/", true), ("http://[::1]/", true), ("https://printer.local/", true), ("http://nas/", true), ("http://router:8080/", true),
+        ("file:///etc/hosts", true), ("tel:123", true), ("itms-apps://apps.apple.com/", true), ("https://refused.example/", true),
+        ("https://www.refused.example/a", true), ("https://site.example/", false), ("https://notrefused.example/", false)
+    ])
+    func whereAPageMayGo(address: String, refused: Bool) throws {
+        #expect(JavaExtensionWebPage.refuses(try #require(URL(string: address)), blockedSites: ["refused.example"]) == refused)
+    }
+
+    @Test("A site's check for people is known by its header", arguments: [
+        ("cf-mitigated", "challenge", true), ("X-Amzn-Waf-Action", "captcha", true), ("x-amzn-waf-action", "challenge", true),
+        ("x-amzn-waf-action", "block", false), ("Server", "cloudflare", false)
+    ])
+    func checks(header: String, value: String, isCheck: Bool) throws {
+        let url = try #require(URL(string: "https://site.example/"))
+        let response = try #require(HTTPURLResponse(url: url, statusCode: 403, httpVersion: nil, headerFields: [header: value]))
+        #expect(JavaExtensionWebPage.isCheck(response) == isCheck)
+    }
+
+    private func page(_ html: String, then script: String, until wanted: Set<String> = []) async throws -> (events: [[String: Any]], value: String?) {
+        struct Said: @unchecked Sendable { var events: [[String: Any]] = []; var value: String? }
+        let id = try #require(try ask(["op": "page.open", "blocked": ["refused.example"]])["id"] as? Int)
+        _ = try ask(["op": "page.html", "id": id, "url": "https://site.example/", "html": html])
+        let said = try await Task.detached { [self] in
+            var said = Said(), missing = wanted
+            for _ in 0..<60 {
+                let event = try ask(["op": "page.next", "id": id]), kind = event["event"] as? String ?? ""
+                said.events.append(event)
+                missing.remove(kind)
+                if kind == "finished" { _ = try ask(["op": "page.run", "id": id, "source": script, "number": 7]) }
+                if kind == "result" { said.value = event["value"] as? String }
+                if kind == "none" || (said.value != nil && missing.isEmpty) { break }
+            }
+            return said
+        }.value
+        _ = try ask(["op": "page.close", "id": id])
+        #expect(try ask(["op": "page.next", "id": id])["event"] as? String == "closed")
+        return (said.events, said.value)
+    }
+
+    @Test("A hidden page runs its site's script and can't look around the local network")
+    func pageRuns() async throws {
+        let said = try await page("<title>Site</title><script>window.sum = 40 + 2</script>",
+                                  then: "[sum, typeof RTCPeerConnection, typeof webkitRTCPeerConnection, location.href]")
+        #expect(said.value == #"[42,"undefined","undefined","https:\/\/site.example\/"]"#)
+        #expect(said.events.contains { $0["title"] as? String == "Site" })
+    }
+
+    @Test("A check for people doesn't run in a hidden page, which says that it met one", arguments: [
+        "https://challenges.cloudflare.com/turnstile/v0/api.js", "https://js.hcaptcha.com/1/api.js", "https://www.google.com/recaptcha/api.js",
+        "https://site.example/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1"
+    ])
+    func pageMeetsCheck(script: String) async throws {
+        let said = try await page("<script src=\"\(script)\"></script>", then: "typeof turnstile + typeof hcaptcha + typeof grecaptcha", until: ["check"])
+        #expect(said.value == #""undefinedundefinedundefined""#)
+        #expect(said.events.contains { $0["event"] as? String == "check" })
+    }
+
+    @Test("What an extension asks right after its page waits for that page")
+    func pageComesFirst() async throws {
+        let id = try #require(try ask(["op": "page.open", "blocked": []])["id"] as? Int)
+        _ = try ask(["op": "page.html", "id": id, "url": "https://site.example/", "html": "<p>1</p>", "wait": true])
+        _ = try ask(["op": "page.run", "id": id, "source": "['a', 'b'].map(k => localStorage.getItem(k)).concat(location.host)", "number": 7])
+        let value = try await Task.detached { [self] () -> String? in
+            for _ in 0..<20 {
+                let event = try ask(["op": "page.next", "id": id])
+                if event["event"] as? String == "result" { return event["value"] as? String }
+            }
+            return nil
+        }.value
+        _ = try ask(["op": "page.close", "id": id])
+        #expect(value == #"[null,null,"site.example"]"#)
+    }
+
+    @Test("A hidden page keeps nothing for the next one")
+    func pageForgets() async throws {
+        #expect(try await page("", then: "localStorage.setItem('a', '1'); localStorage.getItem('a')").value == #""1""#)
+        #expect(try await page("", then: "localStorage.getItem('a')").value == "null")
+    }
+    #else
+    @Test("A build without web pages refuses one in words the app knows")
+    func noPage() throws {
+        #expect(try ask(["op": "page.open"])["error"] as? String == "This extension needs a web browser")
+    }
+    #endif
 
     @Test("A picture's pixels come back as they were")
     func pictures() throws {

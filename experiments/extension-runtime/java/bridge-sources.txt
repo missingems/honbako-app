@@ -22,6 +22,8 @@ com/missingems/honbako/runtime/AppHost.java
 com/missingems/honbako/runtime/AppScript.java
 com/missingems/honbako/runtime/AndroidMain.java
 com/missingems/honbako/runtime/BlankPage.java
+com/missingems/honbako/runtime/AppWebView.java
+android/webkit/HonbakoResourceError.java
 com/missingems/honbako/runtime/Pictures.java
 android/graphics/Bitmap.java
 android/graphics/BitmapFactory.java

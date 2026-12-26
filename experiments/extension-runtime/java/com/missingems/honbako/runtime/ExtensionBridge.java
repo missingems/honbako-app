@@ -74,12 +74,22 @@ public final class ExtensionBridge {
 
     private interface Task<T> { T run() throws Throwable; }
 
+    static class Request<T> extends FutureTask<T> {
+        private volatile Throwable reason;
+        Request(Callable<T> task) { super(task); }
+        void end(Throwable reason) { this.reason = reason; cancel(true); }
+    }
+    private static volatile Request<?> current;
+    static Request<?> current() { return current; }
+
+    private static void closeAll() { AppScript.closeAll(); AppWebView.closeAll(); }
+
     private static <T> T inTurn(String input, Task<T> task) throws Throwable {
         if (ExtensionSandbox.requested() && ExtensionSandbox.callingExtension() != null)
             throw new SecurityException("Extensions can't call the bridge");
         if (DEADLINE_MS <= 0) {
             TURN.acquire();
-            try { return task.run(); } finally { AppScript.closeAll(); TURN.release(); }
+            try { return task.run(); } finally { closeAll(); TURN.release(); }
         }
         String path = extensionPath(input);
         boolean converting = path == null;
@@ -91,24 +101,28 @@ public final class ExtensionBridge {
             throw new Overdue("The extension runtime is busy");
         java.util.concurrent.atomic.AtomicBoolean handedOn = new java.util.concurrent.atomic.AtomicBoolean();
         Runnable handOn = () -> { if (handedOn.compareAndSet(false, true)) TURN.release(); };
-        CompletableFuture<Void> ended = new CompletableFuture<>();
-        Future<T> running;
-        try {
-            running = WORKERS.submit(() -> {
-                try { return task.run(); }
-                catch (Exception | Error failure) { throw failure; }
-                catch (Throwable failure) { throw new ExecutionException(failure); }
-                finally { if (!handedOn.get()) AppScript.closeAll(); handOn.run(); ended.complete(null); }
-            });
-        } catch (Throwable failure) { handOn.run(); throw failure; }
+        CompletableFuture<Void> over = new CompletableFuture<>();
+        Request<T> running = new Request<>(() -> {
+            try { return task.run(); }
+            catch (Exception | Error failure) { throw failure; }
+            catch (Throwable failure) { throw new ExecutionException(failure); }
+            finally { if (!handedOn.get()) closeAll(); handOn.run(); over.complete(null); }
+        });
+        current = running;
+        try { WORKERS.execute(running); } catch (Throwable failure) { handOn.run(); throw failure; }
         try {
             return running.get(Math.max(1, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
         } catch (TimeoutException late) {
             running.cancel(true);
-            OVERDUE.put(converting ? "convert" : path, ended);
-            AppScript.closeAll();
+            OVERDUE.put(converting ? "convert" : path, over);
+            closeAll();
             handOn.run();
             throw new Overdue("The extension took too long");
+        } catch (java.util.concurrent.CancellationException ended) {
+            OVERDUE.put(converting ? "convert" : path, over);
+            closeAll();
+            handOn.run();
+            throw running.reason == null ? ended : running.reason;
         } catch (ExecutionException failure) {
             throw failure.getCause() == null ? failure : failure.getCause();
         }
@@ -278,10 +292,12 @@ public final class ExtensionBridge {
         if (Boolean.getBoolean("honbako.bridge.trace")) error.printStackTrace();
         try {
             String challenge = cloudflareChallenge(error);
+            if (challenge == null) challenge = AppWebView.check();
             if (challenge != null) return encode(fields("ok", false, "errorType", "cloudflare", "url", challenge, "error", "Cloudflare check"));
             if (error instanceof Overdue) return encode(fields("ok", false, "errorType", "timeout", "error", error.getMessage()));
             if (error instanceof SandboxUnavailable) return encode(fields("ok", false, "errorType", "sandboxUnavailable", "error", error.getMessage()));
-            ExtensionSandbox.Denied denied = denial(error, denialsBefore);
+            if (AndroidMain.isNoBrowser(error)) error = AndroidMain.noBrowser();
+            ExtensionSandbox.Denied denied = AndroidMain.isNoBrowser(error) ? null : denial(error, denialsBefore);
             if (denied != null) return encode(fields("ok", false, "errorType", "denied:" + denied.kind, "error", clipped(denied.getMessage(), 1024)));
             while ((error instanceof InvocationTargetException || error instanceof ExecutionException) && error.getCause() != null) error = error.getCause();
             return encode(fields("ok", false, "errorType", error.getClass().getName(), "error", clipped(error.getMessage(), 1024)));
@@ -300,6 +316,7 @@ public final class ExtensionBridge {
     }
 
     private static void limits(Map<String, Object> request) throws SandboxUnavailable {
+        AppWebView.forgetCheck();
         if (ExtensionSandbox.unavailable()) throw new SandboxUnavailable();
         Object blocked = request.get("blockedSites");
         if (blocked instanceof Collection) ExtensionSandbox.setBlockedSites((Collection<?>) blocked);
@@ -384,7 +401,9 @@ public final class ExtensionBridge {
         };
         Object result = operation.apply(continuation);
         if (result != IntrinsicsKt.getCOROUTINE_SUSPENDED()) { @SuppressWarnings("unchecked") T immediate = (T) result; return immediate; }
-        return future.get(35, TimeUnit.SECONDS);
+        try { return future.get(35, TimeUnit.SECONDS); }
+        catch (TimeoutException slow) { if (!AppWebView.working()) throw slow; }
+        return future.get(40, TimeUnit.SECONDS);
     }
 
     public static ImageResult image(String input) throws Exception {

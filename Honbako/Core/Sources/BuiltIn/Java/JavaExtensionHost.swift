@@ -27,6 +27,7 @@ final class JavaExtensionHost: NSObject, JavaExtensionHosting, @unchecked Sendab
     }
 
     private func answer(_ operation: String, _ question: [String: Any]) throws -> [String: Any] {
+        if operation.hasPrefix("page.") { return try page(String(operation.dropFirst(5)), question) }
         if operation == "open" {
             let script = try JavaExtensionScript()
             return ["id": lock.withLock { number += 1; scripts[number] = script; return number }]
@@ -46,6 +47,30 @@ final class JavaExtensionHost: NSObject, JavaExtensionHosting, @unchecked Sendab
             default: throw JavaExtensionScript.Refused("Unknown question")
         }
     }
+
+    #if HONBAKO_JAVA_WEB
+    private var pages: [Int: JavaExtensionWebPage] = [:]
+
+    private func page(_ operation: String, _ question: [String: Any]) throws -> [String: Any] {
+        let id = question["id"] as? Int ?? 0
+        if operation == "open" {
+            let page = JavaExtensionWebPage(blockedSites: question["blocked"] as? [String] ?? [])
+            return ["id": lock.withLock { number += 1; pages[number] = page; return number }]
+        }
+        if operation == "close" {
+            lock.withLock { pages.removeValue(forKey: id) }?.close()
+            return [:]
+        }
+        let page = lock.withLock { pages[id] }
+        if operation == "next" { return page?.next() ?? ["event": "closed"] }
+        page?.perform(operation, question)
+        return [:]
+    }
+    #else
+    private func page(_ operation: String, _ question: [String: Any]) throws -> [String: Any] {
+        throw JavaExtensionScript.Refused("This extension needs a web browser")
+    }
+    #endif
 
     private static let maximumPixels = 20_000_000
 

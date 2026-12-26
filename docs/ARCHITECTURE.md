@@ -63,11 +63,12 @@ of the code is built.
 6. `JavaExtensionUpdates` asks the reader's own repositories for newer versions
    once a day. It tells the reader, and installs nothing until they ask.
 
-Java here has no graphics or script engine, so an extension that reworks a
-picture or works out a site's script asks the app (`JavaExtensionHost`), which
-answers with ImageIO and JavaScriptCore. A script gets the language alone: no
-page, network or files. There is no web view,
-and an extension that needs one says so.
+Java here has no graphics, script engine or browser, so an extension that reworks
+a picture, works out a site's script or reads a site that only works in a page
+asks the app (`JavaExtensionHost`), which answers with ImageIO, JavaScriptCore
+and WebKit. A script gets the language alone: no page, network or files. A page
+is seen by nobody, keeps nothing, blocks the usual checks for people, and is
+gone when the request ends ([its limits](EXTENSION_LIMITS.md)).
 
 ### Its limits
 

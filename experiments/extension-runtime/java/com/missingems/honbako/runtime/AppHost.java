@@ -31,7 +31,7 @@ final class AppHost {
         request.put("op", operation);
         for (int i = 0; i < fields.length; i += 2) if (fields[i + 1] != null) request.put((String) fields[i], fields[i + 1]);
         String text = JSON.writeValueAsString(request);
-        if (text.length() > MAX_TEXT) throw new IOException("The script is too long");
+        if (text.length() > MAX_TEXT) throw new IOException("The script or page is too long");
         String reply = answer(text);
         if (reply == null) throw new IOException("The app didn't answer");
         Map<String, Object> result = JSON.readValue(reply, new TypeReference<Map<String, Object>>(){});

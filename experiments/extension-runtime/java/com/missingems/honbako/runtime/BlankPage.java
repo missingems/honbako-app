@@ -3,10 +3,14 @@ package com.missingems.honbako.runtime;
 import android.os.Handler;
 import android.os.Looper;
 import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebViewProvider;
+import java.io.IOException;
 import java.lang.reflect.Proxy;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.regex.Pattern;
 import xyz.nulldev.androidcompat.webkit.KcefWebSettings;
 
@@ -20,8 +24,11 @@ final class BlankPage {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final KcefWebSettings settings = new KcefWebSettings();
     private WebViewClient client = new WebViewClient();
-    private String url;
+    private WebChromeClient chrome;
+    private final Map<String, Object> bound = new LinkedHashMap<>();
+    private String url, text;
     private volatile boolean closed;
+    private volatile AppWebView real;
 
     private BlankPage(WebView view) { this.view = view; }
 
@@ -55,18 +62,37 @@ final class BlankPage {
         return wanted == boolean.class ? (Object) false : wanted == float.class ? (Object) 1f : wanted == long.class ? (Object) 0L : (Object) 0;
     }
 
+    private Object handOver(String name, Object[] given) throws IOException {
+        AppWebView page = new AppWebView(view, settings, client, chrome);
+        try {
+            for (Map.Entry<String, Object> object : bound.entrySet()) page.bind(object.getValue(), object.getKey());
+            if (url != null && name.equals("evaluateJavaScript")) page.fill(url, text);
+            Object answer = page.perform(name, given);
+            real = page;
+            return answer;
+        } finally { if (real == null) page.close(); }
+    }
+
     @SuppressWarnings("unchecked")
-    private Object perform(Object proxy, String name, Object[] given) {
+    private Object perform(Object proxy, String name, Object[] given) throws IOException {
+        if (real != null && !name.equals("getSettings")) {
+            Object answer = real.perform(name, given == null ? new Object[0] : given);
+            return answer == null ? object(proxy, name, given) : answer;
+        }
         switch (name) {
             case "getSettings": return settings;
             case "getWebViewClient": return client;
             case "setWebViewClient": client = given[0] == null ? new WebViewClient() : (WebViewClient) given[0]; return null;
+            case "getWebChromeClient": return chrome;
+            case "setWebChromeClient": chrome = (WebChromeClient) given[0]; return null;
+            case "addJavascriptInterface": bound.put((String) given[1], given[0]); return null;
+            case "removeJavascriptInterface": bound.remove(given[0]); return null;
             case "getUrl": case "getOriginalUrl": return url;
-            case "loadDataWithBaseURL": open((String) given[0], (String) given[1]); return null;
-            case "loadData": open(null, (String) given[0]); return null;
-            case "loadUrl": case "postUrl": throw AndroidMain.noBrowser();
+            case "loadDataWithBaseURL": return isEmpty((String) given[1]) ? open((String) given[0], (String) given[1]) : handOver(name, given);
+            case "loadData": return isEmpty((String) given[0]) ? open(null, (String) given[0]) : handOver(name, given);
+            case "loadUrl": case "postUrl": return handOver(name, given);
             case "evaluateJavaScript":
-                if (!onlyLooksForLogin((String) given[0])) throw AndroidMain.noBrowser();
+                if (!onlyLooksForLogin((String) given[0])) return handOver(name, given);
                 if (given[1] != null) later(() -> ((ValueCallback<String>) given[1]).onReceiveValue("null"));
                 return null;
             case "destroy": closed = true; return null;
@@ -74,12 +100,15 @@ final class BlankPage {
         }
     }
 
-    private void open(String base, String text) {
-        if (text != null && ACTIVE.matcher(text).find()) throw AndroidMain.noBrowser();
+    private static boolean isEmpty(String text) { return text == null || !ACTIVE.matcher(text).find(); }
+
+    private Object open(String base, String text) {
+        this.text = text;
         url = base == null ? "about:blank" : base;
         String at = url;
         later(() -> client.onPageStarted(view, at, null));
         later(() -> client.onPageFinished(view, at));
+        return null;
     }
 
     static boolean onlyLooksForLogin(String script) {
