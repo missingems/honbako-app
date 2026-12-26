@@ -126,6 +126,53 @@ is installed, and checked against its hash each time it is loaded.
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) goes into each part.
 
+## Your data
+
+There is no Honbako account. Your library, history, downloads and settings are on
+your device. Nothing is used to track you across other apps or websites.
+
+Some features send data elsewhere:
+
+| Feature | What leaves the device | Where it goes |
+| --- | --- | --- |
+| Your own server | Searches, what you open, your sign-in | That server |
+| Extensions, if you add any | Searches, what you open, your IP address | The extension's website |
+| iCloud sync, off until you turn it on | Library, history, sources and a device name. No passwords or downloads | Your private iCloud |
+| Purchases | App Store purchase records, an anonymous ID, app and device details | Apple and RevenueCat |
+| Ads, without Pro | IP address, an ID for this app, device details, and the ads seen or tapped | Google |
+| Remote MCP, off until you turn it on | See below | Honbako's server and the AI app you connect |
+
+**Linked to you.** Remote MCP keeps one workspace for each Apple Account, found by a
+hashed identifier from the App Store, so what it stores is linked to that account.
+Purchases are tied to an anonymous ID, not to a name or an email address.
+
+### MCP
+
+MCP lets an AI app work with your library. It is off by default, and you choose what
+the AI may do when you connect.
+
+- **On your network.** The AI app talks straight to your device with a key, over the
+  same Wi-Fi, only while Honbako is open. Nothing goes through Honbako's server.
+- **Remote.** Honbako's server stores the library titles you share, your reading
+  position, and requests and their results, which can include searches and reading
+  history. If you allow page access, it also stores the page you are on once the AI
+  asks to see it. Turning MCP off while online deletes what that device shared.
+  Disconnecting all devices deletes the workspace. Small hashed records stay, so that
+  only your own devices can connect to it again.
+
+What the AI app receives is handled under its own provider's privacy policy.
+
+### Ads
+
+Without Pro, an ad from Google AdMob can appear between chapters: at most one every
+three chapters, and never two within five minutes. Pro removes them.
+
+- Honbako asks only for ads that are not personalised and suit a general audience.
+- It never gives Google your library, your history or the titles you read.
+- Where the law requires it, it asks for consent first.
+
+The [privacy policy](https://honbako.xyz/privacy) has the full details.
+
 ## Credit
 
 Honbako began as a fork of [Aidoku](https://github.com/Aidoku/Aidoku), the iOS
