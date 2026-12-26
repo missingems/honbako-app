@@ -395,10 +395,6 @@ final class HonbakoHomeModel: ObservableObject {
     var selectedChip: HonbakoHomeChip { chips.first { $0.id == selectionID } ?? .library }
     var selectedSourceKey: String? { selectedChip.sourceKey }
 
-    func title(of source: HonbakoKit.Source) -> String {
-        chips.first { $0.sourceKey == source.key }?.gridTitle ?? source.name
-    }
-
     func select(_ chip: HonbakoHomeChip) {
         if case .site(let site) = chip, let index = chips.firstIndex(where: { $0.id == chip.id }), chips[index] != chip {
             reading[site.id] = site.key

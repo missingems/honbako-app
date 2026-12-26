@@ -38,7 +38,7 @@ struct HonbakoSourcesView: View {
 
     private var besideEachOther: some View {
         HStack(spacing: 0) {
-            list.frame(width: 310)
+            list
             NavigationStack { detail }.id(page)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
                 .contentMargins(.horizontal, pageWidth > 720 ? (pageWidth - 680) / 2 : nil, for: .scrollContent)
@@ -61,11 +61,12 @@ struct HonbakoSourcesView: View {
 
     @ViewBuilder private var list: some View {
         let places = List(selection: Binding(get: { isWide ? page : chosen }, set: { chosen = $0 })) { places }
-        if isWide {
+        if isWide, isPad {
+            places.modifier(HonbakoPadSidebar { HonbakoPaperBackground() })
+        } else if isWide {
             places
                 .listStyle(.sidebar)
                 .listSectionSpacing(.compact)
-                .contentMargins(.top, isPad ? 88 : nil, for: .scrollContent)
                 .scrollContentBackground(.hidden)
                 .background {
                     HonbakoPaperBackground().overlay(Color.primary.opacity(0.04))
@@ -82,8 +83,10 @@ struct HonbakoSourcesView: View {
     @ViewBuilder private func rowBackground(isChosen: Bool = false) -> some View {
         if !isWide {
             HonbakoPaperBackground(surface: .card)
+        } else if isPad {
+            HonbakoPadSidebarMark(isShown: isChosen)
         } else if isChosen {
-            RoundedRectangle(cornerRadius: isPad ? 24 : 12, style: .continuous).fill(.tint).opacity(0.16)
+            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.tint).opacity(0.16)
         } else {
             Color.clear
         }

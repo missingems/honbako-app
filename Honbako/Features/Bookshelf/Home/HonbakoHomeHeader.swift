@@ -66,7 +66,6 @@ struct HonbakoHomeHeaderBar<Content: View>: View {
 struct HonbakoRowTitle: Equatable {
     let name: String
     let width: CGFloat
-    let above: CGFloat
 }
 
 private struct HonbakoRowTitleView: View {
@@ -84,7 +83,7 @@ private struct HonbakoRowTitleView: View {
             .scaleEffect(isSmall ? 0.55 : 1, anchor: .leading)
             .animation(.easeInOut(duration: 0.2), value: isSmall)
             .padding(.leading, HonbakoVolumeGridLayout.margin)
-            .offset(y: -title.above)
+            .offset(y: -44)
             .allowsHitTesting(false)
             .accessibilityAddTraits(.isHeader)
     }

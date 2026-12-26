@@ -100,12 +100,14 @@ struct HonbakoMainView: View {
                 HonbakoHomeHeaderBar(header: header, grid: shown,
                                      title: ownTitle) {
                     if searchesInRow, hasTabsInBar { searchField.padding(.horizontal, HonbakoVolumeGridLayout.margin) }
-                    if chips.count > 1 {
+                    if chips.count > 1, !hasSidebar {
                         HonbakoHomeChipsBar(chips: chips, selectionID: highlightedChipID, select: select)
                             .equatable()
                     }
                 }
             }
+            .modifier(HonbakoBesideSidebar(sidebar: !hasSidebar ? nil
+                : HonbakoHomeSidebar(chips: chips, selectionID: highlightedChipID, select: select)))
             .background {
                 HonbakoTintedBackground(tint: tint)
                     .onGeometryChange(for: CGSize.self) { proxy in
@@ -113,8 +115,8 @@ struct HonbakoMainView: View {
                                height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom)
                     } action: { screen = $0 }
             }
-            .navigationTitle(Text(verbatim: searchesInRow || drawsTitle ? "" : highlightedChip.gridTitle))
-            .toolbarTitleDisplayMode(searchesInRow || drawsTitle ? .inline : .inlineLarge)
+            .navigationTitle(Text(verbatim: searchesInRow || hasTabsInBar || ownTitle != nil ? "" : highlightedChip.gridTitle))
+            .toolbarTitleDisplayMode(searchesInRow || hasTabsInBar || ownTitle != nil ? .inline : .inlineLarge)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .toolbar {
                 if searchesInRow, !hasTabsInBar {
@@ -156,12 +158,10 @@ struct HonbakoMainView: View {
 
     private static let hasOwnSearchField = HonbakoDeviceModel.isPhoneDuo || !HonbakoSystemLooks.hasGlass
     private var hasTabsInBar: Bool { UIDevice.current.userInterfaceIdiom == .pad && widthClass == .regular }
-    private var drawsTitle: Bool { hasTabsInBar || !HonbakoSystemLooks.hasGlass }
+    private var hasSidebar: Bool { hasTabsInBar && chips.count > 1 && (screen.width == 0 || screen.width >= 760) }
     private var ownTitle: HonbakoRowTitle? {
-        guard drawsTitle, hasTabsInBar || !searchesInRow else { return nil }
-        return hasTabsInBar
-            ? .init(name: highlightedChip.gridTitle, width: (screen.width - 340) / 2 - 32, above: HonbakoSystemLooks.hasGlass ? 54 : 61)
-            : .init(name: highlightedChip.gridTitle, width: screen.width - 190, above: 44)
+        guard !HonbakoSystemLooks.hasGlass, !hasTabsInBar, !searchesInRow else { return nil }
+        return .init(name: highlightedChip.gridTitle, width: screen.width - 190)
     }
     private var searchesInRow: Bool { Self.hasOwnSearchField && search.isPresented }
     private var searchQuery: String { search.query.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -346,8 +346,6 @@ struct HonbakoMainView: View {
     private var highlightedChipID: String {
         HonbakoHomeChip.highlighted(selectionID: home.selectionID, tag: selectedTag, among: chips)
     }
-
-    private var shelfTitle: String { selectedTag ?? HonbakoHomeChip.library.title }
 
     private var highlightedChip: HonbakoHomeChip { chips.first { $0.id == highlightedChipID } ?? .library }
 

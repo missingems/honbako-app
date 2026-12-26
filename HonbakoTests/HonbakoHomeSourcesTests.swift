@@ -261,7 +261,7 @@ struct HonbakoHomeSourcesTests {
         #expect(home.selectionID == site.id)
         #expect(home.selectedSourceKey == other.key)
         let shown = try #require(home.browseModel(for: other.key, store: store))
-        #expect(home.title(of: shown.source) == "Reader (\(other.name))")
+        #expect(home.selectedChip.gridTitle == "Reader (\(other.name))")
         await home.reload(from: store)
         #expect(home.selectedSourceKey == other.key, "Loading the sources again changes nothing")
         #expect(HonbakoHomeModel(keptIn: defaults).chips == home.chips)
