@@ -69,14 +69,23 @@ machines, and checked for unlisted licences and for secrets.
 
 ## How it is put together
 
-```
-Reader and screens  ──▶  Library, downloads, backup  ──▶  Database, files, iCloud
-        │
-        ▼
-Source interface (HonbakoKit)
-        │
-        ├── Connectors: files on the device, Komga, Kavita, Suwayomi
-        └── Extensions: a Java runtime with limits, in builds that include it
+```mermaid
+flowchart TD
+    screens["Screens<br/>library, search, settings"] --> kit
+    reader["Reader<br/>paged, scrolling, text"] --> kit
+    screens --> library
+    reader --> library
+    library["Library, history, downloads, backups"] --> kit
+    library --> store[("Core Data and files")]
+    store <-.-> icloud(["iCloud"])
+    store --> widgets["Widgets"]
+    ai(["AI app"]) <-.-> mcp["MCP server"]
+    mcp --> library
+
+    kit{{"HonbakoKit<br/>one interface for every source"}}
+    kit --> files["Files<br/>CBZ, ZIP, EPUB"]
+    kit --> servers["Servers<br/>Komga, Kavita, Suwayomi"]
+    kit --> runner["Extension runner"]
 ```
 
 - **HonbakoKit** is a small Swift package that says what a source is. The app
@@ -90,6 +99,46 @@ Source interface (HonbakoKit)
   scrolling and text readers share one session.
 - **Storage** is Core Data, with an iCloud store and one that stays on the
   device. Passwords are in the Keychain.
+
+### The extension runner
+
+Extensions are Java programs. iOS has no Java, so Honbako carries its own: Eclipse
+OpenJ9, running inside the app as an interpreter.
+
+```mermaid
+flowchart TB
+    subgraph swift["Swift"]
+        kit{{"HonbakoKit"}} --> runner["JavaExtensionRunner<br/>turns a question into JSON"]
+        runner --> gate["HonbakoExtensionGate<br/>one at a time, most urgent first"]
+        host["JavaExtensionHost<br/>WebKit, JavaScriptCore, ImageIO"]
+        pictures["Picture loader"]
+    end
+    subgraph native["Objective-C++"]
+        executor["HBJavaExtensionExecutor<br/>starts Java and calls it"]
+    end
+    subgraph java["Java, on OpenJ9"]
+        bridge["ExtensionBridge<br/>loads the extension, answers in JSON"]
+        subgraph sandbox["ExtensionSandbox: files, network, time"]
+            extension["The reader's extension"]
+        end
+    end
+    site(["Website"])
+
+    gate --> executor
+    executor <-->|"JSON"| bridge
+    bridge <--> extension
+    extension <--> site
+    bridge -.->|"needs a web page, a script or a picture"| host
+    host -.-> bridge
+    pictures <--> site
+```
+
+A search goes down the left side and comes back as JSON. The app then downloads the
+pictures itself, unless the extension has to unscramble them. Java has no browser,
+script engine or graphics here, so it asks the app for those.
+
+An extension that arrives as an Android package is converted to a JAR once, when it
+is installed, and checked against its hash each time it is loaded.
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) goes into each part.
 
