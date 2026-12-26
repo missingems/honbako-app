@@ -150,7 +150,7 @@ open. The remote mode uses a server run by Honbako, which isn't in this reposito
 | Switch | What it adds |
 | --- | --- |
 | `HONBAKO_EXTERNAL_SOURCES` | Connections to sources that aren't your own server |
-| `HONBAKO_JAVA_EXTENSIONS` | The extension runtime. Needs the files `prepare.sh` makes, and a device |
+| `HONBAKO_JAVA_EXTENSIONS` | The extension runtime. Needs a Java engine you [build once](BUILD_EXTENSIONS.md), and a device |
 | `HONBAKO_ADS` | Ads at chapter ends for readers without Pro |
 
 ## Tests

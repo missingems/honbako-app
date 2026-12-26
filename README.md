@@ -40,7 +40,7 @@ A clean clone builds with these parts off:
 
 | Part | Switch | What it needs |
 | --- | --- | --- |
-| Extensions that run on the device | `HONBAKO_JAVA_EXTENSIONS` | A runtime you build yourself: see `Tools/java-extensions/prepare.sh`. Devices only |
+| Extensions that run on the device | `HONBAKO_JAVA_EXTENSIONS` | A Java engine you build once: [the steps](docs/BUILD_EXTENSIONS.md). A real device, not the simulator |
 | Ads at chapter ends | `HONBAKO_ADS` | Nothing, but Google's libraries are linked either way |
 
 Some pictures here are plain stand-ins for artwork that isn't ours to give away.
