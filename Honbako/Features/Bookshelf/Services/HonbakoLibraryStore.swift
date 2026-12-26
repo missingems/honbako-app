@@ -201,6 +201,7 @@ final class HonbakoLibraryStore: ObservableObject {
     @Published private(set) var needsConnection = false
     private(set) var isLoading = false
     @Published private(set) var errorMessage: String?
+    @Published private(set) var searchMessage: String?
     @Published private(set) var providerFailures: [String: String] = [:]
     @Published private(set) var searchSourceChoices: [HonbakoSearchSourceChoice] = []
     @Published var searchSourceFilter: String?
@@ -1306,14 +1307,16 @@ final class HonbakoLibraryStore: ObservableObject {
     }
 
     private func updateErrorMessage() {
-        var messages = [libraryError, operationError, searchError].compactMap { $0 }
+        var searching = [searchError].compactMap { $0 }
         if !providerFailures.isEmpty {
-            messages.append(searchResults.isEmpty && Connection.now == .none
+            searching.append(searchResults.isEmpty && Connection.now == .none
                 ? String(localized: "Sources couldn’t be reached. Check your connection and try again.")
                 : String(localized: "Some sources couldn’t be searched."))
         }
-        let message = messages.isEmpty ? nil : messages.joined(separator: "\n")
+        func joined(_ messages: [String]) -> String? { messages.isEmpty ? nil : messages.joined(separator: "\n") }
+        let message = joined([libraryError, operationError].compactMap { $0 } + searching)
         if errorMessage != message { errorMessage = message }
+        if searchMessage != joined(searching) { searchMessage = joined(searching) }
     }
 
     private enum StoreError: LocalizedError {

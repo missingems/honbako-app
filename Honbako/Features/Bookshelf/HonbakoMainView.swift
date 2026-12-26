@@ -133,7 +133,9 @@ struct HonbakoMainView: View {
                     }
                 }
                 if searchesInRow, !hasTabsInBar {
-                    ToolbarItem(placement: .principal) { searchField }
+                    ToolbarItem(placement: .principal) {
+                        searchField.padding(.leading, showsSidebar ? HonbakoPadSidebarWidth : 0)
+                    }
                 }
                 if !searchesInRow {
                     ToolbarItem(placement: .topBarTrailing) {

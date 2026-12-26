@@ -100,7 +100,7 @@ struct HonbakoLibrarySearchView: View {
                 .accessibilityIdentifier("Honbako.Search.Loading")
         } else if store.needsConnection {
             HonbakoImportMenu(choose: importBooks).frame(minHeight: 44)
-        } else if !hasSources, let error = store.errorMessage {
+        } else if !hasSources, let error = store.searchMessage {
             VStack(spacing: 4) {
                 Text(error).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Button("Try Again") { store.search(query: query) }.frame(minHeight: 44)
@@ -122,7 +122,7 @@ struct HonbakoLibrarySearchView: View {
             } actions: {
                 HonbakoImportMenu(choose: importBooks)
             }
-        } else if let error = store.errorMessage {
+        } else if let error = store.searchMessage {
             ContentUnavailableView {
                 Label("Search Unavailable", systemImage: Connection.now == .none ? "wifi.exclamationmark" : "exclamationmark.magnifyingglass")
             } description: { Text(error) }

@@ -40,9 +40,9 @@ public enum SourceError: LocalizedError, Hashable, Sendable {
 
     public var errorDescription: String? {
         switch self {
-        case .message(let words): words
-        case .unreachable: "Network error"
-        case .unavailable: "The source does not support this"
+        case .message(let words): Bundle.main.localizedString(forKey: words, value: words, table: nil)
+        case .unreachable: Bundle.main.localizedString(forKey: "error.network", value: "Network error", table: nil)
+        case .unavailable: Bundle.main.localizedString(forKey: "error.notSupported", value: "The source does not support this", table: nil)
         }
     }
 }

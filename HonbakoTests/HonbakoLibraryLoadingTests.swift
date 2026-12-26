@@ -284,6 +284,13 @@ struct HonbakoLibraryLoadingTests {
         #expect(store.loadState == .loaded)
         #expect(store.library == [book])
         #expect(store.errorMessage != nil)
+        #expect(store.searchMessage == nil)
+    }
+
+    @Test("A source's error reaches the reader in words", arguments: ["error.notSignedIn", "error.noServer", "error.invalidItem"])
+    func sourceErrorsAreWorded(key: String) {
+        #expect(!SourceError.message(key).localizedDescription.hasPrefix("error."))
+        #expect(SourceError.message("Try later.").localizedDescription == "Try later.")
     }
 
     @Test("Canceling an initial query cannot establish an empty snapshot")
