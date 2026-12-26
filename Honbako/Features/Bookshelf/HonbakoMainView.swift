@@ -234,6 +234,11 @@ struct HonbakoMainView: View {
 
     private func go(to tab: HonbakoAppTab) {
         endEditing()
+        if tab == .library, hidesSidebar {
+            UserDefaults.standard.set(false, forKey: Self.hiddenSidebarKey)
+            hidesSidebar = false
+            leavesRoom = true
+        }
         tabs.show(tab)
     }
 

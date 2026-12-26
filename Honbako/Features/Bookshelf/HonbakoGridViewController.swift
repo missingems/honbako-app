@@ -77,7 +77,7 @@ final class HonbakoGridViewController: UIViewController {
             if HonbakoDeviceModel.isPhoneDuo, let picture = hostController?.view.snapshotView(afterScreenUpdates: false) {
                 picture.frame = view.bounds
                 picture.isUserInteractionEnabled = false
-                view.insertSubview(picture, belowSubview: loading.view)
+                view.insertSubview(picture, belowSubview: pickerController?.view ?? loading.view)
                 heldShelf = picture
             }
             showsClock(false)
@@ -92,6 +92,7 @@ final class HonbakoGridViewController: UIViewController {
     private func showsClock(_ shows: Bool) {
         guard hidesClock == shows else { return }
         hidesClock = !shows
+        if HonbakoDeviceModel.isPhoneDuo { pickerController?.showsClose(shows) }
         UIView.animate(withDuration: 0.2) { self.setNeedsStatusBarAppearanceUpdate() }
     }
 

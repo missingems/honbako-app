@@ -109,6 +109,7 @@ struct HonbakoVolumeTile: View, Equatable {
             .overlay(alignment: .topTrailing) { marker }
             .honbakoPrintedBook(manga: manga)
             .opacity(isLifted ? 0 : 1)
+            .animation(nil, value: isLifted)
     }
 
     private var labels: some View {

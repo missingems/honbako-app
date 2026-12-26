@@ -96,6 +96,7 @@ final class HonbakoVolumePickerViewController: UIViewController {
     var openVolume: ((HonbakoChapterSnapshot, HonbakoBookTransitionSource?) -> Void)?
     private let opening: HonbakoGridOpeningState
     private var content: UIViewController?
+    private weak var closeItem: UIBarButtonItem?
     private var observation: AnyCancellable?
 
     init(model: HonbakoVolumeShelfModel, opening: HonbakoGridOpeningState) {
@@ -122,6 +123,7 @@ final class HonbakoVolumePickerViewController: UIViewController {
                                         primaryAction: UIAction { [weak self] _ in self?.close?() })
         closeItem.accessibilityIdentifier = "Honbako.Volumes.Close"
         host.navigationItem.leftBarButtonItem = closeItem
+        self.closeItem = closeItem
         host.navigationItem.title = model.book.title
         host.navigationItem.largeTitleDisplayMode = .never
         content = host
@@ -150,6 +152,8 @@ final class HonbakoVolumePickerViewController: UIViewController {
         let count = model.volumes.count
         content?.navigationItem.subtitle = count > 0 ? model.countLabel : nil
     }
+
+    func showsClose(_ shows: Bool) { closeItem?.isHidden = !shows }
 
     func reloadAfterReading(waitingFor pending: Task<Void, Never>?) {
         Task { [weak self] in

@@ -13,6 +13,7 @@ struct HonbakoHomeSidebar: View, Equatable {
     let select: (Place) -> Void
     let chooseLanguage: (HonbakoHomeChip) -> Void
     let hide: () -> Void
+    @Environment(\.dynamicTypeSize) private var textSize
 
     private var canHide: Bool { if case .chip = selection { true } else { false } }
 
@@ -86,7 +87,7 @@ struct HonbakoHomeSidebar: View, Equatable {
 
     private func name(of chip: HonbakoHomeChip) -> some View {
         Label {
-            Text(verbatim: chip.title).lineLimit(1).truncationMode(chip.sourceKey == nil ? .tail : .middle)
+            Text(verbatim: chip.title).lineLimit(textSize.isAccessibilitySize ? 2 : 1).truncationMode(chip.sourceKey == nil ? .tail : .middle)
         } icon: { Image(systemName: Self.symbol(for: chip)) }
             .accessibilityAddTraits(isChosen(chip) ? [.isButton, .isSelected] : .isButton)
             .accessibilityIdentifier("Honbako.Home.Chip.\(chip.id)")
@@ -172,6 +173,7 @@ struct HonbakoPadSidebar<Accessory: View>: ViewModifier {
                     .overlay(alignment: .trailing) { Color.primary.opacity(0.1).frame(width: 1) }
                     .ignoresSafeArea()
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .frame(width: HonbakoPadSidebarWidth)
     }
 }
