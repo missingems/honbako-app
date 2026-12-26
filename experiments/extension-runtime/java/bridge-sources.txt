@@ -19,6 +19,7 @@ okhttp3/zstd/Zstd.java
 xyz/nulldev/androidcompat/replace/java/text/SimpleDateFormat.java
 suwayomi/tachidesk/manga/impl/util/lang/RxCoroutineBridgeKt.java
 com/missingems/honbako/runtime/AppHost.java
+com/missingems/honbako/runtime/AppScript.java
 com/missingems/honbako/runtime/AndroidMain.java
 com/missingems/honbako/runtime/BlankPage.java
 com/missingems/honbako/runtime/Pictures.java

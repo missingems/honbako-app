@@ -6,6 +6,42 @@ import Testing
 import UIKit
 
 @Suite(.serialized) struct HonbakoJavaExtensionHostTests {
+    private func ask(_ question: [String: Any]) throws -> [String: Any] {
+        let text = String(decoding: try JSONSerialization.data(withJSONObject: question), as: UTF8.self)
+        let answer = try #require(JavaExtensionHost.shared.answer(text))
+        return try #require(try JSONSerialization.jsonObject(with: Data(answer.utf8)) as? [String: Any])
+    }
+
+    @Test("A script gives its value, keeps its state and reports what it throws")
+    func scripts() throws {
+        let id = try #require(try ask(["op": "open"])["id"] as? Int)
+        _ = try ask(["op": "run", "id": id, "source": "var a = 20; function twice(n) { return n * 2 }"])
+        let value = try ask(["op": "run", "id": id, "source": "twice(a) + 2"])["value"] as? [String: String]
+        #expect(value?["n"] == "42.0")
+        #expect(try ask(["op": "run", "id": id, "source": "'a' + 'b'"])["value"] as? String == "ab")
+        #expect((try ask(["op": "run", "id": id, "source": "nothing.here"])["error"] as? String)?.contains("nothing") == true)
+        _ = try ask(["op": "close", "id": id])
+        #expect(try ask(["op": "run", "id": id, "source": "1"])["error"] != nil)
+        #expect(try ask(["op": "page.open"])["error"] != nil)
+    }
+
+    @Test("A script has no page, network, files or timers", arguments: ["window", "document", "fetch", "XMLHttpRequest", "WebSocket", "localStorage", "require", "process", "setTimeout"])
+    func scriptAlone(name: String) throws {
+        let id = try #require(try ask(["op": "open"])["id"] as? Int)
+        #expect(try ask(["op": "run", "id": id, "source": "typeof \(name)"])["value"] as? String == "undefined")
+        _ = try ask(["op": "close", "id": id])
+    }
+
+    @Test("A script waits for what the extension answers")
+    func scriptCalls() throws {
+        let id = try #require(try ask(["op": "open"])["id"] as? Int)
+        _ = try ask(["op": "bind", "id": id, "name": "app", "methods": ["name"]])
+        let call = try ask(["op": "run", "id": id, "source": "app.name('x') + '!'"])["call"] as? [String: Any]
+        #expect(call?["method"] as? String == "name")
+        #expect(try ask(["op": "answer", "id": id, "value": "Honbako"])["value"] as? String == "Honbako!")
+        _ = try ask(["op": "close", "id": id])
+    }
+
     @Test("An extension that needs a browser says so, and so does the app")
     func noBrowser() {
         for words in ["This extension needs a web browser", "java.lang.IllegalStateException: This extension needs a web browser"] {

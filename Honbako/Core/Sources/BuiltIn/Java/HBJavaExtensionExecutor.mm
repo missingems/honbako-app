@@ -104,6 +104,19 @@ static BOOL HBIsJSONObject(NSString *text) {
     return [object isKindOfClass:NSDictionary.class];
 }
 
+static jstring HBHostAnswer(JNIEnv *env, jclass, jstring request) {
+    @autoreleasepool {
+        NSError *error = nil;
+        NSString *question = HBCopyJavaString(env, request, 2 * HBJavaExtensionMaximumResponseUTF16Units, &error);
+        NSString *answer = question ? [HBHost answer:question] : nil;
+        if (!answer || answer.length > 2 * HBJavaExtensionMaximumResponseUTF16Units) return nullptr;
+        NSUInteger length = answer.length;
+        std::vector<jchar> characters(length + 1);
+        [answer getCharacters:(unichar *)characters.data() range:NSMakeRange(0, length)];
+        return env->NewString(characters.data(), (jsize)length);
+    }
+}
+
 static jintArray HBHostPixels(JNIEnv *env, jclass, jbyteArray picture, jint sample) {
     @autoreleasepool {
         jsize length = picture ? env->GetArrayLength(picture) : 0;
@@ -140,10 +153,11 @@ static void HBOfferHost(JNIEnv *env) {
     if (!HBHost) return;
     jclass type = env->FindClass("com/missingems/honbako/runtime/AppHost");
     static const JNINativeMethod methods[] = {
+        {(char *)"answer", (char *)"(Ljava/lang/String;)Ljava/lang/String;", (void *)HBHostAnswer},
         {(char *)"pixels", (char *)"([BI)[I", (void *)HBHostPixels},
         {(char *)"picture", (char *)"([IIIIZII)[B", (void *)HBHostPicture},
     };
-    if (type && !env->ExceptionCheck() && env->RegisterNatives(type, methods, 2) == JNI_OK) {
+    if (type && !env->ExceptionCheck() && env->RegisterNatives(type, methods, 3) == JNI_OK) {
         jmethodID ready = env->GetStaticMethodID(type, "ready", "()V");
         if (ready && !env->ExceptionCheck()) env->CallStaticVoidMethod(type, ready);
     }

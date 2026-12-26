@@ -79,7 +79,7 @@ public final class ExtensionBridge {
             throw new SecurityException("Extensions can't call the bridge");
         if (DEADLINE_MS <= 0) {
             TURN.acquire();
-            try { return task.run(); } finally { TURN.release(); }
+            try { return task.run(); } finally { AppScript.closeAll(); TURN.release(); }
         }
         String path = extensionPath(input);
         boolean converting = path == null;
@@ -98,7 +98,7 @@ public final class ExtensionBridge {
                 try { return task.run(); }
                 catch (Exception | Error failure) { throw failure; }
                 catch (Throwable failure) { throw new ExecutionException(failure); }
-                finally { handOn.run(); ended.complete(null); }
+                finally { if (!handedOn.get()) AppScript.closeAll(); handOn.run(); ended.complete(null); }
             });
         } catch (Throwable failure) { handOn.run(); throw failure; }
         try {
@@ -106,6 +106,7 @@ public final class ExtensionBridge {
         } catch (TimeoutException late) {
             running.cancel(true);
             OVERDUE.put(converting ? "convert" : path, ended);
+            AppScript.closeAll();
             handOn.run();
             throw new Overdue("The extension took too long");
         } catch (ExecutionException failure) {

@@ -114,12 +114,12 @@ flowchart TB
     bridge <--> limits["ExtensionSandbox · Java<br/>limits files, network and time"]
     limits <--> extension(["The reader's extension"])
     extension <--> site(["Website"])
-    bridge <-.-> host["JavaExtensionHost · Swift<br/>pictures<br/>from ImageIO"]
+    bridge <-.-> host["JavaExtensionHost · Swift<br/>pictures from ImageIO<br/>scripts from JavaScriptCore"]
 ```
 
 A search goes from HonbakoKit down to the extension, and the answer comes back up as
 JSON. The app then downloads the pictures itself, unless the extension has to unscramble them. Java has no graphics
-here, so it asks the app for those.
+or script engine here, so it asks the app for those.
 
 An extension that arrives as an Android package is converted to a JAR once, when it
 is installed, and checked against its hash each time it is loaded.

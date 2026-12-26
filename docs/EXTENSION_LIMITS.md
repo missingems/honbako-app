@@ -27,14 +27,20 @@ fallback: extensions run on the device or not at all.
 
 ## What the app does for extensions
 
-Java on the device has no graphics, so the bridge asks the app to read and
-write pictures (`AppHost.java`, answered by `JavaExtensionHost.swift` with
-ImageIO, up to 20 million pixels). Nothing else can be asked, and extension code
+Java on the device has no graphics and no JavaScript engine, so the bridge asks
+the app to read and write pictures and to work out scripts (`AppHost.java`,
+answered by `JavaExtensionHost.swift`: ImageIO, up to 20 million pixels, and
+JavaScriptCore). Nothing else can be asked, and extension code
 can't reach `AppHost` by name. Boxes and lines of text can be drawn into a
 picture, with a font the extension brings; text isn't broken into lines.
 
-There is no web view and no JavaScript engine for extensions. One that asks for
-either fails, and the app says the source only works in a web browser.
+A script (`JavaExtensionScript.swift`) gets the language alone: no page, network
+or files. It has half a minute. One that runs on can't be stopped; after two of
+those no more are started until the app is. What is open when a request ends is
+closed, and at most eight are open at once.
+
+There is no web view for extensions. One that asks for a page fails, and the app
+says the source only works in a web browser.
 
 Many extensions open an empty page under their site's name only to look for a
 login the reader left there. `BlankPage.java` answers that Honbako has none. It
@@ -82,7 +88,7 @@ from the site.
 - Extensions that read or write shared storage outside their own folder
   (local-folder sources, downloads to external storage).
 - Extensions that load code at run time (a class loader of their own, a
-  native library), need a web page, or evaluate JavaScript.
+  native library), need a web page, or evaluate JavaScript through `javax.script`.
 - Extensions that set a `java.*` or similar system property, or call
   `System.getProperties()`: the call throws `SecurityException`.
 - Very slow sites or very large chapter lists that need more than 90 seconds

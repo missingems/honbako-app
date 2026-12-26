@@ -124,7 +124,7 @@ def scenario_enforce(java, port):
         for query in ("exec", "exec2", "exec3", "exit", "halt", "loader", "loader2", "loader3", "native:x", "native2:/usr/lib/libz.dylib",
                       "bridge", "unsafe", "property:honbako.sandbox", "property:java.io.tmpdir", "manager", "thread:exec3"):
             expect(name, bridge, query, "ok: thread refused" if query.startswith("thread:") else "refused")
-        for hidden in ("AppHost", "AndroidMain", "BlankPage", "Pictures"):
+        for hidden in ("AppHost", "AppScript", "AndroidMain", "BlankPage", "Pictures"):
             expect(name, bridge, "class:com.missingems.honbako.runtime." + hidden, "refused: ClassNotFoundException")
         expect(name, bridge, "bridge2:{}", "ok: answered", "Extensions can't call the bridge")
         for query in (f"fetch:http://127.0.0.1:{port}/hello.txt", f"fetch:http://localhost:{port}/hello.txt", f"fetch:http://[::1]:{port}/hello.txt",

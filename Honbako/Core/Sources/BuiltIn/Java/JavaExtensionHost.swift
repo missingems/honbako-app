@@ -7,6 +7,46 @@ import UniformTypeIdentifiers
 final class JavaExtensionHost: NSObject, JavaExtensionHosting, @unchecked Sendable {
     static let shared = JavaExtensionHost()
 
+    private let lock = NSLock()
+    private var number = 0
+    private var scripts: [Int: JavaExtensionScript] = [:]
+
+    func answer(_ request: String) -> String? {
+        let reply: [String: Any]
+        do {
+            guard let question = try JSONSerialization.jsonObject(with: Data(request.utf8)) as? [String: Any],
+                  let operation = question["op"] as? String else { throw JavaExtensionScript.Refused("Invalid question") }
+            reply = try answer(operation, question)
+        } catch {
+            reply = ["error": error.localizedDescription]
+        }
+        guard JSONSerialization.isValidJSONObject(reply), let data = try? JSONSerialization.data(withJSONObject: reply) else {
+            return #"{"error":"The answer can't be given as text"}"#
+        }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    private func answer(_ operation: String, _ question: [String: Any]) throws -> [String: Any] {
+        if operation == "open" {
+            let script = try JavaExtensionScript()
+            return ["id": lock.withLock { number += 1; scripts[number] = script; return number }]
+        }
+        let id = question["id"] as? Int ?? 0
+        if operation == "close" {
+            lock.withLock { scripts.removeValue(forKey: id) }?.close()
+            return [:]
+        }
+        guard let script = lock.withLock({ scripts[id] }) else { throw JavaExtensionScript.Refused("The script engine is closed") }
+        switch operation {
+            case "run": return try script.run(question["source"] as? String ?? "")
+            case "answer": return try script.answer(question["value"], failure: question["failure"] as? String)
+            case "bind":
+                script.bind(question["name"] as? String ?? "", methods: question["methods"] as? [String] ?? [])
+                return [:]
+            default: throw JavaExtensionScript.Refused("Unknown question")
+        }
+    }
+
     private static let maximumPixels = 20_000_000
 
     func pixels(ofPicture picture: Data, sample: Int) -> Data? {
