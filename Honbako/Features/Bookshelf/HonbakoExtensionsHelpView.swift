@@ -53,7 +53,7 @@ enum HonbakoExtensionsHelp {
             ]),
             Item(id: "add", question: String(localized: "How do I add a repository?"), answer: [
                 String(localized: "Copy the repository’s link. It usually ends in index.min.json."),
-                String(localized: "In Repositories, tap the + button, paste the link and tap Add. Honbako checks the link first. Then open the repository and install the extensions you want."),
+                String(localized: "In Extensions, tap the + button, paste the link and tap Add. Honbako checks the link first. Then install the extensions you want from the list."),
             ], callouts: [
                 Callout(kind: .warning, text: String(localized: "Honbako doesn’t include or recommend any repositories. Add only repositories you trust and have the right to use.")),
             ]),
@@ -63,7 +63,7 @@ enum HonbakoExtensionsHelp {
         ]
         if javaExtensions {
             items.append(Item(id: "adult", question: String(localized: "What does Show 18+ Extensions do?"), answer: [
-                String(localized: "It’s the first row in Repositories and in each repository."),
+                String(localized: "It’s in Extensions, above the list."),
                 String(localized: "When it’s off, extensions marked 18+ are hidden, and their sources stay out of Search. Turning it on asks you to confirm that you’re 18 or older."),
             ], callouts: [
                 Callout(kind: .warning, text: String(localized: "The 18+ mark comes from each extension’s author. It can be wrong or missing, so adult content can still appear.")),

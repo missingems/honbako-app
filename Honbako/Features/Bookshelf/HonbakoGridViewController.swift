@@ -699,7 +699,7 @@ final class HonbakoGridViewController: UIViewController {
 
     private func presentAddSource(didDismiss: @escaping () -> Void) {
         presentRecovery(NavigationStack {
-            HonbakoSourceListsView()
+            HonbakoExtensionsView()
                 .toolbar { ToolbarItem(placement: .cancellationAction) { HonbakoRecoveryCloseButton() } }
         }.honbakoTint(), didDismiss: didDismiss)
     }

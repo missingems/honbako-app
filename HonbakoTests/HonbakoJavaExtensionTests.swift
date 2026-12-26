@@ -45,6 +45,25 @@ struct HonbakoJavaExtensionTests {
         #expect(JavaExtensionSources.visible(mislabelled, preferredLanguages: ["en"]).map(\.id) == ["6", "7"])
     }
 
+    @Test("One list for every repository: an extension offered twice is there once, from where it was installed")
+    @MainActor func oneListForAllRepositories() async throws {
+        func repository(_ name: String) -> JavaExtensionRepositories.Repository {
+            .init(indexURL: URL(string: "https://\(name).example/index.min.json")!, name: name)
+        }
+        func offer(_ id: String, _ version: Int64, from: JavaExtensionRepositories.Repository, warning: Int64 = 1) -> JavaExtensionRepositories.Offer {
+            .init(package: .init(name: id, packageName: id, extensionLib: "1.4", versionCode: version, versionName: "\(version)", language: "en",
+                                 contentWarning: warning, iconURL: nil, artifacts: [], sources: []), repository: from)
+        }
+        let one = repository("one"), two = repository("two")
+        #expect(HonbakoDeviceExtensions.chosen([offer("a", 1, from: one), offer("a", 2, from: two)], installedFrom: nil)?.repository == two)
+        #expect(HonbakoDeviceExtensions.chosen([offer("a", 1, from: one), offer("a", 2, from: two)], installedFrom: one.indexURL)?.repository == one)
+        let extensions = HonbakoDeviceExtensions(fixed: [one: [offer("a", 1, from: one), offer("b", 1, from: one, warning: 3)], two: [offer("a", 2, from: two)]])
+        await extensions.reload()
+        #expect(extensions.shown("", showsAdult: true).filter { !$0.isInstalled }.map(\.id) == ["a", "b"])
+        #expect(extensions.shown("", showsAdult: false).filter { !$0.isInstalled }.map(\.id) == ["a"])
+        #expect(extensions.hidesMatches("b", showsAdult: false) && !extensions.hidesMatches("a", showsAdult: false))
+    }
+
     @Test("Installed sources are keyed by their source ID")
     func sourceKeys() {
         let source = HonbakoKit.Source.javaExtension(

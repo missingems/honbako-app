@@ -54,8 +54,6 @@ struct HonbakoExtensionUpdatesSection: View {
                     .disabled(!updates.working.isEmpty)
                     .accessibilityIdentifier("Honbako.Extensions.UpdateAll")
             }
-            Toggle("Update Reminders", isOn: Binding { updating.reminds } set: { updating.setReminds($0) })
-                .accessibilityIdentifier("Honbako.Extensions.UpdateReminders")
         } header: { Text("Updates") }
     }
 

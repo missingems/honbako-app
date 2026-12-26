@@ -38,9 +38,16 @@ struct HonbakoAdultExtensionsSection: View {
     let showsAdult: Bool
     var hidesMatches = false
     @Binding var confirming: Bool
+    var updating: HonbakoExtensionUpdating?
 
     var body: some View {
         Section {
+            if let updating {
+                Toggle(isOn: Binding { updating.reminds } set: { updating.setReminds($0) }) {
+                    Label("Update Reminders", systemImage: "bell")
+                }
+                .accessibilityIdentifier("Honbako.Extensions.UpdateReminders")
+            }
             Toggle(isOn: HonbakoAdultExtensions.binding(showsAdult, confirming: $confirming)) {
                 Label("Show 18+ Extensions", systemImage: "18.circle")
             }

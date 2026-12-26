@@ -38,7 +38,7 @@ struct HonbakoSourceSetupRecoverySection: View {
                         ForEach(extensions) { item in
                             HonbakoSourceSetupRecoveryRow(item: item)
                         }
-                        NavigationLink("Repositories") { HonbakoSourceListsView() }
+                        NavigationLink("Extensions") { HonbakoExtensionsView() }
                     }
                 }
                 #endif

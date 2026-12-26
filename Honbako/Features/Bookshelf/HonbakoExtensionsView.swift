@@ -1,114 +1,163 @@
-#if HONBAKO_EXTERNAL_SOURCES
 import SwiftUI
 
 struct HonbakoExtensionsView: View {
     var runtime = HonbakoExtensionsHelp.Runtime.current
-    @State private var repositoryCount: Int?
+    @State var query = ""
     @State private var adding = false
     @State private var showsHelp = false
-    @State private var serverStore: HonbakoSourceListsView.ServerStore?
+    @State private var loaded = false
+    @State private var serverStores: [ServerStore] = []
+    @State private var openedStore: ServerStore?
+    @Environment(\.horizontalSizeClass) private var widthClass
     #if HONBAKO_JAVA_EXTENSIONS
-    @State private var deviceRepository: JavaExtensionRepositories.Repository?
-    @State private var hasDeviceExtensions = false
+    @AppStorage(JavaExtensionPolicy.showsAdultKey) private var showsAdult = false
+    @State private var confirmingAdult = false
     @State private var updating = HonbakoExtensionUpdating()
+    @State var device = HonbakoDeviceExtensions()
+    @ObservedObject private var updates = JavaExtensionUpdates.shared
     #endif
+
+    struct ServerStore: Hashable {
+        let server: String
+        let serverName: String
+        let store: SuwayomiExtensionStore.Store
+    }
 
     var body: some View {
         List {
             Group {
                 #if HONBAKO_JAVA_EXTENSIONS
-                HonbakoSyncedExtensionsSection()
-                if hasDeviceExtensions { HonbakoExtensionUpdatesSection(updating: updating) }
+                if query.isEmpty {
+                    HonbakoSyncedExtensionsSection()
+                    if !updates.updates.isEmpty { HonbakoExtensionUpdatesSection(updating: updating) }
+                }
                 #endif
-                Section {
-                    NavigationLink {
-                        HonbakoSourceListsView()
-                    } label: {
-                        Label {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text("Repositories")
-                                if let repositoryCount {
-                                    Text(repositoryCount == 0 ? String(localized: "No repositories")
-                                        : repositoryCount == 1 ? String(localized: "1 repository")
-                                        : String(localized: "\(repositoryCount) repositories"))
-                                        .font(.subheadline).foregroundStyle(.secondary)
-                                }
-                            }
-                        } icon: { Image(systemName: "puzzlepiece.extension") }
+                if query.isEmpty { repositories }
+                #if HONBAKO_JAVA_EXTENSIONS
+                if runtime != .personalServer {
+                    let hidesMatches = device.hidesMatches(query, showsAdult: showsAdult)
+                    if query.isEmpty || hidesMatches {
+                        HonbakoAdultExtensionsSection(showsAdult: showsAdult, hidesMatches: hidesMatches, confirming: $confirmingAdult,
+                                                      updating: query.isEmpty && !device.installed.isEmpty ? updating : nil)
                     }
-                    .accessibilityIdentifier("Honbako.Extensions.Repositories")
-                    Button("Add Repository", systemImage: "plus") { adding = true }
-                        .accessibilityIdentifier("Honbako.Extensions.AddRepository")
+                    HonbakoDeviceExtensionsSections(extensions: device, query: query, showsAdult: showsAdult,
+                                                    updatedAbove: query.isEmpty ? Set(updates.updates.map(\.packageName)) : [])
                 }
-
-                Section {
-                    Button { showsHelp = true } label: {
-                        Label("Extensions Help", systemImage: "questionmark.circle")
-                    }
-                    .accessibilityIdentifier("Honbako.Extensions.HelpRow")
-                }
+                #endif
             }
             .honbakoPaperRows()
         }
         .honbakoPaperListBackground()
+        #if HONBAKO_JAVA_EXTENSIONS
+        .searchable(text: $query, placement: widthClass == .regular ? .automatic : .navigationBarDrawer(displayMode: .always),
+                    prompt: "Find an extension")
+        #endif
         .navigationTitle("Extensions")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button("Add Repository", systemImage: "plus") { adding = true }
+                    .accessibilityIdentifier("Honbako.Extensions.AddRepository")
                 Button { showsHelp = true } label: { Label("Help", systemImage: "questionmark.circle") }
                     .accessibilityIdentifier("Honbako.Extensions.Help")
             }
         }
         .navigationDestination(isPresented: $showsHelp) { HonbakoExtensionsHelpView(runtime: runtime) }
+        .navigationDestination(item: $openedStore) { serverExtensions($0) }
         .sheet(isPresented: $adding) {
             #if HONBAKO_JAVA_EXTENSIONS
-            HonbakoAddSourceListView(didAddToServer: addedToServer, didAddToDevice: { repository in
-                await reload()
-                deviceRepository = repository
-            })
+            HonbakoAddSourceListView(didAddToServer: addedToServer, didAddToDevice: { _ in await reload() })
             #else
             HonbakoAddSourceListView(didAddToServer: addedToServer)
             #endif
         }
-        .navigationDestination(item: $serverStore) {
-            HonbakoServerExtensionsView(server: $0.server, title: $0.store.name, store: $0.store)
-        }
+        .task { await reload() }
         #if HONBAKO_JAVA_EXTENSIONS
-        .navigationDestination(item: $deviceRepository) { HonbakoDeviceExtensionsView(repository: $0) }
+        .task { await JavaExtensionUpdates.shared.check(olderThan: 10 * 60) }
+        .honbakoAdultExtensionsConfirmation($confirmingAdult)
+        .honbakoExtensionUpdating(updating)
+        .modifier(HonbakoDeviceExtensionsHost(extensions: device))
         #endif
-        .task {
-            await reload()
+        .refreshable {
+            await reload(readingAgain: true)
             #if HONBAKO_JAVA_EXTENSIONS
-            await JavaExtensionUpdates.shared.check(olderThan: 10 * 60)
+            await JavaExtensionUpdates.shared.check(olderThan: 0)
             #endif
         }
+        .onReceive(NotificationCenter.default.publisher(for: .sourcesChanged)) { _ in Task { await reload() } }
+    }
+
+    private var hasDeviceRepositories: Bool {
         #if HONBAKO_JAVA_EXTENSIONS
-        .honbakoExtensionUpdating(updating)
-        .refreshable { await JavaExtensionUpdates.shared.check(olderThan: 0) }
+        !device.repositories.isEmpty
+        #else
+        false
         #endif
-        .onReceive(NotificationCenter.default.publisher(for: .sourcesChanged)) { _ in
-            Task { await reload() }
+    }
+
+    @ViewBuilder private var repositories: some View {
+        if serverStores.isEmpty, !hasDeviceRepositories {
+            if loaded {
+                ContentUnavailableView {
+                    Label("No Repositories", systemImage: "puzzlepiece.extension")
+                } description: {
+                    Text("A repository is a list of extensions, shared as a link. Add one to install extensions.")
+                } actions: {
+                    Button("Add Repository") { adding = true }
+                        .accessibilityIdentifier("Honbako.Repositories.AddEmpty")
+                }
+            }
         }
+        #if HONBAKO_JAVA_EXTENSIONS
+        if hasDeviceRepositories {
+            Section("Repositories") {
+                ForEach(device.repositories) { repository in
+                    HonbakoRepositoryRow(name: repository.name, link: repository.indexURL.absoluteString,
+                                         problem: device.problems[repository.id],
+                                         refresh: { await device.read(repository) },
+                                         remove: { device.remove(repository) })
+                }
+            }
+        }
+        #endif
+        if !serverStores.isEmpty {
+            Section {
+                ForEach(serverStores, id: \.self) { item in
+                    NavigationLink { serverExtensions(item) } label: {
+                        HonbakoRepositoryRow(name: item.store.name, link: item.store.indexUrl, server: item.serverName,
+                                             refresh: { await reload() }, remove: { Task { await remove(item) } })
+                    }
+                }
+            } header: { Text("On Personal Server") }
+            footer: { Text("These extensions run on your Personal Server. Installed ones appear as sources in Search.") }
+        }
+    }
+
+    private func remove(_ item: ServerStore) async {
+        try? await SuwayomiExtensionStore(server: item.server).removeStore(item.store)
+        await reload()
     }
 
     private func addedToServer(_ server: String, _ store: SuwayomiExtensionStore.Store) async {
         await reload()
-        let name = await SuwayomiExtensionStore.servers().first { $0.key == server }?.name ?? ""
-        serverStore = .init(server: server, serverName: name, store: store)
+        openedStore = serverStores.first { $0.server == server && $0.store == store }
     }
 
-    private func reload() async {
+    private func reload(readingAgain: Bool = false) async {
         #if HONBAKO_JAVA_EXTENSIONS
-        var count = runtime != .personalServer ? JavaExtensionRepositories.all().count : 0
-        hasDeviceExtensions = !JavaExtensionUpdates.shared.updates.isEmpty
-            || runtime != .personalServer && !JavaExtensionLibrary.installed().isEmpty
-        #else
-        var count = 0
+        if runtime != .personalServer { await device.reload(readingAgain: readingAgain) }
         #endif
+        var stores: [ServerStore] = []
         for server in await SuwayomiExtensionStore.servers() {
-            count += (try? await SuwayomiExtensionStore(server: server.key).stores())?.count ?? 0
+            for store in (try? await SuwayomiExtensionStore(server: server.key).stores()) ?? [] {
+                stores.append(.init(server: server.key, serverName: server.name, store: store))
+            }
         }
-        repositoryCount = count
+        serverStores = stores
+        loaded = true
+    }
+
+    private func serverExtensions(_ item: ServerStore) -> some View {
+        HonbakoServerExtensionsView(server: item.server, title: item.store.name, store: item.store)
     }
 }
-#endif

@@ -47,8 +47,8 @@ struct HonbakoExtensionsHelpTests {
 
     @Test("A repository row shows the host and path without the scheme")
     func shortLink() {
-        #expect(HonbakoSourceListsView.shortLink("https://example.com/extensions/index.min.json") == "example.com/extensions/index.min.json")
-        #expect(HonbakoSourceListsView.shortLink("not a link") == "not a link")
+        #expect(HonbakoRepositoryRow.shortLink("https://example.com/extensions/index.min.json") == "example.com/extensions/index.min.json")
+        #expect(HonbakoRepositoryRow.shortLink("not a link") == "not a link")
     }
 }
 
@@ -89,7 +89,7 @@ struct HonbakoExtensionsHelpRenderTests {
     func repositories() async throws {
         let fixture = JavaExtensionRepositories.Repository(indexURL: URL(string: "https://example.com/extensions/index.min.json")!,
                                                            name: "Example Repository")
-        try await render(HonbakoSourceListsView(runtime: .device, fixedDeviceRepositories: [fixture]), as: "repositories-device")
+        try await render(HonbakoExtensionsView(runtime: .device, device: .init(fixed: [fixture: []])), as: "repositories-device")
     }
     #endif
 

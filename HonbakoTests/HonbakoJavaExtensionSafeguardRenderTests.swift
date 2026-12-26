@@ -79,7 +79,7 @@ struct HonbakoJavaExtensionSafeguardRenderTests {
         let offers = [Self.offer("Honbako Sample", package: "xyz.honbako.sample", warning: 1),
                       Self.offer("Honbako Sample After Dark", package: "xyz.honbako.sampleadult", warning: 3)]
         let host = UIHostingController(rootView: NavigationStack {
-            HonbakoDeviceExtensionsView(repository: Self.repository, fixedOffers: offers)
+            HonbakoExtensionsView(runtime: .device, device: .init(fixed: [Self.repository: offers]))
         })
         let window = try window(host)
         defer { window.isHidden = true; window.rootViewController = nil }
@@ -115,7 +115,7 @@ struct HonbakoJavaExtensionSafeguardRenderTests {
         }
         for (query, offered) in [("dark", !showsAdult), ("sample", false), ("nowhere", false)] {
             let window = try window(UIHostingController(rootView: NavigationStack {
-                HonbakoDeviceExtensionsView(repository: Self.repository, fixedOffers: offers, query: query)
+                HonbakoExtensionsView(runtime: .device, query: query, device: .init(fixed: [Self.repository: offers]))
             }))
             defer { window.isHidden = true; window.rootViewController = nil }
             try await settle(window, for: .milliseconds(900))
