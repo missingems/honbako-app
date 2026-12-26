@@ -8,6 +8,7 @@ struct HonbakoReaderActionsView: View {
     @State private var removingDownloads = false
     @State private var removingBook = false
     @State private var repairing = false
+    @State private var hearsOfChapters = false
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     let sourceAvailable: Bool
@@ -74,21 +75,16 @@ struct HonbakoReaderActionsView: View {
                 }
                 .accessibilityIdentifier("Honbako.Reader.DownloadFailed")
             }
-            Button {
-                guard model.isInLibrary else {
-                    model.message = String(localized: "Add this manga to your library to enable chapter alerts.")
-                    return
-                }
-                guard pro.hasPro else { requestPro(.chapterAlerts); return }
-                Task { await model.setNotifications(!model.notificationsEnabled || !model.notificationsAuthorized) }
-            } label: {
+            Toggle(isOn: Binding(get: { hearsOfChapters }, set: turnNotifications)) {
                 HStack {
-                    Label("New Chapter Notifications", systemImage: model.notificationsEnabled && model.notificationsAuthorized ? "bell.badge" : "bell.slash")
+                    Label("Notifications", systemImage: "bell")
                     Spacer()
-                    Text(notificationState).honbakoPaperInk()
+                    if !pro.hasPro { Text("Pro").honbakoPaperInk() }
                 }
             }
+            .tint(Color(uiColor: .systemGreen))
             .disabled(model.busy)
+            .accessibilityLabel("New Chapter Notifications")
             .accessibilityIdentifier("Honbako.Reader.Notify")
             if model.notificationsDenied {
                 Button("Open Notification Settings") {
@@ -99,6 +95,7 @@ struct HonbakoReaderActionsView: View {
             if let message = model.message { Text(message).font(.footnote).honbakoPaperInk() }
         }
         .task { await model.refresh() }
+        .onChange(of: isTold, initial: true) { _, told in hearsOfChapters = told }
         .onReceive(NotificationCenter.default.publisher(for: .shelfChanged)) { _ in Task { await model.refresh() } }
         .onReceive(NotificationCenter.default.publisher(for: HonbakoProStore.entitlementChangedNotification)) { _ in Task { await model.refresh() } }
         .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await model.refresh() } } }
@@ -111,11 +108,14 @@ struct HonbakoReaderActionsView: View {
         } message: { Text("Its downloads will be deleted too.") }
     }
 
-    private var notificationState: String {
-        guard model.isInLibrary else { return String(localized: "Add First") }
-        guard pro.hasPro else { return String(localized: "Pro") }
-        guard model.notificationsEnabled else { return String(localized: "Off") }
-        return model.notificationsAuthorized ? String(localized: "On") : String(localized: "Allow")
+    private var isTold: Bool { model.isInLibrary && pro.hasPro && model.notificationsEnabled && model.notificationsAuthorized }
+
+    private func turnNotifications(_ on: Bool) {
+        hearsOfChapters = on
+        Task {
+            if model.isInLibrary, !pro.hasPro { requestPro(.chapterAlerts) } else { await model.setNotifications(on) }
+            hearsOfChapters = isTold
+        }
     }
 
     private func download(all: Bool) {

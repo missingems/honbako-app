@@ -92,9 +92,9 @@ final class HonbakoReaderActionsModel: ObservableObject {
         defer { busy = false }
         await HonbakoChapterAlerts.shared.setEnabled(enabled, for: manga.identifier)
         await refresh()
-        if !enabled { message = String(localized: "New chapter notifications are off.") }
-        else if notificationsAuthorized { message = String(localized: "New chapter notifications are on.") }
-        else if notificationsDenied {
+        if !enabled || notificationsAuthorized {
+            message = nil
+        } else if notificationsDenied {
             message = String(localized: "Allow notifications for Honbako in System Settings to receive chapter alerts.")
         } else {
             message = String(localized: "Notification permission wasn’t granted. Try again when you’re ready.")
