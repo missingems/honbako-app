@@ -65,6 +65,7 @@ struct HonbakoSourcesView: View {
             places
                 .listStyle(.sidebar)
                 .listSectionSpacing(.compact)
+                .contentMargins(.top, isPad ? 88 : nil, for: .scrollContent)
                 .scrollContentBackground(.hidden)
                 .background {
                     HonbakoPaperBackground().overlay(Color.primary.opacity(0.04))

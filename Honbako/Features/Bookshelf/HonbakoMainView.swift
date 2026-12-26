@@ -98,7 +98,8 @@ struct HonbakoMainView: View {
             .animation(.easeInOut(duration: 0.2), value: showsResults)
             .honbakoSafeAreaBar(edge: .top) {
                 HonbakoHomeHeaderBar(header: header, grid: shown,
-                                     title: hasTabsInBar ? (highlightedChip.gridTitle, (screen.width - 340) / 2 - 32) : nil) {
+                                     title: ownTitle) {
+                    if searchesInRow, hasTabsInBar { searchField.padding(.horizontal, HonbakoVolumeGridLayout.margin) }
                     if chips.count > 1 {
                         HonbakoHomeChipsBar(chips: chips, selectionID: highlightedChipID, select: select)
                             .equatable()
@@ -112,14 +113,12 @@ struct HonbakoMainView: View {
                                height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom)
                     } action: { screen = $0 }
             }
-            .navigationTitle(Text(verbatim: searchesInRow ? "" : highlightedChip.gridTitle))
-            .toolbarTitleDisplayMode(searchesInRow ? .inline : .inlineLarge)
+            .navigationTitle(Text(verbatim: searchesInRow || drawsTitle ? "" : highlightedChip.gridTitle))
+            .toolbarTitleDisplayMode(searchesInRow || drawsTitle ? .inline : .inlineLarge)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .toolbar {
-                if searchesInRow {
-                    ToolbarItem(placement: .principal) {
-                        HonbakoDuoSearchField(query: $search.query, wantsKeyboard: search.requestsKeyboard)
-                    }
+                if searchesInRow, !hasTabsInBar {
+                    ToolbarItem(placement: .principal) { searchField }
                 }
                 if !searchesInRow {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -151,8 +150,19 @@ struct HonbakoMainView: View {
         }
     }
 
+    private var searchField: some View {
+        HonbakoDuoSearchField(query: $search.query, wantsKeyboard: search.requestsKeyboard)
+    }
+
     private static let hasOwnSearchField = HonbakoDeviceModel.isPhoneDuo || !HonbakoSystemLooks.hasGlass
     private var hasTabsInBar: Bool { UIDevice.current.userInterfaceIdiom == .pad && widthClass == .regular }
+    private var drawsTitle: Bool { hasTabsInBar || !HonbakoSystemLooks.hasGlass }
+    private var ownTitle: HonbakoRowTitle? {
+        guard drawsTitle, hasTabsInBar || !searchesInRow else { return nil }
+        return hasTabsInBar
+            ? .init(name: highlightedChip.gridTitle, width: (screen.width - 340) / 2 - 32, above: HonbakoSystemLooks.hasGlass ? 54 : 61)
+            : .init(name: highlightedChip.gridTitle, width: screen.width - 190, above: 44)
+    }
     private var searchesInRow: Bool { Self.hasOwnSearchField && search.isPresented }
     private var searchQuery: String { search.query.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var showsResults: Bool { search.isPresented && !searchQuery.isEmpty }

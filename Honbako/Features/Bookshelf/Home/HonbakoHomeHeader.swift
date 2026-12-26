@@ -45,7 +45,7 @@ extension View {
 struct HonbakoHomeHeaderBar<Content: View>: View {
     let header: HonbakoHomeHeader
     let grid: HonbakoHomeHeader.Grid
-    let title: (name: String, width: CGFloat)?
+    let title: HonbakoRowTitle?
     @ViewBuilder let content: Content
 
     private var isScrolled: Bool { header.scrolled.contains(grid) }
@@ -54,7 +54,7 @@ struct HonbakoHomeHeaderBar<Content: View>: View {
         VStack(spacing: 0) {
             if let title {
                 Color.clear.frame(height: 0)
-                    .overlay(alignment: .topLeading) { HonbakoPadTitle(title: title.name, isSmall: isScrolled, width: title.width) }
+                    .overlay(alignment: .topLeading) { HonbakoRowTitleView(title: title, isSmall: isScrolled) }
             }
             content
         }
@@ -63,24 +63,28 @@ struct HonbakoHomeHeaderBar<Content: View>: View {
     }
 }
 
-private struct HonbakoPadTitle: View {
-    private static let row = (height: CGFloat(44), above: CGFloat(54))
-    let title: String
-    let isSmall: Bool
+struct HonbakoRowTitle: Equatable {
+    let name: String
     let width: CGFloat
+    let above: CGFloat
+}
+
+private struct HonbakoRowTitleView: View {
+    let title: HonbakoRowTitle
+    let isSmall: Bool
 
     var body: some View {
-        Text(verbatim: title)
+        Text(verbatim: title.name)
             .font(.system(size: 34, weight: .bold))
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .contentTransition(.identity)
-            .transaction(value: title) { $0.animation = nil }
-            .frame(width: max(80, width), height: Self.row.height, alignment: .leading)
+            .transaction(value: title.name) { $0.animation = nil }
+            .frame(width: max(80, title.width), height: 44, alignment: .leading)
             .scaleEffect(isSmall ? 0.55 : 1, anchor: .leading)
             .animation(.easeInOut(duration: 0.2), value: isSmall)
             .padding(.leading, HonbakoVolumeGridLayout.margin)
-            .offset(y: -Self.row.above)
+            .offset(y: -title.above)
             .allowsHitTesting(false)
             .accessibilityAddTraits(.isHeader)
     }

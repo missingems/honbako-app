@@ -82,10 +82,10 @@ final class HonbakoReaderSheetsDuoTests: XCTestCase {
 
         reader.openChapterList()
         await settle(window, steps: 50)
-        XCTAssertNotNil(reader.presentedViewController)
+        let hasRoom = try XCTUnwrap(reader.presentedViewController).view.bounds.width >= 540
         try await keep(window, name: "duo-\(display)-chapters-list")
         let chaptersText = try recognizedText(window)
-        XCTAssertEqual(chaptersText.contains("offlinereading"), window.traitCollection.horizontalSizeClass == .regular, chaptersText)
+        XCTAssertEqual(chaptersText.contains("offlinereading"), hasRoom, chaptersText)
         reader.presentedViewController?.dismiss(animated: false)
         await settle(window, steps: 10)
         reader.honbakoIsPreparingOpening = true
