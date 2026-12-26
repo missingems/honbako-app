@@ -1,0 +1,190 @@
+Honbako
+Copyright (C) 2026 Jun
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License, version 3, as published by the Free
+Software Foundation. It is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See LICENSE for the full text.
+
+ADDITIONAL-PERMISSION.md adds two permissions under section 7 of that licence,
+for the code Jun holds the copyright to.
+
+
+AIDOKU
+======
+
+Honbako began as a fork of Aidoku, the iOS manga reader by Skittyblock.
+
+  Upstream:   https://github.com/Aidoku/Aidoku
+  Licence:    GNU General Public License, version 3 (see LICENSE)
+  Copyright:  the Aidoku authors
+
+Honbako's changes began in October 2026. Honbako is not affiliated with Aidoku
+or endorsed by it.
+
+Versions 1.0.0 to 1.0.2 contained Aidoku code and did not credit it. That was a
+mistake. Their source is available under the same licence to anyone who asks:
+write to jun@honbako.xyz.
+
+The code has since been rewritten, and the way the sources, the library
+and the reader work has been designed anew. The version this repository starts
+from was compared with Aidoku at commit ceee58b (17 October 2026) and its source
+runner at dc53eb5 (11 October 2026), leaving out spaces, comments and imports
+and treating the two apps' names as the same:
+
+- No source code file is identical. The identical files are the licence text and
+  six short ones that Xcode writes.
+- 324 of about 114,000 lines of Swift, or 0.3%, sit in runs of three or more that
+  also appear in Aidoku and are at least 45 characters long. None of these runs
+  is six lines or longer, and none is shared with the source runner.
+- No text key is shared, apart from one that Apple defines. Between 86 and 109
+  texts in each language are the same, all of them short labels.
+- The names of database and backup fields are the same, so that a library from
+  an earlier version still opens.
+
+
+SWIFT PACKAGES IN THE APP
+=========================
+
+Versions are those pinned in
+Honbako.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved.
+Each package's own licence file is copied in THIRD-PARTY-LICENSES.txt. MIT, BSD
+and Apache-2.0 code can be combined with GPLv3 code.
+
+Gifu 3.5.1                                                    MIT
+  Animated pictures. Copyright (c) 2014-2018 Reda Lemeden.
+  https://github.com/kaishin/Gifu
+
+MarkdownUI (swift-markdown-ui) 2.4.1                          MIT
+  Formatted text. Copyright (c) 2020 Guillermo Gonzalez.
+  https://github.com/gonzalezreal/swift-markdown-ui
+
+NetworkImage 6.0.1                                            MIT
+  Used by MarkdownUI. Copyright (c) 2020 Guille Gonzalez.
+  https://github.com/gonzalezreal/NetworkImage
+
+Nuke 13.2.0                                                   MIT
+  Picture loading and caching. Copyright (c) 2015-2026 Alexander Grebenyuk.
+  https://github.com/kean/Nuke
+
+RevenueCat (purchases-ios) 5.106.0                            MIT
+  Purchases. Copyright (c) 2024 RevenueCat, Inc.
+  https://github.com/RevenueCat/purchases-ios
+
+swift-cmark 0.8.0                                             BSD-2-Clause, and MIT
+  Used by MarkdownUI. Copyright (c) 2014 John MacFarlane. Parts copyright
+  (c) 2012 Vicent Marti, (c) 2012 GitHub, Inc., and (c) 2009 Public Software
+  Group e. V. Its test specification is CC-BY-SA-4.0 and is not in the app.
+  https://github.com/swiftlang/swift-cmark
+
+SwiftSoup 2.13.7                                              MIT
+  Reads web pages. Copyright (c) 2009-2025 Jonathan Hedley and (c) 2016-2025
+  Nabil Chatbi. Contains LRUCache, copyright (c) 2021 Nick Lockwood, MIT.
+  https://github.com/scinfu/SwiftSoup
+
+Texture (AsyncDisplayKit) 3.1.1                               Apache-2.0
+  The scrolling reader's page views. Created by Pinterest from AsyncDisplayKit,
+  originally by Facebook. Honbako uses the build published by Skittyblock at
+  https://github.com/Skittyblock/Texture, which arrives as a compiled framework.
+  Its source is in the same repository at tag 3.1.1. It has no NOTICE file.
+
+ZIPFoundation 0.9.20                                          MIT
+  Reads and writes archives. Copyright (c) 2017-2025 Thomas Zoechling.
+  https://github.com/weichsel/ZIPFoundation
+
+
+GOOGLE'S ADVERTISING LIBRARIES (NOT FREE SOFTWARE)
+==================================================
+
+Google Mobile Ads SDK 13.12.0
+  https://github.com/googleads/swift-package-manager-google-mobile-ads
+Google User Messaging Platform SDK 3.1.0
+  https://github.com/googleads/swift-package-manager-google-user-messaging-platform
+
+The small Swift wrappers in those repositories are Apache-2.0. The libraries they
+download are closed: Google supplies them compiled, without source, under its own
+terms (https://developers.google.com/admob/terms). They are not compatible with
+the GPL. ADDITIONAL-PERMISSION.md allows Honbako's own code to be combined with
+them. It cannot allow that for code owned by anyone else.
+
+The setting HONBAKO_ADS turns off Honbako's advertising code, and it is off by
+default. The two libraries are still linked into the app when it is off.
+
+
+THE JAVA RUNTIME FOR EXTENSIONS
+===============================
+
+Only builds that turn on HONBAKO_JAVA_EXTENSIONS contain these parts. None of
+them is in this repository: Tools/java-extensions/prepare.sh assembles them from
+their own sources. Such a build carries their licence files and shows them in
+Settings > Open-Source Licenses.
+
+Eclipse OpenJ9 and Eclipse OMR
+  Used under Apache-2.0, from the choice their authors offer (EPL-2.0, or
+  Apache-2.0, or GPLv2 with exceptions). Modified: the patches are those of
+  oneechan-runtime, below.
+  https://github.com/eclipse-openj9/openj9
+  https://github.com/eclipse-omr/omr
+
+OpenJDK 21 class library (openj9-openjdk-jdk21)
+  GPLv2 with the Classpath Exception. That exception is what lets it be linked
+  with GPLv3 code; GPLv2 alone would not. Modified by the same patches. Its
+  source has to be offered with every build that contains it.
+  https://github.com/ibmruntimes/openj9-openjdk-jdk21
+
+oneechan-runtime
+  Build scripts, MPL-2.0. Used to build the runtime, not shipped. Its patches
+  are licensed like the files they change.
+  https://github.com/leros1337/oneechan-runtime
+
+libffi (MIT) and zlib (Zlib), inside OpenJ9.
+
+Libraries in honbako-extension-deps.jar. The list, and the licence texts that are
+not taken from the library files themselves, are in
+experiments/extension-runtime/notices:
+  Apache-2.0    Kotlin standard library, kotlinx.coroutines,
+                kotlinx.serialization, kotlinx.datetime, OkHttp, Okio, RxJava 1,
+                Koin, Jackson, the QuickJS bindings from Cash App, dex2jar, the
+                Tachiyomi extension API, Android Open Source Project classes
+  MPL-2.0       Suwayomi-Server's Android compatibility layer
+                https://github.com/Suwayomi/Suwayomi-Server
+  MIT           jsoup, Injekt
+  BSD-3-Clause  ASM
+  BSD-2-Clause  apk-parser
+
+Not established:
+  - android.util.Log in Suwayomi-Server's compatibility layer looks decompiled
+    and has no licence header, so where it came from is unknown. Honbako has its
+    own replacement (experiments/extension-runtime/java/android/util/Log.java), which
+    comes first when the app looks for the class, but the original is still in
+    honbako-extension-deps.jar.
+  - The android.jar stubs Suwayomi-Server uses are presumed to be Apache-2.0,
+    from the Android Open Source Project. Their source repository could not be
+    opened to confirm it.
+  - The NOTICE files of Kotlin, OkHttp, Koin and dex2jar, if they have any, have
+    not been collected.
+
+The Java files in this repository that sit in other projects' packages
+(android.*, app.cash.quickjs, eu.kanade.tachiyomi.*, libcore.*, okhttp3.*,
+suwayomi.*, xyz.nulldev.*) were added by Honbako to stand in for classes with
+those names. The package names are needed for extensions to find them. They carry
+no other project's copyright notice, and have not been compared line by line with
+the originals.
+
+
+NOT COVERED BY THE LICENCE
+==========================
+
+These are not licensed under the GPL. All rights are reserved by their owners.
+
+  - The name Honbako and the Honbako app icon
+    (Honbako/App/Resources/Assets.xcassets/HonbakoIcon.appiconset).
+  - Character illustrations by Wataobi (https://wataokiba.net), licensed to
+    Honbako, and the screenshots and sample books that show them. The published
+    app has them. This repository has plain stand-ins instead.
+  - The logos of Komga, Kavita and Suwayomi, which belong to those projects and
+    are used only to point to them. This repository has plain stand-ins instead.
+    Honbako is not affiliated with these projects.
+
+Apple, App Store, iPhone, iPad, Mac and TestFlight are trademarks of Apple Inc.
