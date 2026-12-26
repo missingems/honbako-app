@@ -76,11 +76,14 @@ struct HonbakoReaderActionsView: View {
                 .accessibilityIdentifier("Honbako.Reader.DownloadFailed")
             }
             Toggle(isOn: Binding(get: { hearsOfChapters }, set: turnNotifications)) {
-                HStack {
-                    Label("Notifications", systemImage: "bell")
-                    Spacer()
-                    if !pro.hasPro { Text("Pro").honbakoPaperInk() }
-                }
+                Label {
+                    HStack {
+                        Text("Notifications")
+                        Spacer()
+                        if !pro.hasPro { Text("Pro").honbakoPaperInk() }
+                    }
+                } icon: { Image(systemName: "bell").foregroundStyle(.tint) }
+                .tint(HonbakoPalette.accent)
             }
             .tint(Color(uiColor: .systemGreen))
             .disabled(model.busy)
