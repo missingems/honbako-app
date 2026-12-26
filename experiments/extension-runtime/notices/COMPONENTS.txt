@@ -1,0 +1,28 @@
+Libraries inside honbako-extension-deps.jar, which Tachiyomi and Mihon
+extensions run against. The licence texts are in this folder.
+
+Apache License 2.0 (Apache-2.0.txt; Jackson's NOTICE files are included):
+- Kotlin standard library, kotlinx.coroutines, kotlinx.serialization,
+  kotlinx.datetime (JetBrains) - github.com/JetBrains/kotlin, github.com/Kotlin
+- OkHttp and Okio (Square) - github.com/square/okhttp, github.com/square/okio
+- RxJava 1 (Netflix) - github.com/ReactiveX/RxJava
+- Koin - github.com/InsertKoinIO/koin
+- Jackson core, databind and annotations - github.com/FasterXML/jackson
+- QuickJS bindings (Cash App) - github.com/cashapp/zipline
+- dex2jar - github.com/pxb1988/dex2jar
+- Tachiyomi extension API classes (eu.kanade.tachiyomi) - github.com/keiyoushi/extensions-lib
+- Android compatibility classes from the Android Open Source Project
+  (android.*, org.json) - source.android.com
+
+Mozilla Public License 2.0 (MPL-2.0.txt):
+- Suwayomi-Server's Android compatibility layer and helpers
+  (xyz.nulldev.androidcompat, suwayomi.*). Source code:
+  github.com/Suwayomi/Suwayomi-Server
+
+MIT License:
+- jsoup (jsoup-LICENSE.txt) - github.com/jhy/jsoup
+- Injekt (Injekt-MIT.txt) - github.com/null2264/injekt-koin
+
+BSD licences:
+- ASM (ASM-BSD-3-Clause.txt) - asm.ow2.io
+- apk-parser (apk-parser-BSD-2-Clause.txt) - github.com/hsiafan/apk-parser
