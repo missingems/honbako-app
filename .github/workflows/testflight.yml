@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version, as set in the project (for example 1.0.3)
+        description: Version, as set in the project (for example 1.1.0)
         required: true
         type: string
       build:
