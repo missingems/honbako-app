@@ -169,6 +169,19 @@ struct HonbakoHomeSourcesRenderTests {
         _ = try await render(view, size: CGSize(width: HonbakoPadSidebarWidth, height: 1000), dark: dark, name: name)
     }
 
+    @Test("A site in several languages shows its name in the iPad sidebar")
+    func sidebarSiteName() async throws {
+        func print(named name: String) async throws -> UIImage {
+            let site = HonbakoHomeSite(id: "site.sample", name: name, languages: [.init(key: "en", name: "English"), .init(key: "fr", name: "Français")], key: "en")
+            let view = HonbakoHomeSidebar(chips: [.library, .site(site)], selection: .chip(HonbakoHomeChip.libraryID), notifications: 0,
+                                          select: { _ in }, chooseLanguage: { _ in }, hide: {})
+                .background(Color(uiColor: .systemBackground))
+            return try await render(view, size: CGSize(width: HonbakoPadSidebarWidth, height: 500), dark: false, name: "sidebar-site-\(name)")
+        }
+        let wide = try await print(named: "MMMMMM"), narrow = try await print(named: "llllll")
+        #expect(wide.pngData() != narrow.pngData(), "Two names must not look the same")
+    }
+
     private func render<Content: View>(_ content: Content, size: CGSize, dark: Bool, name: String,
                                        until isReady: (UIImage) -> Bool = { _ in true }) async throws -> UIImage {
         let host = UIHostingController(rootView: content)

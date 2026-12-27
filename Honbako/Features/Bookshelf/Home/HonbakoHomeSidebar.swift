@@ -15,6 +15,7 @@ struct HonbakoHomeSidebar: View, Equatable {
     let chooseLanguage: (HonbakoHomeChip) -> Void
     let hide: () -> Void
     @Environment(\.dynamicTypeSize) private var textSize
+    @ScaledMetric(relativeTo: .body) private var symbolWidth: CGFloat = 44
 
     nonisolated static func == (one: Self, other: Self) -> Bool {
         one.selection == other.selection && one.chips == other.chips && one.notifications == other.notifications
@@ -69,7 +70,11 @@ struct HonbakoHomeSidebar: View, Equatable {
         if case .site(let site) = chip {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
-                    name(of: chip).fixedSize(horizontal: true, vertical: false).frame(maxWidth: .infinity, alignment: .leading)
+                    ZStack(alignment: .leading) {
+                        Text(verbatim: chip.title).lineLimit(1).fixedSize().padding(.leading, symbolWidth).hidden()
+                        name(of: chip)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     languages(site, of: chip, namesOne: true)
                 }
                 HStack(spacing: 8) {
