@@ -313,7 +313,7 @@ extension ReaderViewController {
         let leaving = clearPanelState(endingFit: true, animated: glides)
         if glides {
             controls.panelTurnInFlight = true
-            try? await Task.sleep(for: .seconds(leaving))
+            await origin.zoom.panelGlideEnds(after: leaving)
             guard panelStepIsCurrent(generation), reader === paged else { return }
         }
         let before = paged.pager?.viewControllers?.first

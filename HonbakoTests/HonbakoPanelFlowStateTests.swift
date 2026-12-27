@@ -77,6 +77,31 @@ import UniformTypeIdentifiers
         #expect(zoom.endPanelFit(animated: true, duration: 0.4) == 0.4)
     }
 
+    @Test(arguments: [2.0, 1.0]) func aPageLeavingItsPanelIsWholeBeforeItTurnsHoweverBusyThePhone(scale: Double) async throws {
+        let zoom = rig().zoom
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.addSubview(zoom)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        window.layoutIfNeeded()
+        let rest = zoom.contentOffset
+        zoom.fitPanel(CGRect(x: 200, y: 300, width: 200, height: 150), scale: scale, animated: false)
+        try await Task.sleep(for: .milliseconds(50))
+        let leaving = zoom.endPanelFit(animated: true, duration: 0.4)
+        let clock = ContinuousClock.now + .seconds(leaving)
+        Thread.sleep(forTimeInterval: 0.25)
+        try await Task.sleep(until: clock, clock: .continuous)
+        #expect(offRest(zoom, rest) > 5, "The clock alone is early")
+        await zoom.panelGlideEnds(after: 0)
+        #expect(offRest(zoom, rest) < 0.5)
+    }
+
+    private func offRest(_ zoom: ZoomableScrollView, _ rest: CGPoint) -> CGFloat {
+        guard let shown = zoom.layer.presentation()?.bounds.origin else { return 0 }
+        return hypot(shown.x - rest.x, shown.y - rest.y)
+    }
+
     @Test func aPageThatCannotZoomIsNotFitted() {
         let zoom = ZoomableScrollView(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
         #expect(!zoom.fitPanel(CGRect(x: 0, y: 0, width: 100, height: 100), scale: 2, animated: false))

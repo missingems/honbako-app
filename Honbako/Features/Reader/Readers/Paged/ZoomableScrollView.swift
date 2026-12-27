@@ -355,6 +355,18 @@ class ZoomableScrollView: UIScrollView, UIScrollViewDelegate {
         return glide
     }
 
+    private var isPanelGliding: Bool {
+        isZoomGliding || layer.animationKeys()?.contains { $0.hasPrefix("bounds") } == true
+    }
+
+    func panelGlideEnds(after duration: TimeInterval) async {
+        try? await Task.sleep(for: .seconds(duration))
+        let latest = ContinuousClock.now + .seconds(1)
+        while !Task.isCancelled, window != nil, isPanelGliding, ContinuousClock.now < latest {
+            try? await Task.sleep(for: .milliseconds(8))
+        }
+    }
+
     @discardableResult
     func endPanelFit(animated: Bool, duration: TimeInterval = 0.4) -> TimeInterval {
         guard isReadingZoomed || panelFocus != nil else {
