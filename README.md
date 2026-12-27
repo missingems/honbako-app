@@ -2,6 +2,8 @@
 
 A manga and comic reader for iPhone, iPad and Mac.
 
+**[Download Honbako on the App Store](https://apps.apple.com/app/id6827059668)**, free.
+
 - Opens CBZ, ZIP and EPUB files, and Komga, Kavita and Suwayomi servers
 - Paged, scrolling and text readers, two-page spreads, and panel-by-panel view
 - Library, reading history and downloads
@@ -11,7 +13,7 @@ A manga and comic reader for iPhone, iPad and Mac.
 Requires iOS or iPadOS 18, or a Mac with Apple silicon. Available in English,
 Japanese, French, Simplified Chinese and Traditional Chinese.
 
-Honbako is on the App Store. Website: [honbako.xyz](https://honbako.xyz). Contact:
+Website: [honbako.xyz](https://honbako.xyz). Contact:
 jun@honbako.xyz.
 
 Honbako does not include or link to any content. You are responsible for having
