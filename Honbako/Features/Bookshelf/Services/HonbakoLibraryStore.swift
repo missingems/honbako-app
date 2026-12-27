@@ -677,7 +677,8 @@ final class HonbakoLibraryStore: ObservableObject {
         beginLoading()
         defer { endLoading() }
         _ = await LibraryDatabase.ready()
-        await Shelf.remove([book.id])
+        if book.id.sourceKey == FilesSource.key { await OwnFiles.discard(book.id.mangaKey) }
+        else { await Shelf.remove([book.id]) }
         HonbakoLastSpreadStore.shared.forget(HonbakoLastSpreadStore.key(for: book.manga))
         await refresh()
     }

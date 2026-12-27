@@ -1216,3 +1216,13 @@
 "Couldn’t read its list: %@" = "リストを読み込めませんでした：%@";
 "Latest Update" = "更新日";
 "Last Read" = "最後に読んだ日";
+"Imported Files" = "読み込んだファイル";
+"No Imported Files" = "読み込んだファイルはありません";
+"Books you import from Files show up here." = "「ファイル」から読み込んだ本がここに表示されます。";
+"%lld files" = "%lldファイル";
+"Not in Library" = "本棚にありません";
+"%@ in total" = "合計%@";
+"Its imported files will be deleted from this device too." = "読み込んだファイルもこのデバイスから削除されます。";
+"It will be deleted from this device and removed from your library." = "このデバイスから削除され、本棚からも削除されます。";
+"It will be deleted from this device." = "このデバイスから削除されます。";
+"Couldn’t Delete File" = "ファイルを削除できませんでした";

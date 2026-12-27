@@ -10,6 +10,7 @@ struct HonbakoReaderSeriesContext {
     var setJapaneseLearning: (Bool) -> Void = { _ in }
     let canRead: (HonbakoKit.Chapter) -> Bool
     var downloaded: Set<String> = []
+    var discard: () -> Void = {}
     let switchLanguage: (String?, [HonbakoKit.Chapter], HonbakoKit.Chapter) -> Void
 }
 
@@ -190,7 +191,8 @@ struct HonbakoReaderSeriesPanel: View {
                 if let current = model.currentChapter {
                     HonbakoReaderActionsView(manga: manga, chapter: current,
                         chapters: HonbakoChapterLanguage.filter(model.chapters, language: model.currentLanguage),
-                        sourceAvailable: model.context.source != nil, chapterState: chapterState, requestPro: requestPro)
+                        sourceAvailable: model.context.source != nil, chapterState: chapterState, requestPro: requestPro,
+                        discard: model.context.discard)
                 }
             }
             .honbakoPaperRows()

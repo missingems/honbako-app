@@ -85,6 +85,7 @@ struct HonbakoLocalSourceContractTests {
     }
 
     private func removeSeries(_ id: String) async {
+        await Shelf.remove([.init(sourceKey: FilesSource.key, mangaKey: id)])
         saved.remove(series: [id], chapters: [:])
         try? FileManager.default.removeItem(at: Self.localRoot.appendingPathComponent(id, isDirectory: true))
         var failed = UserDefaults.standard.dictionary(forKey: "Honbako.LocalCoverRepair.Failed") ?? [:]
@@ -721,5 +722,191 @@ struct HonbakoLocalSourceContractTests {
         _ = try await local.searchBooks(query: nil, page: 1)
         #expect(try await chapters(id).map(\.key) == ["synced-1"])
         await removeSeries(id)
+    }
+
+    private func others(than ids: [String]) -> [String: [String]] {
+        Dictionary(uniqueKeysWithValues: folderNames().filter { !ids.contains($0) }.map { ($0, folderContents($0)) })
+    }
+
+    private func folderNames() -> [String] { ((try? FileManager.default.contentsOfDirectory(atPath: Self.localRoot.path)) ?? []).sorted() }
+
+    private func shelvedSeries(_ id: String, files count: Int, from dir: URL) async throws {
+        for number in 1...count {
+            let file = try chapterArchive(dir.appendingPathComponent("\(id) \(number).cbz"))
+            try await OwnFiles.shared.add(file, to: number == 1 ? .new(id) : .series(id), chapter: Float(number))
+        }
+        await OwnFiles.shared.shelve(id)
+    }
+
+    private func isOnShelf(_ id: String) async -> Bool {
+        await LibraryDatabase.shared.container.offMain { $0.book(.init(sourceKey: FilesSource.key, mangaKey: id)).isOnShelf }
+    }
+
+    @Test("A discarded book leaves the shelf, the search and the disk for good, and can be imported again")
+    func discarding() async throws {
+        await settle()
+        let id = uniqueID("contract-discard"), other = uniqueID("contract-kept")
+        let dir = try fixtureDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try await shelvedSeries(id, files: 2, from: dir)
+        try await shelvedSeries(other, files: 2, from: dir)
+        let before = others(than: [id])
+        #expect(before[other]?.count == 3)
+        #expect(await isOnShelf(id))
+        let listed = try #require(saved.onDevice().first { $0.id == id })
+        #expect(listed.isOnShelf && listed.files.count == 2 && listed.size > 0)
+
+        #expect(await OwnFiles.discard(id))
+        #expect(!folderNames().contains(id))
+        #expect(others(than: [id]) == before, "No other series is touched")
+        #expect(await isOnShelf(other))
+        for _ in 1...2 {
+            #expect(try await local.searchBooks(query: id, page: 1).entries.isEmpty, "Nor does a scan bring it back")
+            #expect(try await chapters(id).isEmpty)
+        }
+        #expect(await !isOnShelf(id))
+        #expect(!saved.onDevice().contains { $0.id == id })
+
+        try await shelvedSeries(id, files: 1, from: dir)
+        #expect(try await chapters(id).count == 1)
+        #expect(await isOnShelf(id))
+        for id in [id, other] { #expect(await OwnFiles.discard(id)) }
+    }
+
+    @Test("Removing an imported book from the shelf asks about its files and deletes them; an approved request from outside only takes it off")
+    func removingFromTheShelf() async throws {
+        await settle()
+        let id = uniqueID("contract-shelf"), dir = try fixtureDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let book = MangaIdentifier(sourceKey: FilesSource.key, mangaKey: id)
+        #expect(await HonbakoRemovalLoss.of(book) == nil)
+        try await shelvedSeries(id, files: 1, from: dir)
+        #expect(await HonbakoRemovalLoss.of(book) == .files)
+        await Shelf.remove([book])
+        #expect(await !isOnShelf(id))
+        #expect(saved.onDevice().contains { $0.id == id && !$0.isOnShelf })
+
+        await OwnFiles.shared.shelve(id)
+        #expect(await isOnShelf(id))
+        let store = await HonbakoLibraryStore(coverPreparer: { _ in })
+        await store.remove(book: HonbakoBook(manga: .init(sourceKey: FilesSource.key, key: id, title: id)))
+        #expect(await !isOnShelf(id))
+        #expect(!folderNames().contains(id) && !saved.has(id))
+        #expect(await HonbakoRemovalLoss.of(book) == nil)
+    }
+
+    @Test("One file of a series is deleted with its chapter, and the last one with the series")
+    func deletingOneFile() async throws {
+        await settle()
+        let id = uniqueID("contract-one")
+        let dir = try fixtureDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try await shelvedSeries(id, files: 2, from: dir)
+        let book = try #require(saved.onDevice().first { $0.id == id })
+        #expect(await HonbakoFileDeletion(book: book, file: book.files[0]).carryOut())
+        #expect(!book.files[0].url.exists && book.files[1].url.exists)
+        #expect(try await chapters(id).map(\.chapterNumber) == [2])
+        #expect(folderContents(id).contains { $0.hasPrefix("cover.") })
+        #expect(await isOnShelf(id))
+
+        let rest = try #require(saved.onDevice().first { $0.id == id })
+        #expect(rest.files == [book.files[1]])
+        #expect(await HonbakoFileDeletion(book: rest, file: rest.files[0]).carryOut())
+        #expect(!folderNames().contains(id) && !saved.has(id))
+        #expect(await !isOnShelf(id))
+    }
+
+    @Test("A file put into a series by hand is asked about too, and stays when the reader wasn't shown it")
+    func filesPutInByHand() async throws {
+        await settle()
+        let id = uniqueID("contract-ガ-é").decomposedStringWithCanonicalMapping.precomposedStringWithCanonicalMapping
+        let dir = try fixtureDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try await shelvedSeries(id, files: 1, from: dir)
+        let shown = try #require(saved.onDevice().first { $0.id == id })
+        #expect(OwnFiles.files(of: id, in: saved).count == 1)
+
+        let late = try chapterArchive(shown.files[0].url.deletingLastPathComponent().appendingPathComponent("Late ガ.cbz".decomposedStringWithCanonicalMapping))
+        #expect(OwnFiles.files(of: id, in: saved).count == 2)
+        #expect(await HonbakoFileDeletion(book: shown).carryOut())
+        #expect(!shown.files[0].url.exists && late.exists)
+        #expect(await isOnShelf(id))
+
+        let left = try #require(saved.onDevice().first { $0.id == id })
+        #expect(left.files.count == 1 && OwnFiles.files(of: id, in: saved).count == 1)
+        #expect(await HonbakoFileDeletion(book: left).carryOut())
+        #expect(!late.exists && !folderNames().contains(id) && !saved.has(id))
+        #expect(await !isOnShelf(id))
+    }
+
+    @Test("A book taken off the shelf earlier is still listed with its file, and can be deleted")
+    func leftovers() async throws {
+        await settle()
+        let id = uniqueID("contract-leftover")
+        let dir = try fixtureDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try await shelvedSeries(id, files: 1, from: dir)
+        await Shelf.remove([.init(sourceKey: FilesSource.key, mangaKey: id)])
+        let book = try #require(saved.onDevice().first { $0.id == id })
+        #expect(!book.isOnShelf)
+        #expect(await HonbakoFileDeletion(book: book).carryOut())
+        #expect(!folderNames().contains(id) && !saved.has(id))
+    }
+
+    @Test("Deleting here leaves what is saved about files that are only on another device")
+    func deletingKeepsOtherDevices() async throws {
+        await settle()
+        let id = uniqueID("contract-both")
+        let dir = try fixtureDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try await shelvedSeries(id, files: 1, from: dir)
+        saved.add(.init(key: "elsewhere", title: "Elsewhere"), at: .init(path: "Local/\(id)/Elsewhere.cbz"), to: id)
+        #expect(await OwnFiles.shared.delete(id))
+        #expect(try await chapters(id).map(\.key) == ["elsewhere"])
+        _ = try await local.searchBooks(query: nil, page: 1)
+        #expect(try await chapters(id).map(\.key) == ["elsewhere"])
+        await removeSeries(id)
+    }
+
+    @Test("A saved path that leads anywhere but to a book in Documents/Local is never followed")
+    func deletingStaysInside() async throws {
+        await settle()
+        let id = uniqueID("contract-inside")
+        let outside = Self.documents.appendingPathComponent("\(id).cbz")
+        try chapterArchive(outside)
+        defer { try? FileManager.default.removeItem(at: outside) }
+        try FileManager.default.createDirectory(at: Self.localRoot, withIntermediateDirectories: true)
+        let before = folderNames()
+        let paths = ["\(id).cbz", "Local/../\(id).cbz", "Local/x/../../\(id).cbz", outside.path, "Local", "Local/", "", "..", "/"]
+        for path in paths { #expect(SeriesFolder.book(at: path) == nil, "\(path)") }
+        let manga = HonbakoKit.Manga(sourceKey: FilesSource.key, key: id, title: id)
+        for (index, path) in paths.enumerated() {
+            saved.add(.init(key: "bad-\(index)"), at: .init(path: path), to: id, new: (manga, .init(path: "Local/\(id)")))
+        }
+        #expect(!saved.onDevice().contains { $0.id == id })
+        await OwnFiles.shared.delete(id)
+        for name in ["", ".", "..", "../..", "a/../..", "/"] { await OwnFiles.shared.delete(name) }
+        #expect(outside.exists && Self.localRoot.exists)
+        #expect(folderNames() == before)
+        await removeSeries(id)
+    }
+
+    @Test("The copy an opened file comes as goes once it is imported, and no other file does")
+    func openedCopies() async throws {
+        await settle()
+        let id = uniqueID("contract-inbox"), dir = try fixtureDirectory()
+        try FileManager.default.createDirectory(at: OwnFiles.inbox, withIntermediateDirectories: true)
+        let opened = try chapterArchive(OwnFiles.inbox.appendingPathComponent(id + ".cbz"))
+        let waiting = try chapterArchive(OwnFiles.inbox.appendingPathComponent(id + "-waiting.cbz"))
+        let broken = OwnFiles.inbox.appendingPathComponent(id + "-broken.cbz"), picked = try chapterArchive(dir.appendingPathComponent("2.cbz"))
+        try Data("no book".utf8).write(to: broken)
+        defer { for file in [dir, opened, waiting, broken] { try? FileManager.default.removeItem(at: file) } }
+        try await OwnFiles.shared.add(opened, to: .new(id))
+        try await OwnFiles.shared.add(picked, to: .series(id))
+        await #expect(throws: BookFile.Problem.self) { try await OwnFiles.shared.add(broken, to: .series(id)) }
+        #expect(!opened.exists)
+        #expect(picked.exists && waiting.exists && broken.exists)
+        #expect(try await chapters(id).count == 2)
+        #expect(await OwnFiles.discard(id))
     }
 }

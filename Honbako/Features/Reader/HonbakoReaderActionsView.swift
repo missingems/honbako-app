@@ -6,28 +6,34 @@ struct HonbakoReaderActionsView: View {
     @ObservedObject private var pro = HonbakoProStore.shared
     @ObservedObject var chapterState: HonbakoReaderChapterState
     @State private var removingDownloads = false
-    @State private var removingBook = false
+    @State private var removing: HonbakoRemovalLoss?
     @State private var repairing = false
     @State private var hearsOfChapters = false
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     let sourceAvailable: Bool
     let requestPro: (HonbakoProFeature) -> Void
+    let discard: () -> Void
 
     init(manga: HonbakoKit.Manga, chapter: HonbakoKit.Chapter,
          chapters: [HonbakoKit.Chapter], sourceAvailable: Bool,
-         chapterState: HonbakoReaderChapterState, requestPro: @escaping (HonbakoProFeature) -> Void) {
+         chapterState: HonbakoReaderChapterState, requestPro: @escaping (HonbakoProFeature) -> Void,
+         discard: @escaping () -> Void = {}) {
         _model = StateObject(wrappedValue: HonbakoReaderActionsModel(manga: manga, chapter: chapter, chapters: chapters))
         self.sourceAvailable = sourceAvailable
         self.chapterState = chapterState
         self.requestPro = requestPro
+        self.discard = discard
     }
 
     var body: some View {
         Section {
             Button(model.isInLibrary ? String(localized: "Remove from Library") : String(localized: "Add to Library"),
                    systemImage: model.isInLibrary ? "minus.circle" : "plus.circle") {
-                if model.isInLibrary, model.hasDownloads { removingBook = true } else { Task { await model.toggleLibrary() } }
+                Task {
+                    if model.isInLibrary, let loss = await HonbakoRemovalLoss.of(model.manga.identifier) { removing = loss }
+                    else { await model.toggleLibrary() }
+                }
             }
             .disabled(model.busy)
             .accessibilityIdentifier("Honbako.Reader.Library")
@@ -105,10 +111,12 @@ struct HonbakoReaderActionsView: View {
         .confirmationDialog("Remove offline copies?", isPresented: $removingDownloads, titleVisibility: .visible) {
             Button("Remove Downloads", role: .destructive) { Task { await model.removeDownloads(); await chapterState.refresh() } }
         } message: { Text("Your library and reading progress will be kept.") }
-        .alert("Remove from Library?", isPresented: $removingBook) {
-            Button("Remove", role: .destructive) { Task { await model.toggleLibrary(); await chapterState.refresh() } }
+        .alert("Remove from Library?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { loss in
+            Button("Remove", role: .destructive) {
+                if loss == .files { discard() } else { Task { await model.toggleLibrary(); await chapterState.refresh() } }
+            }
             Button("Cancel", role: .cancel) {}
-        } message: { Text("Its downloads will be deleted too.") }
+        } message: { $0.message }
     }
 
     private var isTold: Bool { model.isInLibrary && pro.hasPro && model.notificationsEnabled && model.notificationsAuthorized }

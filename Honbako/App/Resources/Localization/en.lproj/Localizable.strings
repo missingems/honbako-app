@@ -1216,3 +1216,13 @@
 "Couldn’t read its list: %@" = "Couldn’t read its list: %@";
 "Latest Update" = "Latest Update";
 "Last Read" = "Last Read";
+"Imported Files" = "Imported Files";
+"No Imported Files" = "No Imported Files";
+"Books you import from Files show up here." = "Books you import from Files show up here.";
+"%lld files" = "%lld files";
+"Not in Library" = "Not in Library";
+"%@ in total" = "%@ in total";
+"Its imported files will be deleted from this device too." = "Its imported files will be deleted from this device too.";
+"It will be deleted from this device and removed from your library." = "It will be deleted from this device and removed from your library.";
+"It will be deleted from this device." = "It will be deleted from this device.";
+"Couldn’t Delete File" = "Couldn’t Delete File";

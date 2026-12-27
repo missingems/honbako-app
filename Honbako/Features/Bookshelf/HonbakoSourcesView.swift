@@ -3,7 +3,7 @@ import SwiftUI
 struct HonbakoSourcesView: View {
     enum Page: Hashable {
         case approval(String)
-        case reading, sources, extensions, server, iCloud, widgets, automation, data, about
+        case reading, sources, extensions, server, files, iCloud, widgets, automation, data, about
     }
 
     var isUnderTabs = false
@@ -139,6 +139,8 @@ struct HonbakoSourcesView: View {
             }
             #endif
             place(.server) { Label("Personal Server", systemImage: "externaldrive") }
+            place(.files) { Label("Imported Files", systemImage: "folder") }
+                .accessibilityIdentifier("Honbako.Settings.ImportedFiles")
         }
         Section {
             place(.iCloud) { Label("iCloud Sync", systemImage: "icloud") }
@@ -192,6 +194,7 @@ struct HonbakoSourcesView: View {
             HonbakoExtensionsView()
             #endif
         case .server: HonbakoPersonalServerView()
+        case .files: HonbakoImportedFilesView()
         case .iCloud: HonbakoCloudSyncView()
         case .widgets: HonbakoWidgetsSettingsView()
         case .automation: HonbakoAutomationSettingsView()

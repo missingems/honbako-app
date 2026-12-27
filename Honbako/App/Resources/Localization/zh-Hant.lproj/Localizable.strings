@@ -1216,3 +1216,13 @@
 "Couldn’t read its list: %@" = "無法讀取其列表：%@";
 "Latest Update" = "最近更新";
 "Last Read" = "最近閱讀";
+"Imported Files" = "匯入的檔案";
+"No Imported Files" = "沒有匯入的檔案";
+"Books you import from Files show up here." = "從「檔案」匯入的書會顯示在這裡。";
+"%lld files" = "%lld 個檔案";
+"Not in Library" = "不在書架上";
+"%@ in total" = "共 %@";
+"Its imported files will be deleted from this device too." = "匯入的檔案也會從這部裝置刪除。";
+"It will be deleted from this device and removed from your library." = "它會從這部裝置刪除，並從書架移除。";
+"It will be deleted from this device." = "它會從這部裝置刪除。";
+"Couldn’t Delete File" = "無法刪除檔案";

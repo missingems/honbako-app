@@ -14,6 +14,19 @@ struct SeriesFolder {
         url = Self.all.files.first { $0.lastPathComponent.normalized == id && $0.isDirectory } ?? folder
     }
 
+    static func existing(_ id: String) -> SeriesFolder? {
+        let folder = all.files.first { $0.lastPathComponent.normalized == id && $0.isDirectory }
+            ?? all.appendingPathComponent(name(for: id), isDirectory: true)
+        return folder.isDirectory ? SeriesFolder(folder) : nil
+    }
+
+    static func book(at path: String) -> URL? {
+        let file = documents.appendingPathComponent(path).standardizedFileURL
+        guard file.path.hasPrefix(all.standardizedFileURL.path + "/"),
+              BookFile.Kind(rawValue: file.pathExtension.lowercased()) != nil, file.exists, !file.isDirectory else { return nil }
+        return file
+    }
+
     static func id(for name: String, isSaved: Bool) -> String {
         let isPlain = !name.contains("/") && !leadsAway(name)
         return isPlain || (isSaved && !leadsAway(name)) ? name : name.asFileName.normalized
@@ -42,6 +55,12 @@ struct SeriesFolder {
     }
 
     func removeIfEmpty() { if url.files(hidden: true).isEmpty { url.erase() } }
+
+    func removeIfBookless() {
+        guard books.isEmpty else { return }
+        for kind in BookFile.pictureKinds { url.appendingPathComponent("cover." + kind).erase() }
+        removeIfEmpty()
+    }
 
     var cover: URL? {
         BookFile.pictureKinds.sorted().lazy.map { url.appendingPathComponent("cover." + $0) }.first(where: \.exists)

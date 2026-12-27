@@ -16,6 +16,7 @@ final class ReaderViewController: BaseObservingViewController, UIGestureRecogniz
     var book: ReaderPagedViewController? { reader as? ReaderPagedViewController }
     let controls = ReaderShellControls()
     let temporaryPageStore = ReaderTemporaryPageStore()
+    private var discardsOnceClosed = false
     let look = ReaderLook()
 
     var source: HonbakoKit.Source? { session.source }
@@ -469,8 +470,17 @@ extension ReaderViewController {
         honbakoFollowAssistantPageAccess()
     }
 
+    func discardBook() {
+        discardsOnceClosed = true
+        dismiss(animated: true) { [weak self] in self?.close() }
+    }
+
     func honbakoBookDidClose() {
         session.end()
+        if discardsOnceClosed {
+            let saving = session.writing, series = manga.key
+            Task { await saving?.value; await OwnFiles.discard(series) }
+        }
         HonbakoPageCoachingService.shared.detachReader(owner: self)
         let store = temporaryPageStore
         Task { await store.removeAll() }

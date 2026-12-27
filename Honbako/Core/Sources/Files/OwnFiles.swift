@@ -15,6 +15,8 @@ actor OwnFiles {
         }
     }
 
+    static var inbox: URL { SeriesFolder.documents.appendingPathComponent("Inbox", isDirectory: true) }
+
     enum Destination {
         case series(String)
         case new(_ title: String, about: String? = nil, cover: UIImage? = nil)
@@ -33,7 +35,9 @@ actor OwnFiles {
              chapter: Float? = nil) throws(BookFile.Problem) -> String {
         let isAllowed = file.startAccessingSecurityScopedResource()
         defer { if isAllowed { file.stopAccessingSecurityScopedResource() } }
-        return try save(BookFile(file), as: Listing(file, destination, title: title, volume: volume, chapter: chapter), copying: true)
+        let id = try save(BookFile(file), as: Listing(file, destination, title: title, volume: volume, chapter: chapter), copying: true)
+        if file.deletingLastPathComponent().standardizedFileURL == Self.inbox.standardizedFileURL { file.erase() }
+        return id
     }
 
     private struct Listing {
@@ -110,6 +114,41 @@ actor OwnFiles {
     func shelve(_ id: String) async {
         let found = await SavedBooks.ask { saved in saved.books().first { $0.key == id }.map { ($0, saved.chapters(of: id)) } }
         if let (book, chapters) = found { await Shelf.add(book, chapters: chapters) }
+    }
+
+    static func files(of series: String, in saved: SavedBooks) -> Set<URL> {
+        let here = saved.booksHere(of: series).keys
+        let known = Set(here.map(\.path))
+        return Set(here).union(SeriesFolder.existing(series)?.books.filter { !known.contains($0.standardizedFileURL.path) } ?? [])
+    }
+
+    @discardableResult
+    func delete(_ series: String, only some: Set<URL>? = nil) -> Bool {
+        let here = saved.booksHere(of: series), folder = SeriesFolder.existing(series)
+        let chosen = some.map { $0.intersection(here.keys) } ?? Self.files(of: series, in: saved)
+        chosen.forEach { $0.erase() }
+        let gone = here.filter { chosen.contains($0.key) && !$0.key.exists }
+        let chapters = gone.values.reduce(into: Set<String>()) { $0.formUnion($1) }
+        Self.here.subtract(gone.keys.map { FolderChange.mark($0.lastPathComponent, in: series) })
+        if saved.chapters(of: series).allSatisfy({ chapters.contains($0.key) }) {
+            folder?.removeIfBookless()
+            saved.remove(series: [series], chapters: [:])
+        } else {
+            saved.remove(series: [], chapters: [series: chapters])
+        }
+        return !chosen.contains(where: \.exists)
+    }
+
+    @discardableResult
+    static func discard(_ series: String) async -> Bool {
+        let book = HonbakoKit.Manga(sourceKey: FilesSource.key, key: series, title: series)
+        await Shelf.remove([book.identifier])
+        let isGone = await shared.delete(series)
+        await MainActor.run {
+            HonbakoLastSpreadStore.shared.forget(HonbakoLastSpreadStore.key(for: book))
+            NotificationCenter.default.post(name: .shelfChanged, object: nil)
+        }
+        return isGone
     }
 
     func look() {

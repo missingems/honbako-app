@@ -16,6 +16,17 @@ struct SavedBooks {
 
     struct Series: Hashable, Identifiable, Sendable { let id, title: String, count: Int, cover: String? }
 
+    struct OnDevice: Hashable, Identifiable, Sendable {
+        struct File: Hashable, Identifiable, Sendable {
+            let url: URL, size: Int64
+            var id: URL { url }
+            var name: String { url.lastPathComponent }
+        }
+
+        let id, title: String, isOnShelf: Bool, files: [File]
+        var size: Int64 { files.reduce(0) { $0 + $1.size } }
+    }
+
     @concurrent
     static func ask<Answer: Sendable>(_ question: @Sendable (SavedBooks) -> Answer) async -> Answer { question(SavedBooks()) }
 
@@ -61,6 +72,29 @@ struct SavedBooks {
                 }
                 files[series.id] = Dictionary(named) { first, _ in first }
             }
+        }
+    }
+
+    func booksHere(of series: String) -> [URL: Set<String>] {
+        reading { booksHere(of: series, $0) }
+    }
+
+    func onDevice() -> [OnDevice] {
+        reading { context in
+            rows(nil, context).compactMap { row in
+                let files = booksHere(of: row.id, context).keys.map { file in
+                    OnDevice.File(url: file, size: Int64((try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0))
+                }
+                if files.isEmpty { return nil }
+                return OnDevice(id: row.id, title: row.title, isOnShelf: row.libraryObject != nil,
+                                files: files.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending })
+            }
+        }
+    }
+
+    private func booksHere(of series: String, _ context: NSManagedObjectContext) -> [URL: Set<String>] {
+        chapters(series, context).reduce(into: [:]) { books, chapter in
+            if let file = chapter.fileInfo?.path.flatMap(SeriesFolder.book) { books[file, default: []].insert(chapter.id) }
         }
     }
 

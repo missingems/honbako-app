@@ -44,6 +44,7 @@ extension ReaderViewController {
             setJapaneseLearning: { [weak self] in self?.honbakoSetJapaneseLearningEnabled($0) },
             canRead: { [weak self] in self?.session.canFetch($0) ?? false },
             downloaded: controls.downloadedChapterKeys,
+            discard: { [weak self] in self?.discardBook() },
             switchLanguage: { [weak self] language, chapters, translated in
                 self?.session.choose(language, from: chapters)
                 self?.selectChapter(translated, resume: true)
