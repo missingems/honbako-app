@@ -680,7 +680,7 @@ struct HonbakoReaderPageViewContractTests {
         #expect(await rig.view.reloadCurrentImage() == false)
     }
 
-    @Test("The Japanese guide is enabled only for eligible pages and sees the shown still image")
+    @Test("The Japanese guide is enabled only when asked for and sees the shown still image")
     func japaneseOverlay() async throws {
         let rig = PageRig()
         defer { rig.close() }
@@ -689,10 +689,9 @@ struct HonbakoReaderPageViewContractTests {
         rig.view.configureJapaneseLearning(enabled: true, onSelect: nil)
         #expect(rig.japanese.mirrored("enabled", as: Bool.self) == false, "No page yet")
         #expect(await rig.view.setPage(page, skipProcessing: true))
-        #expect(rig.japanese.mirrored("enabled", as: Bool.self) == false, "Pages are ineligible unless marked")
+        #expect(rig.japanese.mirrored("enabled", as: Bool.self) == true, "Whatever language the chapter says it is in")
         #expect(rig.japanese.mirrored("image", as: UIImage.self) === image)
 
-        page.isJapanese = true
         page.index = 2
         #expect(await rig.view.setPage(page, skipProcessing: true))
         #expect(rig.japanese.mirrored("enabled", as: Bool.self) == true)

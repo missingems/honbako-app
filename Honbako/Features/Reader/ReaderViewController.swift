@@ -55,6 +55,7 @@ final class ReaderViewController: BaseObservingViewController, UIGestureRecogniz
         let series = ReadingMode.series(manga.identifier, viewer: manga.viewer,
                                         savedViewer: ReadingMode.savedViewer(for: manga.identifier))
         (defaultReadingMode, sourceDecidesReader, readingMode) = (series.source, series.sourceDecidesReader, series.mode)
+        honbakoJapaneseLearningEnabled = HonbakoRomajiChoice.isOn(for: manga.identifier) && HonbakoProStore.cachedHasPro
         super.init()
     }
 

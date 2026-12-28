@@ -89,6 +89,17 @@ import UIKit
         #expect(abs(box.height - parent.height) < 0.000001)
     }
 
+    @Test("A verb cut at its small tsu is read together with its ending", arguments: [
+        ("もう行った。", ["もう", "行った"], "itta"), ("待って", ["待って"], "matte"), ("知っている", ["知って", "いる"], "shitte"),
+        ("帰っちゃった", ["帰っちゃった"], "kaetchatta"), ("えっ", ["えっ"], "e")
+    ])
+    func heldSounds(text: String, words: [String], romaji: String) {
+        let found = HonbakoJapaneseText.words(for: text)
+        #expect(found.map(\.text) == words)
+        #expect(found.contains { $0.romaji == romaji }, "\(found.map(\.romaji))")
+        #expect(found.allSatisfy { (text as NSString).substring(with: $0.range) == $0.text })
+    }
+
     @Test("The original practice page has distinct genuine Vision anchors for each dialogue word", .enabled(if: HonbakoJapaneseTextRecognizer.readsColumns))
     @MainActor
     func originalPracticeWordAnchors() async throws {

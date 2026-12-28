@@ -19,7 +19,7 @@ import UIKit
         }
     }
 
-    private final class Words: ObservableObject { @Published var query = "Moon" }
+    private final class Words: ObservableObject { @Published var query = "Quellwort" }
 
     private actor Runner: HonbakoKit.SourceProvider {
         nonisolated var offersListings: Bool { true }
@@ -64,13 +64,13 @@ import UIKit
     @Test("The book stays where it was tapped and wears a check; the next search has it under Library")
     func staysAndIsChecked() async throws {
         let key = "search-add-\(UUID().uuidString)"
-        let found = (0..<4).map { HonbakoKit.Manga(sourceKey: key, key: "book-\($0)", title: "Moon \($0)", chapters: [.init(key: "chapter", language: "en")],
+        let found = (0..<4).map { HonbakoKit.Manga(sourceKey: key, key: "book-\($0)", title: "Quellwort \($0)", chapters: [.init(key: "chapter", language: "en")],
                                                    status: .ongoing) }
         let source = HonbakoKit.Source(key: key, name: "Example", version: 1, languages: ["en"], contentRating: .safe, provider: Runner(found))
         let store = HonbakoLibraryStore(searchSourceLoader: { [source] }, coverPreparer: { _ in })
         let words = Words(), window = try window(Screen(store: store, words: words))
         defer { store.cancelSearch(); window.isHidden = true; window.rootViewController = nil }
-        store.search(query: "Moon")
+        store.search(query: "Quellwort")
         func mark() -> HonbakoAddMarkView? {
             marks(in: window).first { $0.window != nil && $0.accessibilityIdentifier == "Honbako.Add.\(key):book-3" }
         }
@@ -87,7 +87,7 @@ import UIKit
         #expect(after?.isInLibrary == true && after?.symbol.alpha == 1, "The check is there to see")
         #expect(after.map { $0.convert($0.bounds, to: window) } == place, "And nothing has moved from under the finger")
 
-        words.query = "Moon 3"
+        words.query = "Quellwort 3"
         try await Task.sleep(for: .milliseconds(500))
         try save(window, as: "search-add-next")
         #expect(mark() == nil, "Now it is one of the reader's own, first under Library")
@@ -97,7 +97,7 @@ import UIKit
 
     @Test("While a slow source is asked, the cover shows a spinner")
     func spins() async throws {
-        let book = HonbakoBook(manga: .init(sourceKey: "a", key: "1", title: "Moon"))
+        let book = HonbakoBook(manga: .init(sourceKey: "a", key: "1", title: "Quellwort"))
         let window = try window(HonbakoSourceBrowseTile(book: book, openingBookID: nil, insertion: .init(),
             add: { _ in try? await Task.sleep(for: .seconds(2)) }, openBook: { _, _ in }).frame(width: 180))
         defer { window.isHidden = true; window.rootViewController = nil }

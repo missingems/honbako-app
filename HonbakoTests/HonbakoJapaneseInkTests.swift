@@ -28,4 +28,15 @@ import Testing
             #expect(sampler.ink(in: CGRect(x: 0.4, y: 0.15, width: 0.12, height: 0.15)) == (whiteInk ? .white : .black))
         }
     }
+
+    @Test("A phrase has one color: black or white unless most of it is colored")
+    func sharedInk() {
+        func grey(_ level: UInt8) -> HonbakoJapaneseInk { .init(red: level, green: level, blue: level) }
+        let red = HonbakoJapaneseInk(red: 200, green: 20, blue: 30)
+        #expect(HonbakoJapaneseInk.shared(by: []) == .black)
+        #expect(HonbakoJapaneseInk.shared(by: [grey(10), grey(110), grey(150)]) == .black)
+        #expect(HonbakoJapaneseInk.shared(by: [grey(250), grey(180), grey(90)]) == .white)
+        #expect(HonbakoJapaneseInk.shared(by: [red, red, grey(30)]) == red)
+        #expect(HonbakoJapaneseInk.shared(by: [red, grey(30), grey(40)]) == .black)
+    }
 }

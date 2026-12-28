@@ -7,7 +7,6 @@ struct ChapterPage: Hashable {
     var index: Int
     var content: HonbakoKit.Page.Leaf
     var half: UIImage?
-    var isJapanese = false
 
     var key: String { "\(chapterKey)|\(index)" }
 

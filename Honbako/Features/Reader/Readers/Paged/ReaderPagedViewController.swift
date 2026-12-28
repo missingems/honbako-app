@@ -648,7 +648,7 @@ final class ReaderPagedViewController: BaseObservingViewController, PageScreen {
         let visible = visibleImages
         let show = japaneseEnabled && japaneseActive && !turning && viewIfLoaded?.window != nil && stateView == nil
         for wide in visibleWideLeaves {
-            let enabled = japaneseEnabled && wide.canonicalController.page?.isJapanese == true
+            let enabled = japaneseEnabled && wide.canonicalController.page != nil
             wide.configureJapaneseLearning(enabled: enabled) { [weak self, weak wide] region, word, rect in
                 guard let self, let wide, visibleWideLeaves.contains(where: { $0 === wide }), japaneseActive, !turning else { return }
                 japaneseSelection?(region, word, rect)
@@ -662,7 +662,7 @@ final class ReaderPagedViewController: BaseObservingViewController, PageScreen {
 
     private func configureJapaneseLearning(of leaf: ReaderPageViewController, visible: Bool) {
         guard let pageView = leaf.pageView else { return }
-        let enabled = japaneseEnabled && leaf.page?.isJapanese == true
+        let enabled = japaneseEnabled && leaf.page != nil
         pageView.configureJapaneseLearning(enabled: enabled) { [weak self, weak leaf] region, word, rect in
             guard let self, let leaf, visibleImages.contains(where: { $0 === leaf }), japaneseActive, !turning else { return }
             japaneseSelection?(region, word, rect)

@@ -241,12 +241,10 @@ final class StripPageCell: BaseObservingCellNode, StripCell {
         (self.edges, self.paper) = (edges, paper)
         if let surface = picture.surface {
             let grain = ReaderPaperTextureView(), coach = HonbakoPageCoachingOverlayView()
-            let guide = page.isJapanese ? HonbakoInlineJapaneseOverlayView() : nil
             surface.contentMode = .scaleToFill
-            let over: [UIView?] = [grain, guide, coach]
-            over.compactMap { $0 }.forEach(surface.addSubview)
-            surface.accessibilityElements = [guide, coach].compactMap { $0 }
-            (self.grain, self.guide, self.coach) = (grain, guide, coach)
+            [grain, coach].forEach(surface.addSubview)
+            surface.accessibilityElements = [coach]
+            (self.grain, self.coach) = (grain, coach)
         }
         showPaper()
         dress()
@@ -337,7 +335,14 @@ final class StripPageCell: BaseObservingCellNode, StripCell {
     @MainActor func setJapaneseLearningVisible(_ visible: Bool) { guide?.setPageVisible(visible) }
 
     @MainActor private func configureGuide() {
-        guide?.configure(enabled: guiding.isOn && page.isJapanese, onSelect: guiding.select)
+        if guiding.isOn, guide == nil, let surface = picture.surface, let coach {
+            let guide = HonbakoInlineJapaneseOverlayView()
+            surface.insertSubview(guide, belowSubview: coach)
+            surface.accessibilityElements = [guide, coach]
+            guide.updateImageFrame(surface.bounds)
+            self.guide = guide
+        }
+        guide?.configure(enabled: guiding.isOn, onSelect: guiding.select)
         guide?.update(image: stillImage)
     }
 }

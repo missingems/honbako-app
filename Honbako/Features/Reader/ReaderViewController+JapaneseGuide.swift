@@ -2,20 +2,16 @@ import SwiftUI
 
 extension ReaderViewController {
     var honbakoJapaneseLearningAvailable: Bool {
-        HonbakoJapaneseTextRecognizer.readsColumns
-            && HonbakoJapaneseLanguageEligibility.allows(chapterLanguage: chapter.language, sourceLanguages: source?.languages ?? [])
+        HonbakoJapaneseTextRecognizer.readsColumns && kind != .text
     }
 
     var honbakoJapaneseLearningPolicy: HonbakoJapaneseLearningPolicy {
-        .init(requested: honbakoJapaneseLearningEnabled, languageEligible: honbakoJapaneseLearningAvailable,
-            hasPro: HonbakoProStore.cachedHasPro)
+        .init(requested: honbakoJapaneseLearningEnabled && honbakoJapaneseLearningAvailable, hasPro: HonbakoProStore.cachedHasPro)
     }
 
     func honbakoJapaneseProAccessChanged() {
-        if !HonbakoProStore.cachedHasPro {
-            honbakoJapaneseLearningEnabled = false
-            honbakoDismissJapanesePhrase()
-        }
+        honbakoJapaneseLearningEnabled = HonbakoRomajiChoice.isOn(for: manga.identifier) && HonbakoProStore.cachedHasPro
+        if !honbakoJapaneseLearningEnabled { honbakoDismissJapanesePhrase() }
         honbakoConfigureJapaneseLearning()
     }
 
@@ -28,6 +24,7 @@ extension ReaderViewController {
     }
 
     func honbakoSetJapaneseLearningEnabled(_ enabled: Bool) {
+        if HonbakoProStore.cachedHasPro { HonbakoRomajiChoice.set(enabled, for: manga.identifier) }
         honbakoJapaneseLearningEnabled = enabled && HonbakoProStore.cachedHasPro
         if !honbakoJapaneseLearningEnabled { honbakoDismissJapanesePhrase() }
         honbakoConfigureJapaneseLearning()

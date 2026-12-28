@@ -65,6 +65,15 @@ enum HonbakoJapaneseText {
             let word = source.substring(with: range)
             guard containsJapanese(word), Range(range, in: text) != nil else { continue }
             let reading = phraseReading(for: word)
+            if let held = words.last, NSMaxRange(held.range) == range.location, let whole = joined(held, to: word, reading: reading) {
+                words[words.count - 1] = whole
+                continue
+            }
+            if endsHeld(word), let kana = reading.reading, kana.count > 1 {
+                words.append(.init(id: range.location, text: word, reading: kana, romaji: romajiOfHeld(kana),
+                                   readingIsEstimated: reading.readingIsEstimated, range: range))
+                continue
+            }
             let unsafeLatin = reading.readingIsEstimated && reading.romaji.map { !isJapaneseDictionaryLatin($0) } == true
             words.append(.init(id: range.location, text: word,
                                reading: unsafeLatin ? nil : reading.reading,
@@ -72,6 +81,22 @@ enum HonbakoJapaneseText {
                                readingIsEstimated: reading.readingIsEstimated, range: range))
         }
         return words
+    }
+
+    private static func endsHeld(_ text: String) -> Bool { text.hasSuffix("っ") || text.hasSuffix("ッ") }
+
+    private static func romajiOfHeld(_ kana: String) -> String? {
+        String(kana.dropLast()).applyingTransform(.toLatin, reverse: false).flatMap { isJapaneseDictionaryLatin($0) ? $0 : nil }
+    }
+
+    private static func joined(_ held: HonbakoJapaneseWord, to ending: String, reading: HonbakoJapaneseReading) -> HonbakoJapaneseWord? {
+        guard endsHeld(held.text), let start = held.reading, let end = reading.reading, !reading.readingIsEstimated,
+              let latin = endsHeld(ending) ? romajiOfHeld(start + end)
+                : (start + end).applyingTransform(.toLatin, reverse: false),
+              isJapaneseDictionaryLatin(latin) else { return nil }
+        return .init(id: held.id, text: held.text + ending, reading: start + end, romaji: latin,
+                     readingIsEstimated: held.readingIsEstimated,
+                     range: NSRange(location: held.range.location, length: held.range.length + (ending as NSString).length))
     }
 
     private static func isJapaneseDictionaryLatin(_ text: String) -> Bool {

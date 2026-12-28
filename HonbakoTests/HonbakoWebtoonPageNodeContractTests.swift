@@ -314,7 +314,8 @@ struct HonbakoWebtoonPageNodeContractTests {
         rig.reader.go(toPage: 2)
         let animated = try #require(rig.pageNode(2))
         try await rig.wait { animated.honbakoIsImageReady }
-        rig.reader.configureJapaneseLearning(enabled: true, onSelect: nil)
+        rig.layout()
+        try await rig.wait { rig.japaneseOverlay(on: animated) != nil }
         let gifOverlay = try #require(rig.japaneseOverlay(on: animated))
         #expect(gifOverlay.mirroredValue("image", as: UIImage.self) == nil, "Animated pages are not recognised")
         #expect(animated.picture.surface?.isAnimatingGIF == true)

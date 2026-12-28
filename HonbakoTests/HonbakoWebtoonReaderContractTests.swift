@@ -762,17 +762,19 @@ struct HonbakoWebtoonReaderContractTests {
         #expect(overlay.mirrored("pageVisible", as: Bool.self) == false)
     }
 
-    @Test("Pages not marked Japanese never enable the overlay")
-    func japaneseIneligible() async throws {
+    @Test("A strip has no overlay until the guide is turned on, whatever language it says it is in")
+    func japaneseOnDemand() async throws {
         let rig = try WebtoonRig()
         defer { rig.close() }
         rig.reader.open(WebtoonFixture.chapter("english", language: "en"), at: 1)
         try await rig.waitUntilOpen()
+        let node = try #require(rig.pageNode(1))
+        #expect(rig.japaneseOverlay(on: node) == nil)
         rig.reader.configureJapaneseLearning(enabled: true, onSelect: nil)
         rig.reader.setJapaneseLearningActive(true)
-        let node = try #require(rig.pageNode(1))
-        #expect(!node.page.isJapanese)
-        #expect(rig.japaneseOverlay(on: node) == nil)
+        let overlay = try #require(rig.japaneseOverlay(on: node))
+        #expect(overlay.mirrored("enabled", as: Bool.self) == true)
+        #expect(overlay.mirrored("pageVisible", as: Bool.self) == true)
     }
 
     @Test("Coaching sees only the current canonical page once its image is ready; completion needs the last page ready")

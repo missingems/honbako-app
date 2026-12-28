@@ -831,7 +831,6 @@ struct HonbakoPagedReaderContractTests {
         #expect(rig.reader.honbakoScrubberSpreads == [[1, 2], [3, 4], [5, 6]])
         #expect(UserDefaults.standard.object(forKey: key) as? Bool == false)
 
-
         let portrait = PagedRig(size: PagedFixture.portrait)
         defer { portrait.close() }
         try await portrait.open(PagedFixture.chapter("offset-portrait"), startPage: 2)
@@ -892,14 +891,13 @@ struct HonbakoPagedReaderContractTests {
         #expect(rig.holding.changes == before + 1)
     }
 
-    @Test("The Japanese guide shows only on visible eligible pages while enabled and active")
+    @Test("The Japanese guide shows only on visible pages while enabled and active")
     func japaneseGuide() async throws {
         let rig = PagedRig(size: PagedFixture.portrait)
         defer { rig.close() }
         try await rig.open(PagedFixture.chapter("guide", language: "ja"), startPage: 2)
         let visible = rig.reader.pageViewControllers[1]
         let hidden = rig.reader.pageViewControllers[2]
-        #expect(rig.reader.pageList.pages.allSatisfy { $0.isJapanese })
         #expect(rig.overlayFlag("pageVisible", on: visible) == false, "Not active yet")
         var selections = 0
         rig.reader.configureJapaneseLearning(enabled: true) { _, _, _ in selections += 1 }
@@ -923,8 +921,8 @@ struct HonbakoPagedReaderContractTests {
         try await english.open(PagedFixture.chapter("guide-en", language: "en"), startPage: 1)
         english.reader.configureJapaneseLearning(enabled: true, onSelect: nil)
         english.reader.setJapaneseLearningActive(true)
-        #expect(english.overlayFlag("enabled", on: english.reader.pageViewControllers[0]) == false,
-                "An ineligible page never enables its overlay")
+        #expect(english.overlayFlag("enabled", on: english.reader.pageViewControllers[0]) == true,
+                "The reader turned it on, whatever language the chapter says it is in")
     }
 
     @Test("Coaching sees only the visible, loaded image page of the current chapter")

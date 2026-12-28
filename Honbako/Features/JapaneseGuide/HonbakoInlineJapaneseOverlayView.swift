@@ -197,7 +197,6 @@ final class HonbakoInlineJapaneseOverlayView: UIView {
         })
         var occupied = Array(boxes.values)
         occupied.append(contentsOf: exclusions)
-        let font = Self.annotationFont(compatibleWith: traitCollection)
         let gap = UIFontMetrics(forTextStyle: .caption2).scaledValue(for: 1.5, compatibleWith: traitCollection)
         for region in regions {
             guard let box = boxes[region.id] else { continue }
@@ -221,14 +220,18 @@ final class HonbakoInlineJapaneseOverlayView: UIView {
                           let frame = HonbakoJapaneseGeometry.rect(for: normalized, in: bounds) else { return nil }
                     return (item.id, frame)
                 }))
-            var chosen: [Int: CGRect] = [:]
-            for side in HonbakoJapaneseOverlaySide.preferred(for: region.direction) {
+            let widths = characterFrames.values.map { region.direction == .vertical ? $0.width : $0.height }.sorted()
+            let fonts = HonbakoJapaneseAnnotationStyle.fonts(beside: widths.isEmpty ? 0 : widths[widths.count / 2],
+                                                             compatibleWith: traitCollection)
+            var chosen: [Int: CGRect] = [:], font = fonts[0]
+            let places = HonbakoJapaneseOverlaySide.preferred(for: region.direction).flatMap { side in fonts.map { ($0, side) } }
+            for (candidate, side) in places {
                 var proposed: [Int: CGRect] = [:]
                 var localOccupied = occupied
                 for item in characters {
                     guard let characterBox = characterFrames[item.id] else { continue }
                     let size = HonbakoJapaneseAnnotationStyle.labelSize(
-                        for: item.character.romaji, font: font, direction: region.direction, wordBox: characterBox)
+                        for: item.character.romaji, font: candidate, direction: region.direction, wordBox: characterBox)
                     guard let frame = HonbakoJapaneseOverlayLayout.wordChipFrame(
                         for: characterBox, in: bounds, size: size, direction: region.direction,
                         containingTextBox: box, side: side, spacing: gap, avoiding: localOccupied
@@ -236,9 +239,10 @@ final class HonbakoInlineJapaneseOverlayView: UIView {
                     proposed[item.id] = frame
                     localOccupied.append(frame)
                 }
-                if proposed.count > chosen.count { chosen = proposed }
+                if proposed.count > chosen.count { (chosen, font) = (proposed, candidate) }
             }
             occupied.append(contentsOf: chosen.values)
+            let ink = HonbakoJapaneseInk.shared(by: characters.map(\.ink))
             for anchored in region.words {
                 guard let frame = wordFrames[anchored.id] else { continue }
                 let target = makeButton(region: region, word: anchored.word, title: nil)
@@ -251,7 +255,8 @@ final class HonbakoInlineJapaneseOverlayView: UIView {
                 guard let frame = chosen[item.id],
                       let word = region.words.first(where: { $0.id == item.character.wordID })?.word else { continue }
                 let button = makeButton(region: region, word: word, title: item.character.romaji,
-                    annotationID: item.id, ink: item.ink, sourceText: item.character.text)
+                    annotationID: item.id, ink: ink, sourceText: item.character.text)
+                button.titleLabel.font = font
                 button.frame = frame
             }
         }
@@ -332,11 +337,6 @@ final class HonbakoInlineJapaneseOverlayView: UIView {
         return nil
     }
 
-    fileprivate static func annotationFont(compatibleWith traits: UITraitCollection) -> UIFont {
-        UIFontMetrics(forTextStyle: .caption2).scaledFont(
-            for: .systemFont(ofSize: 8), compatibleWith: traits)
-    }
-
     fileprivate static func withoutInheritedAnimations(_ changes: () -> Void) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -395,15 +395,13 @@ final class HonbakoInlineJapaneseOverlayView: UIView {
 }
 
 private final class HonbakoInlineJapaneseWordButton: UIView {
-    let titleLabel = UILabel()
+    let titleLabel = HonbakoOutlinedLabel()
     var activate: (() -> Bool)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         isAccessibilityElement = true
         accessibilityTraits = .button
-        titleLabel.font = HonbakoInlineJapaneseOverlayView.annotationFont(compatibleWith: traitCollection)
-        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .black
         titleLabel.textAlignment = .center
         titleLabel.numberOfLines = 0
@@ -421,8 +419,6 @@ private final class HonbakoInlineJapaneseWordButton: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         HonbakoInlineJapaneseOverlayView.withoutInheritedAnimations {
-            let font = HonbakoInlineJapaneseOverlayView.annotationFont(compatibleWith: traitCollection)
-            if titleLabel.font != font { titleLabel.font = font }
             titleLabel.frame = bounds
         }
     }

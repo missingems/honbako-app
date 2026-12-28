@@ -141,7 +141,7 @@ final class ChapterPages {
     private func fetch(_ chapter: HonbakoKit.Chapter, again: Bool, urgency: HonbakoSourceUrgency) async -> [ChapterPage] {
 #if DEBUG
         if let delay = HonbakoBookOpeningDebug.pageListDelay { try? await Task.sleep(for: .seconds(delay)) }
-        if let givesPages { return marked(await givesPages(chapter), in: chapter) }
+        if let givesPages { return await givesPages(chapter) }
 #endif
         trouble = nil
         let listed: [HonbakoKit.Page]
@@ -181,18 +181,8 @@ final class ChapterPages {
 
     func chapterPages(for listed: [HonbakoKit.Page], in chapter: HonbakoKit.Chapter) -> [ChapterPage] {
         let sourceKey = source?.key ?? manga.sourceKey
-        return marked(listed.enumerated().map { index, page in
+        return listed.enumerated().map { index, page in
             ChapterPage(sourceKey: sourceKey, chapterKey: chapter.key, index: index, content: page.leaf)
-        }, in: chapter)
-    }
-
-    private func marked(_ pages: [ChapterPage], in chapter: HonbakoKit.Chapter) -> [ChapterPage] {
-        let isJapanese = HonbakoJapaneseLanguageEligibility.allows(chapterLanguage: chapter.language,
-                                                                   sourceLanguages: source?.languages ?? [])
-        return pages.map { page in
-            var page = page
-            page.isJapanese = isJapanese
-            return page
         }
     }
 }

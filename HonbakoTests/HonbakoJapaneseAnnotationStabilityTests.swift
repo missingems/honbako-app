@@ -68,7 +68,7 @@ struct HonbakoJapaneseAnnotationStabilityTests {
         let title = try #require(chip.subviews.compactMap { $0 as? UILabel }.first)
         let initialFontSize = title.font.pointSize
         let initialHeight = chip.bounds.height
-        #expect(initialFontSize < UIFont.preferredFont(forTextStyle: .caption1).pointSize)
+        #expect(initialFontSize <= HonbakoJapaneseAnnotationStyle.fonts(beside: .infinity, compatibleWith: overlay.traitCollection)[0].pointSize)
         #expect(chip.alpha == 1 && title.alpha == 1, "Plain romaji must remain legible")
         #expect(chip.bounds.width >= title.intrinsicContentSize.width)
         #expect(chip.bounds.height >= title.intrinsicContentSize.height)

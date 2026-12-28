@@ -589,8 +589,7 @@ class ReaderPageView: UIView {
     }
 
     private func updateJapaneseOverlay() {
-        let eligible = currentPage?.isJapanese == true
-        japaneseOverlay.configure(enabled: japaneseLearningEnabled && eligible, onSelect: japaneseSelection)
+        japaneseOverlay.configure(enabled: japaneseLearningEnabled && currentPage != nil, onSelect: japaneseSelection)
         japaneseOverlay.update(image: gifData == nil ? imageView.image : nil)
     }
 

@@ -22,6 +22,8 @@ import Testing
         #expect(units("まっちゃ").map(\.romaji) == ["ma", "t", "cha"])
         #expect(units("がっこう").map(\.romaji) == ["ga", "k", "ko", "u"])
         #expect(units("コーヒー").map(\.romaji) == ["ko", "o", "hi", "i"])
+        let read = HonbakoJapaneseText.words(for: "もう行った。").flatMap(HonbakoJapaneseCharacterReadings.units)
+        #expect(read.map(\.romaji) == ["mo", "u", "i", "t", "ta"], "行っ alone has no reading; 行った has")
         #expect(units("っ").isEmpty, "An isolated small tsu must not claim to be pronounced tsu")
     }
 

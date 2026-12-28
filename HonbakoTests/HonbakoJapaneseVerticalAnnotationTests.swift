@@ -79,7 +79,7 @@ import UIKit
             direction: .vertical, wordBox: box)
         let horizontal = HonbakoJapaneseAnnotationStyle.labelSize(for: "arigatougozaimasu", font: font,
             direction: .horizontal, wordBox: box)
-        #expect(vertical.width <= font.pointSize * 5 + 2)
+        #expect(vertical.width <= font.pointSize * 5 + HonbakoJapaneseAnnotationStyle.outline * 2)
         #expect(vertical.width < horizontal.width)
         #expect(vertical.height > horizontal.height)
         let label = UILabel()
@@ -87,11 +87,31 @@ import UIKit
         label.text = "arigatougozaimasu"
         label.numberOfLines = 0
         label.lineBreakMode = .byCharWrapping
-        let measured = label.sizeThatFits(CGSize(width: vertical.width - 2, height: .greatestFiniteMagnitude))
-        #expect(measured.height <= vertical.height - 2)
+        let measured = label.sizeThatFits(CGSize(width: vertical.width - HonbakoJapaneseAnnotationStyle.outline * 2, height: .greatestFiniteMagnitude))
+        #expect(measured.height <= vertical.height - HonbakoJapaneseAnnotationStyle.outline)
         let short = HonbakoJapaneseAnnotationStyle.labelSize(for: "kyou", font: font,
             direction: .vertical, wordBox: box)
-        #expect(short.height == ceil(font.lineHeight) + 2)
+        #expect(short.height == ceil(font.lineHeight) + HonbakoJapaneseAnnotationStyle.outline)
+    }
+
+    @Test("Readings grow with the page's own letters, and a crowded line has smaller ones to fall back on")
+    func sizesFollowTheLetters() {
+        let traits = UITraitCollection(preferredContentSizeCategory: .large)
+        func sizes(_ letter: CGFloat) -> [CGFloat] {
+            HonbakoJapaneseAnnotationStyle.fonts(beside: letter, compatibleWith: traits).map(\.pointSize)
+        }
+        let (small, middling, large) = (sizes(14), sizes(40), sizes(90))
+        #expect(small.count == 3 && middling.count == 4 && large.count == 4)
+        #expect(small[0] < middling[0] && middling[0] < large[0])
+        #expect(sizes(400) == large, "Never larger than that")
+        for size in [small, middling, large] { #expect(size == size.sorted(by: >)) }
+    }
+
+    @Test("The edge is light around dark letters and dark around light ones")
+    func edges() {
+        #expect(HonbakoOutlinedLabel.edge(of: .black) == .white)
+        #expect(HonbakoOutlinedLabel.edge(of: .white) == .black)
+        #expect(HonbakoOutlinedLabel.edge(of: UIColor(red: 0.6, green: 0, blue: 0, alpha: 1)) == .white)
     }
 
     @Test("Accurate character rectangles can recover a vertical word without dividing the phrase")

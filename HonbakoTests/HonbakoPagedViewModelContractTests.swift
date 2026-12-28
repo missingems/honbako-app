@@ -215,17 +215,6 @@ struct HonbakoPagedViewModelContractTests {
         #expect(await model.prepare(PagedFixture.chapter("nowhere-next")).isEmpty)
     }
 
-    @Test("Overridden pages are marked eligible for the Japanese guide from the chapter's language")
-    func japaneseEligibility() async {
-        let gate = PageGate()
-        let model = gate.model()
-        gate.open = true
-        #expect(await model.open(PagedFixture.chapter("ja", language: "ja")))
-        #expect(model.pages.allSatisfy { $0.isJapanese })
-        #expect(await model.open(PagedFixture.chapter("en", language: "en")))
-        #expect(!model.pages.contains { $0.isJapanese })
-    }
-
     @Test("Source pages keep their order with ordinal indexes and what the source noted on them")
     func sourcePages() async throws {
         let runner = PageListRunner { _ in
@@ -243,11 +232,6 @@ struct HonbakoPagedViewModelContractTests {
         #expect(model.pages[0].content == .at(URL(string: "https://honbako.invalid/1.png")!, ["k": "v"]))
         #expect(model.pages[2].text == "words")
         #expect(model.pages.allSatisfy { $0.chapterKey == chapter.key && $0.sourceKey == source.key })
-        #expect(model.pages.allSatisfy { $0.isJapanese })
-
-        let unlabelled = PagedFixture.chapter("unlabelled")
-        #expect(await model.open(unlabelled))
-        #expect(model.pages.allSatisfy { !$0.isJapanese })
     }
 
     @Test("A source page list is cached; reopening the current chapter asks the source again")
