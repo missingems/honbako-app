@@ -12,7 +12,7 @@ struct BookFile {
 
     enum Problem: Error { case wrongKind, unreadable, empty, notCopied }
 
-    static let pictureKinds: Set<String> = ["jpg", "jpeg", "png", "webp", "gif", "heic", "avif"]
+    static let pictureKinds: Set<String> = ["jpg", "jpeg", "jfif", "png", "webp", "gif", "heic", "avif", "bmp", "tif", "tiff"]
     static let textKinds: Set<String> = ["txt", "md"]
 
     static func kind(of name: String) -> String { (name as NSString).pathExtension.lowercased() }
@@ -34,6 +34,7 @@ struct BookFile {
         } else {
             let pages = Self.pages(in: zip)
             if pages.isEmpty { throw .empty }
+            if !pages.prefix(3).contains(where: { Self.data(of: $0, in: zip) != nil }) { throw .unreadable }
             content = .pages(pages)
         }
         (self.url, self.kind, self.zip) = (url, kind, zip)
@@ -81,7 +82,7 @@ struct BookFile {
 
     private static func data(of entry: ZIPFoundation.Entry, in zip: Archive) -> Data? {
         var data = Data()
-        return (try? zip.extract(entry) { data.append($0) }) == nil ? nil : data
+        return (try? zip.extract(entry, skipCRC32: true) { data.append($0) }) == nil ? nil : data
     }
 
     static func pages(of url: URL) -> [HonbakoKit.Page] {

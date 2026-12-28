@@ -366,6 +366,23 @@ struct HonbakoLocalEPUBTests {
         #expect(BookFile.Kind(rawValue: "epub") != nil)
     }
 
+    @Test("A book whose pages a shop has locked isn't opened; one with only its fonts scrambled is")
+    func lockedBook() throws {
+        func list(_ path: String) -> Data {
+            Data("""
+                <encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:enc="http://www.w3.org/2001/04/xmlenc#">
+                <enc:EncryptedData><enc:CipherData><enc:CipherReference URI="\(path)"/></enc:CipherData></enc:EncryptedData></encryption>
+                """.utf8)
+        }
+        for (path, opens) in [("OEBPS/text/c1.xhtml", false), ("OEBPS/fonts/a.otf", true)] {
+            var files = Self.novelFiles(nav: true, ncx: false)
+            files["META-INF/encryption.xml"] = list(path)
+            let url = try Self.makeEPUB(files)
+            defer { try? FileManager.default.removeItem(at: url) }
+            #expect((LocalEPUB(url: url) != nil) == opens, "\(path)")
+        }
+    }
+
     private static func text(_ pages: [HonbakoKit.Page]) -> String? {
         guard pages.count == 1, case let .written(text) = pages[0].leaf else { return nil }
         return text

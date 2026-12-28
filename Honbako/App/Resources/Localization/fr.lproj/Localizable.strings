@@ -104,7 +104,7 @@
 "reader.widePages.split" = "Couper en deux";
 "import.title" = "Ajouter un fichier";
 "import.failed.title" = "Impossible d’ajouter ce fichier";
-"import.failed.message" = "Choisissez un fichier CBZ ou ZIP contenant des images, ou un livre EPUB.";
+"import.failed.message" = "Choisissez un fichier CBZ ou ZIP contenant des images, ou un livre EPUB. Les livres protégés ne peuvent pas être ouverts.";
 "import.kind.cbz" = "Bande dessinée (CBZ)";
 "import.kind.zip" = "Images (ZIP)";
 "import.kind.epub" = "Livre (EPUB)";

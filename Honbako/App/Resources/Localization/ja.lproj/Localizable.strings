@@ -104,7 +104,7 @@
 "reader.widePages.split" = "2つに分ける";
 "import.title" = "ファイルを追加";
 "import.failed.title" = "このファイルを追加できませんでした";
-"import.failed.message" = "画像の入ったCBZまたはZIPファイルか、EPUBの本を選んでください。";
+"import.failed.message" = "画像の入ったCBZまたはZIPファイルか、EPUBの本を選んでください。保護された本は開けません。";
 "import.kind.cbz" = "コミック（CBZ）";
 "import.kind.zip" = "画像（ZIP）";
 "import.kind.epub" = "本（EPUB）";

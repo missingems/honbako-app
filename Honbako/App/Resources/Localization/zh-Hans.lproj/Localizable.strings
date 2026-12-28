@@ -104,7 +104,7 @@
 "reader.widePages.split" = "分成两页";
 "import.title" = "添加文件";
 "import.failed.title" = "无法添加此文件";
-"import.failed.message" = "请选择内含图片的 CBZ 或 ZIP 文件，或 EPUB 书籍。";
+"import.failed.message" = "请选择内含图片的 CBZ 或 ZIP 文件，或 EPUB 书籍。受保护的书无法打开。";
 "import.kind.cbz" = "漫画（CBZ）";
 "import.kind.zip" = "图片（ZIP）";
 "import.kind.epub" = "书籍（EPUB）";

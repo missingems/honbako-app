@@ -113,7 +113,7 @@ struct HonbakoLocalSourceContractTests {
     @Test("Supported archive, image and text extensions")
     func extensionSets() {
         #expect(Set(BookFile.Kind.allCases.map(\.rawValue)) == ["cbz", "zip", "epub"])
-        #expect(BookFile.pictureKinds == ["jpg", "jpeg", "png", "webp", "gif", "heic", "avif"])
+        #expect(BookFile.pictureKinds == ["jpg", "jpeg", "jfif", "png", "webp", "gif", "heic", "avif", "bmp", "tif", "tiff"])
         #expect(BookFile.textKinds == ["txt", "md"])
     }
 
@@ -159,6 +159,35 @@ struct HonbakoLocalSourceContractTests {
         try Data("not a zip".utf8).write(to: garbage)
         #expect(BookFile.pages(of: garbage).isEmpty)
         #expect(BookFile.pages(of: dir.appendingPathComponent("missing.cbz")).isEmpty)
+    }
+
+    @Test("An archive none of whose pictures can be unpacked is refused, and one with a single broken picture isn't")
+    func lockedArchive() async throws {
+        let dir = try fixtureDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = try makeArchive(dir.appendingPathComponent("book.cbz"), [("1.png", png()), ("2.png", png())])
+        #expect(try BookFile(url).pageCount == 2)
+        func repacked(_ entries: Int, as name: String) throws -> URL {
+            var bytes = [UInt8](try Data(contentsOf: url))
+            for (mark, method) in [([0x50, 0x4B, 0x03, 0x04] as [UInt8], 8), ([0x50, 0x4B, 0x01, 0x02], 10)] {
+                let starts = bytes.indices.dropLast(3).filter { Array(bytes[$0..<$0 + 4]) == mark }
+                for start in starts.prefix(entries) { bytes[start + method] = 14 }
+            }
+            let copy = dir.appendingPathComponent(name)
+            try Data(bytes).write(to: copy)
+            return copy
+        }
+        let locked = try repacked(2, as: "locked.cbz")
+        #expect(throws: BookFile.Problem.unreadable) { try BookFile(locked) }
+        #expect(await PickedFile.look(at: locked) == nil)
+        #expect(try BookFile(repacked(1, as: "one.cbz")).pageCount == 2)
+        var bytes = [UInt8](try Data(contentsOf: url))
+        for (mark, sum) in [([0x50, 0x4B, 0x03, 0x04] as [UInt8], 14), ([0x50, 0x4B, 0x01, 0x02], 16)] {
+            for start in bytes.indices.dropLast(3) where Array(bytes[start..<start + 4]) == mark { bytes[start + sum] ^= 0xFF }
+        }
+        let wrong = dir.appendingPathComponent("wrong.cbz")
+        try Data(bytes).write(to: wrong)
+        #expect(try BookFile(wrong).pictures(2).count == 2)
     }
 
     @Test("Import info: name, page count, up to three preview images, file type and ComicInfo")

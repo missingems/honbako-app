@@ -177,7 +177,8 @@ struct LocalEPUB {
             let containerData = entries.data(at: "META-INF/container.xml"),
             let packagePath = Self.packagePath(from: containerData),
             let packageData = entries.data(at: packagePath),
-            let package = Package(data: packageData, path: packagePath)
+            let package = Package(data: packageData, path: packagePath),
+            Self.lockedPaths(in: entries).isDisjoint(with: package.spine)
         else { return nil }
 
         title = package.title
@@ -277,6 +278,12 @@ struct LocalEPUB {
 
         func contains(_ path: String) -> Bool { byPath[path] != nil }
         func data(at path: String) -> Data? { byPath[path].flatMap { LocalEPUB.data(of: $0, in: archive) } }
+    }
+
+    private static func lockedPaths(in entries: Entries) -> Set<String> {
+        guard let list = entries.data(at: "META-INF/encryption.xml") else { return [] }
+        return Set(XMLElements(data: list).filter { $0.name == "CipherReference" }
+            .compactMap { $0.attributes["URI"].flatMap { resolve($0, relativeTo: "") } })
     }
 
     private static func packagePath(from container: Data) -> String? {
