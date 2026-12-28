@@ -178,7 +178,7 @@ final class ReaderGuidedTextViewController: BaseObservingViewController, PartedS
             host?.take(.listed(pages))
             return
         }
-        let height = page > 0 && page != .max ? await savedReadingHeight(of: chapter, in: pageList.manga) : nil
+        let height = page > 0 && page != .max ? await pageList.readingHeight(of: chapter) : nil
         guard !Task.isCancelled, request == generation else { return }
         loadViewIfNeeded()
         clear()
@@ -276,16 +276,19 @@ final class ReaderGuidedTextViewController: BaseObservingViewController, PartedS
         guard let text = place.text, !text.sentences.isEmpty, end == nil else { return }
         let page = pageInFocus
         host?.take(.showing(page...page, height: text.height(at: characterInFocus)))
-        if isAtLastStep, !hasFinished {
-            hasFinished = true
-            host?.take(.finished)
-        }
+        if isAtLastStep { finish() }
+    }
+
+    private func finish() {
+        guard !hasFinished, host?.isOpeningBook != true else { return }
+        hasFinished = true
+        host?.take(.finished)
     }
 
     func go(toPage page: Int) {
         guard let text = place.text else { return }
         pause()
-        hideEnd()
+        leaveEnd()
         go(toCharacter: text.character(atHeight: Double(page - 1) / Double(max(1, text.pages - 1))))
         report()
     }
@@ -295,7 +298,7 @@ final class ReaderGuidedTextViewController: BaseObservingViewController, PartedS
     func openContents(at index: Int) {
         guard let text = place.text, text.parts.indices.contains(index) else { return }
         pause()
-        hideEnd()
+        leaveEnd()
         read(text.parts[index].sentence)
         report()
     }
@@ -323,7 +326,7 @@ final class ReaderGuidedTextViewController: BaseObservingViewController, PartedS
         guard let text = place.text, !text.sentences.isEmpty else { return }
         if let end {
             if end.forward == forward { return enter(end) }
-            hideEnd()
+            leaveEnd()
             return report()
         }
         let animates = UserDefaults.standard.bool(forKey: "Reader.animatePageTransitions") && !UIAccessibility.isReduceMotionEnabled
@@ -387,6 +390,7 @@ final class ReaderGuidedTextViewController: BaseObservingViewController, PartedS
 
     private func showEnd(forward: Bool) {
         guard end == nil, let chapter else { return }
+        if forward { finish() }
         let page = ChapterEnd(current: chapter, chapter: host?.neighbour(forward ? .next : .previous, of: chapter), forward: forward) { [weak self] end in
             self?.enter(end)
         }
@@ -398,6 +402,12 @@ final class ReaderGuidedTextViewController: BaseObservingViewController, PartedS
         view.accessibilityElements = [page.view as Any, spoken]
         UIView.transition(with: view, duration: 0.25, options: .transitionCrossDissolve) {}
         updatePlay()
+    }
+
+    private func leaveEnd() {
+        preparation?.cancel()
+        preparation = nil
+        hideEnd()
     }
 
     private func hideEnd() {

@@ -186,6 +186,49 @@ struct HonbakoGuidedTextTests {
         try await reach { rig.holding.entered.last == rig.chapter && rig.reader.place.sentence == 79 }
     }
 
+    @Test("Back from the end while the next chapter is on its way, the reader stays")
+    func staysAfterAll() async throws {
+        let rig = Rig(.sentence, writing: Self.story)
+        defer { rig.close() }
+        let next = HonbakoKit.Chapter(key: "two"), given = rig.reader.pageList.givesPages
+        rig.holding.chapters = [rig.chapter, next]
+        await rig.reader.load(rig.chapter, at: .max)
+        var isAsked = false
+        rig.reader.pageList.givesPages = { chapter in
+            isAsked = true
+            try? await Task.sleep(for: .milliseconds(300))
+            return await given?(chapter) ?? []
+        }
+        rig.reader.turn(left: false)
+        rig.reader.turn(left: false)
+        try await reach { isAsked }
+        rig.reader.turn(left: true)
+        try await Task.sleep(for: .milliseconds(600))
+        #expect(rig.holding.entered.isEmpty && rig.reader.place.sentence == 79)
+    }
+
+    @Test("Opened at its last sentence, a chapter is read once the reader goes on")
+    func finishesAfterOpening() async throws {
+        let rig = Rig(.sentence, writing: "One sentence.")
+        defer { rig.close() }
+        rig.holding.isOpeningBook = true
+        await rig.reader.load(rig.chapter, at: 0)
+        #expect(rig.holding.finishes == 0)
+        rig.holding.isOpeningBook = false
+        rig.reader.turn(left: false)
+        #expect(rig.holding.finishes == 1)
+    }
+
+    @Test("It goes on where the screen before it was, also when nothing was written down")
+    func followsTheScreenBefore() async throws {
+        let rig = Rig(.sentence, writing: Self.story)
+        defer { rig.close() }
+        rig.reader.pageList.heightLeft = 0.5
+        await rig.reader.load(rig.chapter, at: 3)
+        #expect((38...41).contains(rig.reader.place.sentence))
+        #expect(rig.reader.pageList.heightLeft == nil)
+    }
+
     private func reach(here: SourceLocation = #_sourceLocation, _ goal: () -> Bool) async throws {
         let deadline = ContinuousClock.now.advanced(by: .seconds(5))
         while !goal(), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(20)) }

@@ -130,7 +130,7 @@ struct HonbakoServerMemoryTests {
         #expect(rig.asked() == ["DELETE " + place, "DELETE " + place])
         try await memory.keep(.init(page: 17, isFinished: false, at: Date()), in: "0KBOOK0000003")
         #expect(jsonEqual(rig.lastBody, parseJSON(#"{"page":17,"completed":false}"#)))
-        #expect(rig.asked() == ["PATCH " + place])
+        #expect(rig.asked() == ["GET " + book, "PATCH " + place])
         try await memory.keep(.finished, in: "0KBOOK0000003")
         #expect(jsonEqual(rig.lastBody, parseJSON(#"{"page":180,"completed":true}"#)))
         #expect(rig.asked() == ["GET " + book, "PATCH " + place])
@@ -159,6 +159,21 @@ struct HonbakoServerMemoryTests {
         func chapter(_ id: Int, read: Int) -> String { #"{"id":\#(id),"pages":9,"pagesRead":\#(read),"files":[{"format":3}]}"# }
         let kavita = Rig(.kavita) { _ in .json(#"[{"id":1,"chapters":[\#(chapter(1, read: 4)),\#(chapter(2, read: 9))]}]"#) }
         #expect(try await kavita.memory("12").places() == ["2": .init(page: 0, isFinished: true, at: .distantPast)])
+    }
+
+    @Test("Komga: of a book of text only its end and its beginning are told")
+    func komgaKeepsText() async throws {
+        let book = "api/v1/books/TEXT", place = book + "/read-progress"
+        let info = ContractServer.Reply.json(#"{"id":"TEXT","media":{"mediaProfile":"EPUB","epubDivinaCompatible":false,"pagesCount":12}}"#)
+        let rig = Rig(.komga, Self.table(["GET " + book: info, "PATCH " + place: .empty(status: 204), "DELETE " + place: .empty(status: 204)]))
+        let memory = try rig.memory("0KSERIES00001")
+        try await memory.keep(.init(page: 120, isFinished: false), in: "TEXT")
+        #expect(rig.asked() == ["GET " + book])
+        try await memory.keep(.finished, in: "TEXT")
+        #expect(jsonEqual(rig.lastBody, parseJSON(#"{"page":12,"completed":true}"#)))
+        #expect(rig.asked() == ["GET " + book, "PATCH " + place])
+        try await memory.keep(.notBegun, in: "TEXT")
+        #expect(rig.asked() == ["DELETE " + place])
     }
 
     @Test("Kavita: of a book of text only its end and its beginning are told")

@@ -272,12 +272,14 @@ final class ReaderViewController: BaseObservingViewController, UIGestureRecogniz
 
     private func reloadTextStyle() {
         guard kind == .text else { return }
+        let height = session.place?.height
         session.leave()
         let page = max(1, currentPage), requested = chapter, save = session.writing
         Task { [weak self] in
             await save?.value
             guard let self, chapter == requested, kind == .text else { return }
             mountReader(for: .text, force: true)
+            reader?.pageList.heightLeft = height
             reader?.open(chapter, at: page)
         }
     }

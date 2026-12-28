@@ -111,7 +111,7 @@ final class ReaderTextViewController: BaseObservingViewController, PageScreen, U
         preparation = nil
         guard await pageList.open(chapter), !Task.isCancelled, request == generation else { return }
         let pages = pageList.pages
-        let position = restorePosition ? await savedReadingHeight(of: chapter, in: pageList.manga) : nil
+        let position = restorePosition ? await pageList.readingHeight(of: chapter) : nil
         guard !Task.isCancelled, request == generation else { return }
         loadViewIfNeeded()
         updatingContent = true
@@ -354,7 +354,13 @@ final class WritingHost: UIHostingController<AnyView> {
 }
 
 @MainActor
-func savedReadingHeight(of chapter: HonbakoKit.Chapter, in manga: HonbakoKit.Manga) async -> Double? {
-    let id = ChapterIdentifier(sourceKey: manga.sourceKey, mangaKey: manga.key, chapterKey: chapter.key)
-    return await LibraryDatabase.shared.container.offMain { $0.bookmark(of: id)?.scrollPosition?.doubleValue }
+extension ChapterPages {
+    func readingHeight(of chapter: HonbakoKit.Chapter) async -> Double? {
+        if let heightLeft {
+            self.heightLeft = nil
+            return heightLeft
+        }
+        let id = ChapterIdentifier(sourceKey: manga.sourceKey, mangaKey: manga.key, chapterKey: chapter.key)
+        return await LibraryDatabase.shared.container.offMain { $0.bookmark(of: id)?.scrollPosition?.doubleValue }
+    }
 }

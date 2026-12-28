@@ -33,8 +33,12 @@ struct ServerBook {
         default: throw SourceError.message("error.unknown")
         }
         if file.exists { return }
+        let book = URL.temporaryDirectory.appending(path: UUID().uuidString + ".epub")
+        defer { book.erase() }
+        try FileManager.default.moveItem(at: fetched, to: book)
+        guard LocalEPUB(url: book) != nil else { throw SourceError.message("error.unknown") }
         folder.erase()
         folder.makeFolder()
-        try FileManager.default.moveItem(at: fetched, to: file)
+        try FileManager.default.moveItem(at: book, to: file)
     }
 }

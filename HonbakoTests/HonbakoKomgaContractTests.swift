@@ -498,6 +498,11 @@ struct HonbakoKomgaContractTests {
         #expect(await sourceError { _ = try await words() } == .message("server.noDownload"))
         let kept = ServerBook(source: komga.key, chapter: "0KBOOKEPUB002")
         #expect(kept.file != nil, "What was fetched before isn't lost to a refusal")
+        komga.server.replace(handler: table("four", file: .init(status: 200, body: Data("<html>Sign in</html>".utf8))))
+        #expect(await sourceError { _ = try await words() } == .message("error.unknown"))
+        #expect(kept.file != nil, "Nor to a page that is no book")
+        komga.server.replace(handler: table("four", file: novel))
+        #expect(try await words()?.contains("It was late.") == true, "And the page wasn't kept as the book")
     }
 
     @Test("A book of pictures without pages stays an empty one")

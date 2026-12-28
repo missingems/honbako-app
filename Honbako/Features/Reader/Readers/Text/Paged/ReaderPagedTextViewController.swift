@@ -216,7 +216,7 @@ final class ReaderPagedTextViewController: BaseObservingViewController, PartedSc
             return
         }
         let position = startPage > 0 && startPage != .max
-            ? await savedReadingHeight(of: chapter, in: pageList.manga) : nil
+            ? await pageList.readingHeight(of: chapter) : nil
         guard !Task.isCancelled, request == generation else { return }
         previous = host?.neighbour(.previous, of: chapter)
         followingChapter = host?.neighbour(.next, of: chapter)

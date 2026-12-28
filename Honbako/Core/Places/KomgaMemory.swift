@@ -23,7 +23,13 @@ struct KomgaMemory: ServerMemory {
             try await server.askMain(ServerCall(.delete, progress))
             return
         }
-        let page = place.isFinished ? try await server.ask(ServerCall(book)) { said, _ in try said.needs(\.media.pagesCount.int) } : place.page
+        var page = place.page
+        if place.isFinished {
+            page = try await server.ask(ServerCall(book)) { said, _ in try said.needs(\.media.pagesCount.int) }
+        } else {
+            let said = try await server.askMain(ServerCall(book))
+            if try KomgaBook(said: said, server: server.account.address()).isText { return }
+        }
         try await server.askMain(ServerCall(.patch, progress, telling: ["page": .int(page), "completed": .flag(place.isFinished)]))
     }
 

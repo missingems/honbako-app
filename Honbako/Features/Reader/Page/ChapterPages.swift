@@ -22,6 +22,7 @@ final class ChapterPages {
 
     private(set) var chapter: HonbakoKit.Chapter?
     private(set) var pages: [ChapterPage] = []
+    var heightLeft: Double?
     private(set) var trouble: Error?
 
     private var atHand: [Batch] = []
