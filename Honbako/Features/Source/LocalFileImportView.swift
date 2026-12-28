@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 @MainActor
 struct LocalFileImportView: View {
     static var contentTypes: [UTType] {
-        [UTType(filenameExtension: "cbz"), .zip, .epub].compactMap { $0 } + LocalEPUB.folderTypes
+        UTType.types(tag: "cbz", tagClass: .filenameExtension, conformingTo: nil) + [.zip, .epub] + LocalEPUB.folderTypes
     }
 
     @Environment(\.dismiss) private var dismiss

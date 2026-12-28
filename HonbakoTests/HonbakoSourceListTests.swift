@@ -3,6 +3,7 @@ import CoreData
 import Foundation
 import HonbakoKit
 import Testing
+import UniformTypeIdentifiers
 
 @Suite(.serialized)
 struct HonbakoSourceListTests {
@@ -499,5 +500,36 @@ struct HonbakoSourceListTests {
             await manager.remove("local")
             #expect(SourceList.isOpen("local") == false)
         }
+    }
+
+    @Test("A file opened from another app has somewhere to go, also before the first import and when My Files is off")
+    func filesAreReady() async throws {
+        await manager.ready()
+        let wasInstalled = await storedRow("local") != nil
+        if wasInstalled { await manager.remove("local") }
+        #expect(SourceList.isOpen("local") == false)
+        #expect(await manager.hasFiles())
+        #expect(SourceList.isOpen("local"))
+
+        await manager.turn("local", on: false)
+        #expect(SourceList.isOpen("local") == false)
+        #expect(await manager.hasFiles())
+        #expect(SourceList.isOpen("local"))
+        if !wasInstalled { await manager.remove("local") }
+    }
+
+    @Test("iOS knows every kind of file the app says it opens, and the app can open each")
+    func openableFiles() throws {
+        let claims = try #require(Bundle.main.object(forInfoDictionaryKey: "CFBundleDocumentTypes") as? [[String: Any]])
+        let types = claims.flatMap { $0["LSItemContentTypes"] as? [String] ?? [] }
+        #expect(types.contains("vnd.comicbook-zip"))
+        for type in types {
+            let known = try #require(UTType(type), "\(type) is not declared")
+            let ending = try #require(known.preferredFilenameExtension)
+            #expect(ending == "aib" || BookFile.Kind(rawValue: ending) != nil, "Nothing opens a .\(ending)")
+        }
+        let cbz = try #require(UTType(filenameExtension: "cbz"))
+        #expect(!cbz.isDynamic && cbz.conforms(to: .data))
+        #expect(!cbz.conforms(to: .archive), "Files unpacks an archive that is tapped, and doesn't offer the app")
     }
 }

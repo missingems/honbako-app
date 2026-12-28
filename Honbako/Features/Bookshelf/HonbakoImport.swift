@@ -125,12 +125,9 @@ private struct HonbakoFileImport: ViewModifier {
         isPreparing = true
         Task { @MainActor in
             defer { isPreparing = false }
-            let installed = await SourceList.shared.entries()
-            if !installed.contains(where: { $0.key == FilesSource.key }) {
-                guard await SourceList.shared.add(.files) != nil else {
-                    failure = String(localized: "Couldn’t prepare file import. Try again.")
-                    return
-                }
+            guard await SourceList.shared.hasFiles() else {
+                failure = String(localized: "Couldn’t prepare file import. Try again.")
+                return
             }
             picks = true
         }

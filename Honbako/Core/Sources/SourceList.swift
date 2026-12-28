@@ -110,6 +110,12 @@ actor SourceList {
         return key
     }
 
+    func hasFiles() async -> Bool {
+        await ready()
+        if Self.isOpen(FilesSource.key) { return true }
+        return await add(.files) != nil
+    }
+
     func adopt(_ sources: [(source: SavedSource, isOff: Bool)]) async {
         await inTurn { list in
             let here = await SavedSource.keys()

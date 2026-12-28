@@ -25,8 +25,9 @@ enum OpenedLink {
     }
 
     private static func importBook(_ file: URL) async {
-        await SourceList.shared.ready()
-        guard SourceList.isOpen(FilesSource.key) else { return }
+        guard await SourceList.shared.hasFiles() else {
+            return AppFront.say("import.failed.title", String(localized: "Couldn’t prepare file import. Try again."))
+        }
         if let book = await PickedFile.look(at: file) {
             AppFront.show(LocalFileImportView(file: book))
         } else {
