@@ -36,14 +36,14 @@ extension ReaderViewController {
 
     @objc func openChapterList() {
         guard presentedViewController == nil, !honbakoIsPreparingOpening, !honbakoIsClosing else { return }
-        if let text = reader as? ReaderPagedTextViewController, text.contents.count >= 2 {
+        if let text = reader as? PartedScreen, text.contents.count >= 2 {
             openContents(of: text)
         } else {
             openChapterPicker()
         }
     }
 
-    private func openContents(of text: ReaderPagedTextViewController) {
+    private func openContents(of text: PartedScreen) {
         cancelReaderNavigation(suspendImages: true)
         let list = HonbakoReaderContentsViewController(entries: text.contents, current: text.currentContentsIndex) { [weak self, weak text] index in
             self?.dismiss(animated: true) { text?.openContents(at: index) }

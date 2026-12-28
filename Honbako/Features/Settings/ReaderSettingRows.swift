@@ -26,7 +26,9 @@ enum ReaderSettingRows {
     ]), announces: ReadingPaper.setting)
     static let textLayout = row("textReaderStyle", "reader.text.movement", .choice([
         .init("paged", "reader.text.pages"), .init("scroll", "reader.text.scrolling"),
+        .init("sentence", "reader.text.bySentence"), .init("word", "reader.text.byWord"),
     ]))
+    static let textSpeed = row("textWordsPerMinute", "reader.text.speed", .number(in: 100...600, step: 25))
     static let pagesShown = row("pagedPageLayout", "reader.text.pagesShown", .choice([
         .init("auto", "general.automatic"), .init("single", "reader.text.onePage"), .init("double", "reader.text.twoPages"),
     ]))

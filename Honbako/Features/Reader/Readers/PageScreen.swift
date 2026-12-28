@@ -58,6 +58,13 @@ protocol PageScreen: UIViewController {
     func setJapaneseLearningActive(_ active: Bool)
 }
 
+@MainActor
+protocol PartedScreen: PageScreen {
+    var contents: [ReaderTextLayout.ContentsEntry] { get }
+    var currentContentsIndex: Int? { get }
+    func openContents(at index: Int)
+}
+
 enum PageOpeningStage {
     case waiting
     case laidOut

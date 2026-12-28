@@ -49,7 +49,7 @@ final class HonbakoBookStageView: UIView {
     private var lastAccessibilityPercent: Int?
 
     init(frame: CGRect, cover: UIImage?, spread: UIImage, paired: Bool, rightToLeft: Bool = false,
-         closedPose _: HonbakoGridBookPose? = nil, centeredClose: Bool = false) throws {
+         closedPose _: HonbakoGridBookPose? = nil, centeredClose: Bool = false, paper: UIColor = .white) throws {
         self.paired = paired
         self.rightToLeft = rightToLeft
         self.centeredClose = centeredClose
@@ -62,7 +62,7 @@ final class HonbakoBookStageView: UIView {
         stationaryPage.name = "Honbako.Book.StationaryLeaf"
         hinge.name = "Honbako.Book.CoverHinge"
         if paired { stationaryPage.contentsRect = HonbakoBookMotion.spreadCrop(left: rightToLeft) }
-        stationaryPage.backgroundColor = UIColor.white.cgColor
+        stationaryPage.backgroundColor = paper.cgColor
         front.contents = Self.upright(cover ?? spread).cgImage
         front.backgroundColor = UIColor.white.cgColor
         front.isDoubleSided = false
@@ -70,7 +70,7 @@ final class HonbakoBookStageView: UIView {
         if paired {
             back.contentsRect = HonbakoBookMotion.spreadCrop(left: !rightToLeft)
         }
-        back.backgroundColor = UIColor.white.cgColor
+        back.backgroundColor = paper.cgColor
         back.isDoubleSided = false
         if !paired, let cover = Self.upright(cover ?? spread).cgImage {
             backGhost.contents = HonbakoPaperShowThrough.coverGhost(of: cover)

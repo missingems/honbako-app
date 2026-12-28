@@ -1225,3 +1225,8 @@
 "Their downloads and imported files will be deleted from this device too." = "它們的下載內容和匯入的檔案也會從這部裝置刪除。";
 "import.failed.rar" = "這本漫畫實際上是 RAR 檔案（CBR），Honbako 無法打開。請將其另存為 CBZ 後再加入。";
 "server.noDownload" = "您在此伺服器上的帳號無權下載檔案，而閱讀文字書需要此權限。請在伺服器設定中允許下載。";
+"reader.text.bySentence" = "逐句";
+"reader.text.byWord" = "逐詞";
+"reader.text.speed" = "每分鐘詞數";
+"reader.text.play" = "播放";
+"reader.text.pause" = "暫停";

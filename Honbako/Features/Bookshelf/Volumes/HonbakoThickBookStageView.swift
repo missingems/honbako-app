@@ -44,7 +44,8 @@ final class HonbakoThickBookStageView: UIView, HonbakoBookOpeningStage {
     private(set) var completedSourceFrame: CGRect?
     private var visibleBookFrame = CGRect.zero
 
-    init(frame: CGRect, cover: UIImage?, spread: UIImage, paired: Bool, rightToLeft: Bool = false, centeredClose: Bool = false) {
+    init(frame: CGRect, cover: UIImage?, spread: UIImage, paired: Bool, rightToLeft: Bool = false, centeredClose: Bool = false,
+         paper: UIColor = .white) {
         self.paired = paired
         self.rightToLeft = rightToLeft
         self.centeredClose = centeredClose
@@ -56,7 +57,7 @@ final class HonbakoThickBookStageView: UIView, HonbakoBookOpeningStage {
         clipsToBounds = true
         let coverImage = Self.upright(cover ?? spread).cgImage
         if paired { stationaryPage.contentsRect = HonbakoBookMotion.spreadCrop(left: rightToLeft) }
-        stationaryPage.backgroundColor = UIColor.white.cgColor
+        stationaryPage.backgroundColor = paper.cgColor
         front.contents = coverImage
         front.backgroundColor = UIColor.white.cgColor
         front.isDoubleSided = false
@@ -65,7 +66,7 @@ final class HonbakoThickBookStageView: UIView, HonbakoBookOpeningStage {
         if paired {
             back.contentsRect = HonbakoBookMotion.spreadCrop(left: !rightToLeft)
         }
-        back.backgroundColor = UIColor.white.cgColor
+        back.backgroundColor = paper.cgColor
         back.isDoubleSided = false
         if !paired, let cover = coverImage {
             backGhost.contents = HonbakoPaperShowThrough.coverGhost(of: cover)

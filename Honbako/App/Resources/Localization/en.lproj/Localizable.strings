@@ -1225,3 +1225,8 @@
 "Their downloads and imported files will be deleted from this device too." = "Their downloads and imported files will be deleted from this device too.";
 "import.failed.rar" = "This comic is a RAR file (CBR) inside, which Honbako can’t open. Save it as a CBZ and add it again.";
 "server.noDownload" = "Your account on this server isn’t allowed to download files, which books of text need. Turn on downloads for it in the server’s settings.";
+"reader.text.bySentence" = "Sentence by Sentence";
+"reader.text.byWord" = "Word by Word";
+"reader.text.speed" = "Words per Minute";
+"reader.text.play" = "Play";
+"reader.text.pause" = "Pause";

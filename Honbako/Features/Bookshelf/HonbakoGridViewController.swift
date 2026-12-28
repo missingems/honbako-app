@@ -869,6 +869,7 @@ final class HonbakoGridViewController: UIViewController {
         transition.bookTitle = book.title
         transition.hasSoftCover = HonbakoBoundBook.binding(of: book) == .paperback
         transition.lastSpreadKey = HonbakoLastSpreadStore.key(for: book.manga)
+        transition.isText = book.formats.contains(.epub)
         transition.earlierPages = { [weak reader] in
             reader?.book?.honbakoPagesBeforeSpread(limit: HonbakoLastSpreadStore.earlierPageLimit)
         }

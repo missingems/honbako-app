@@ -15,6 +15,7 @@ struct TypeStyle: Equatable, Sendable {
 
 extension NSAttributedString.Key {
     static let heading = NSAttributedString.Key("Honbako.heading")
+    static let writtenLanguage = NSAttributedString.Key(kCTLanguageAttributeName as String)
 }
 
 struct Typesetter {
@@ -58,6 +59,9 @@ struct Typesetter {
                 galley.append(NSAttributedString(string: words, attributes: look))
                 (last, begins) = (look, false)
             }
+        }
+        if galley.string.unicodeScalars.contains(where: { (0x3040...0x30FF).contains($0.value) }) {
+            galley.addAttribute(.writtenLanguage, value: "ja", range: NSRange(location: 0, length: galley.length))
         }
         return galley
     }

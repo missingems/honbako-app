@@ -35,6 +35,7 @@ enum HonbakoDefaults {
             "Reader.pillarboxAmount": 15,
             "Reader.pillarboxOrientation": "both",
             "Reader.textReaderStyle": "paged",
+            "Reader.textWordsPerMinute": 250,
             "Reader.textFontFamily": ReaderTextFont.serif,
             "Reader.textFontSize": 18,
             "Reader.textLineSpacing": 8,

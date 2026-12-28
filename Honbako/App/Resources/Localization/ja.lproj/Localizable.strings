@@ -1225,3 +1225,8 @@
 "Their downloads and imported files will be deleted from this device too." = "ダウンロードと読み込んだファイルもこのデバイスから削除されます。";
 "import.failed.rar" = "このコミックの中身はRARファイル（CBR）のため、Honbakoでは開けません。CBZで保存し直してから追加してください。";
 "server.noDownload" = "このサーバーのアカウントではファイルをダウンロードできません。文章の本を読むには必要です。サーバーの設定でダウンロードを許可してください。";
+"reader.text.bySentence" = "一文ずつ";
+"reader.text.byWord" = "一語ずつ";
+"reader.text.speed" = "1分あたりの語数";
+"reader.text.play" = "再生";
+"reader.text.pause" = "一時停止";

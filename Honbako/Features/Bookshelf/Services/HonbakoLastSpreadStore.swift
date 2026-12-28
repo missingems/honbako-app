@@ -18,11 +18,14 @@ final class HonbakoLastSpreadStore: @unchecked Sendable {
         var chapterKey: String?
         var page: Int?
         var finished: Bool?
+        var textLayout: String?
 
-        func fits(paired: Bool, rightToLeft: Bool, viewport: CGSize, paper: UIColor, pageOffset: Bool? = nil) -> Bool {
+        func fits(paired: Bool, rightToLeft: Bool, viewport: CGSize, paper: UIColor, pageOffset: Bool? = nil,
+                  textLayout: String? = nil) -> Bool {
             self.paired == paired && self.rightToLeft == rightToLeft && viewportWidth == Int(viewport.width.rounded())
                 && viewportHeight == Int(viewport.height.rounded()) && HonbakoLastSpreadStore.isPaper(self.paper, paper)
                 && (!paired || pageOffset == nil || self.pageOffset == nil || self.pageOffset == pageOffset)
+                && (self.textLayout == nil || self.textLayout == textLayout)
         }
 
         func shows(chapterKey: String?, page: Int?) -> Bool {
@@ -37,6 +40,10 @@ final class HonbakoLastSpreadStore: @unchecked Sendable {
             other.finished = finished
             return self == other
         }
+    }
+
+    static func textLayout(isText: Bool) -> String? {
+        isText ? UserDefaults.standard.string(forKey: "Reader.textReaderStyle") ?? "paged" : nil
     }
 
     struct EarlierPages: Sendable {

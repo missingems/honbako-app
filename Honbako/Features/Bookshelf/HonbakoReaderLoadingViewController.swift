@@ -335,6 +335,7 @@ final class HonbakoReaderLoadingViewController: UIViewController, UIGestureRecog
         pages = HonbakoBookOpeningDebug.pageCount ?? pages
         #endif
         var layout = Self.openingLayout(mode: series.mode, viewport: view.bounds.size, text: book.formats.contains(.epub))
+        if let text = HonbakoLastSpreadStore.textLayout(isText: book.formats.contains(.epub)), text != "paged" { layout.paired = false }
         #if DEBUG
         if HonbakoBookOpeningDebug.misguess == "direction" { layout.rightToLeft.toggle() }
         if HonbakoBookOpeningDebug.misguess == "paired" { layout.paired.toggle() }
@@ -495,7 +496,8 @@ final class HonbakoReaderLoadingViewController: UIViewController, UIGestureRecog
         let place = HonbakoLastSpreadStore.expectedPlace(chapterKey: openingChapterKey, bookmark: book.bookmark)
         var facts = HonbakoLastSpreadStore.shared.facts(for: key).flatMap {
             $0.fits(paired: guess.paired, rightToLeft: guess.rightToLeft, viewport: view.bounds.size, paper: paper,
-                    pageOffset: book.formats.contains(.epub) ? nil : ReaderPagedViewController.pageOffset(for: book.manga.identifier))
+                    pageOffset: book.formats.contains(.epub) ? nil : ReaderPagedViewController.pageOffset(for: book.manga.identifier),
+                    textLayout: HonbakoLastSpreadStore.textLayout(isText: book.formats.contains(.epub)))
                 && $0.shows(chapterKey: place?.chapterKey, page: place?.page) ? $0 : nil
         }
         var fraction = facts?.readingFraction

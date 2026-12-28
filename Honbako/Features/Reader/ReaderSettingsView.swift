@@ -105,6 +105,11 @@ struct ReaderSettingsView: View {
             }
         case .text:
             Section {
+                SettingRow(setting: ReaderSettingRows.textLayout)
+                if textLayout == "paged" { SettingRow(setting: ReaderSettingRows.pagesShown) }
+                if GuidedPlace.Unit(rawValue: textLayout) != nil { SettingRow(setting: ReaderSettingRows.textSpeed) }
+            }
+            Section {
                 SettingRow(setting: ReaderSettingRows.textSize)
                 SettingRow(setting: ReaderSettingRows.lineSpace)
                 SettingRow(setting: ReaderSettingRows.textMargins)
@@ -112,8 +117,6 @@ struct ReaderSettingsView: View {
             Section {
                 SettingRow(setting: ReaderSettingRows.pageColor)
                 SettingRow(setting: ReaderSettingRows.appearance)
-                SettingRow(setting: ReaderSettingRows.textLayout)
-                if textLayout == "paged" { SettingRow(setting: ReaderSettingRows.pagesShown) }
                 rotation
             }
         }

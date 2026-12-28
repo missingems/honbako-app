@@ -66,6 +66,7 @@ final class HonbakoBookTransition: NSObject, UIViewControllerTransitioningDelega
     var bookTitle: String?
     var hasSoftCover = false
     var lastSpreadKey: String?
+    var isText = false
     var earlierPages: (() -> [UIImage]?)?
     var pageOffset: (() -> Bool?)?
     var place: (() -> HonbakoLastSpreadStore.Place?)?
@@ -82,6 +83,7 @@ final class HonbakoBookTransition: NSObject, UIViewControllerTransitioningDelega
         facts.chapterKey = place?.chapterKey
         facts.page = place?.page
         facts.finished = place?.finished
+        facts.textLayout = HonbakoLastSpreadStore.textLayout(isText: isText)
         HonbakoLastSpreadStore.shared.keep(image, earlierPages: (earlierPages?() ?? nil) ?? [], facts: facts, for: lastSpreadKey)
     }
     var openingStart: CFTimeInterval?

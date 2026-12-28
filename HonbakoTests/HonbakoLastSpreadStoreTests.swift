@@ -182,6 +182,11 @@ struct HonbakoLastSpreadStoreTests {
         #expect(!facts.fits(paired: false, rightToLeft: false, viewport: landscape, paper: .white))
         #expect(!facts.fits(paired: true, rightToLeft: true, viewport: landscape, paper: .white))
         #expect(!facts.fits(paired: true, rightToLeft: false, viewport: CGSize(width: 905, height: 1316), paper: .white))
+        var text = facts
+        text.textLayout = "paged"
+        #expect(text.fits(paired: true, rightToLeft: false, viewport: landscape, paper: .white, textLayout: "paged"))
+        #expect(!text.fits(paired: true, rightToLeft: false, viewport: landscape, paper: .white, textLayout: "sentence"),
+                "Pages are not what a text read sentence by sentence opens to")
         #expect(!facts.fits(paired: true, rightToLeft: false, viewport: landscape, paper: UIColor(white: 0.1, alpha: 1)))
         #expect(HonbakoLastSpreadStore.name(of: .white) == "ffffff")
         #expect(HonbakoLastSpreadStore.name(of: UIColor(white: 1, alpha: 1)) == "ffffff")

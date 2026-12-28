@@ -1225,3 +1225,8 @@
 "Their downloads and imported files will be deleted from this device too." = "Leurs téléchargements et fichiers importés seront aussi supprimés de cet appareil.";
 "import.failed.rar" = "Cette BD est en réalité un fichier RAR (CBR), que Honbako ne peut pas ouvrir. Enregistrez-la en CBZ, puis ajoutez-la de nouveau.";
 "server.noDownload" = "Votre compte sur ce serveur n’est pas autorisé à télécharger des fichiers, ce qui est nécessaire pour les livres de texte. Activez les téléchargements dans les réglages du serveur.";
+"reader.text.bySentence" = "Phrase par phrase";
+"reader.text.byWord" = "Mot à mot";
+"reader.text.speed" = "Mots par minute";
+"reader.text.play" = "Lecture";
+"reader.text.pause" = "Pause";

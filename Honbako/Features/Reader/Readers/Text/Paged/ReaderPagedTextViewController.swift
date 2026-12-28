@@ -1,7 +1,7 @@
 import HonbakoKit
 import UIKit
 
-final class ReaderPagedTextViewController: BaseObservingViewController, PageScreen,
+final class ReaderPagedTextViewController: BaseObservingViewController, PartedScreen,
     UIPageViewControllerDataSource, UIPageViewControllerDelegate {
     let pageList: ChapterPages
     weak var host: PageScreenHost?

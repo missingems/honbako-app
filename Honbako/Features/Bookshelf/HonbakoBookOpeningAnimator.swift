@@ -184,10 +184,10 @@ final class HonbakoBookOpeningAnimator: NSObject, UIViewControllerAnimatedTransi
                 }
             case .thick:
                 stage = HonbakoThickBookStageView(frame: container.bounds, cover: book.coverImage, spread: image,
-                    paired: pairedPaper, rightToLeft: rightToLeftPaper, centeredClose: centeredClose)
+                    paired: pairedPaper, rightToLeft: rightToLeftPaper, centeredClose: centeredClose, paper: Self.plainPaper(of: surface))
             case .flat:
                 stage = try? HonbakoBookStageView(frame: container.bounds, cover: book.coverImage, spread: image, paired: pairedPaper,
-                    rightToLeft: rightToLeftPaper, closedPose: book.closedPose, centeredClose: centeredClose)
+                    rightToLeft: rightToLeftPaper, closedPose: book.closedPose, centeredClose: centeredClose, paper: Self.plainPaper(of: surface))
             case .none: break
             }
         }
@@ -629,6 +629,11 @@ final class HonbakoBookOpeningAnimator: NSObject, UIViewControllerAnimatedTransi
             return color
         }
         return .white
+    }
+
+    private static func plainPaper(of surface: UIView) -> UIColor {
+        let paper = readerBackground(of: surface)
+        return paper.cgColor.pattern == nil ? paper : .white
     }
 
     deinit { clock?.invalidate(); if let observer { NotificationCenter.default.removeObserver(observer) } }

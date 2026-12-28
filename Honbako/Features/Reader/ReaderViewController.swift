@@ -232,8 +232,11 @@ final class ReaderViewController: BaseObservingViewController, UIGestureRecogniz
         case .scroll:
             return StripViewController(source: source, manga: manga, temporaryPageStore: temporaryPageStore)
         case .text:
-            let pages = UserDefaults.standard.string(forKey: "Reader.textReaderStyle") ?? "paged"
-            return pages == "paged" ? ReaderPagedTextViewController(source: source, manga: manga)
+            let layout = UserDefaults.standard.string(forKey: "Reader.textReaderStyle") ?? "paged"
+            if let unit = GuidedPlace.Unit(rawValue: layout) {
+                return ReaderGuidedTextViewController(source: source, manga: manga, unit: unit)
+            }
+            return layout == "paged" ? ReaderPagedTextViewController(source: source, manga: manga)
                 : ReaderTextViewController(source: source, manga: manga)
         }
     }
