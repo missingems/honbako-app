@@ -700,6 +700,7 @@ final class HonbakoLibraryStore: ObservableObject {
         updateErrorMessage()
         defer { endLoading() }
         do {
+            let elsewhere = readElsewhere(book)
             async let lastPlace = HonbakoOpeningRecord.lastPlace(in: book.id)
             async let reading = HonbakoOpeningRecord.read(book.id)
             async let onDevice = HonbakoDownloadedChapters.of(book.id)
@@ -742,6 +743,7 @@ final class HonbakoLibraryStore: ObservableObject {
                 history = try await HonbakoOpeningRecord.latestHistory(of: book.id)
             }
 
+            if await elsewhere?.value == true { history = try await HonbakoOpeningRecord.latestHistory(of: book.id) }
             let isMissingSavedChapter = history.map { history in !listed.contains { $0.key == history.chapterKey } } ?? false
             let isMissingPreferredLanguage = history == nil && HonbakoChapterLanguage.normalized(record.language) != nil
                 && HonbakoChapterLanguage.filter(listed, language: record.language).isEmpty
@@ -808,6 +810,11 @@ final class HonbakoLibraryStore: ObservableObject {
             updateErrorMessage()
             return nil
         }
+    }
+
+    private func readElsewhere(_ book: HonbakoBook) -> Task<Bool, Never>? {
+        guard OwnServer(source: book.sourceKey) != nil else { return nil }
+        return Task { await ServerPlaces.shared.catchUp(book.id) }
     }
 
     private struct EarlyPages {
@@ -913,8 +920,10 @@ final class HonbakoLibraryStore: ObservableObject {
         updateErrorMessage()
         defer { endLoading() }
         async let onDevice = HonbakoDownloadedChapters.of(book.id)
+        let elsewhere = readElsewhere(book)
         let source = await SourceList.shared.source(book.sourceKey)
         var manga = book.manga
+        _ = await elsewhere?.value
         var stored = await ChaptersToRead.of(book.id, orElse: manga.chapters)
         let downloaded = await onDevice
         if stored.chapters.isEmpty, let source {
@@ -962,6 +971,7 @@ final class HonbakoLibraryStore: ObservableObject {
         updateErrorMessage()
         defer { endLoading() }
         do {
+            _ = await readElsewhere(book)?.value
             let bookmark = try await HonbakoOpeningRecord.latestHistory(of: book.id)
             guard !Task.isCancelled else { return nil }
             guard let bookmark else {
@@ -1041,6 +1051,7 @@ final class HonbakoLibraryStore: ObservableObject {
         operationError = nil
         updateErrorMessage()
         defer { endLoading() }
+        let elsewhere = readElsewhere(book)
         async let placeRead = HonbakoOpeningRecord.place(of: selectedChapter.key, in: book.id)
         async let reading = HonbakoOpeningRecord.read(book.id)
         async let onDevice = HonbakoDownloadedChapters.of(book.id)
@@ -1098,6 +1109,8 @@ final class HonbakoLibraryStore: ObservableObject {
             updateErrorMessage()
             return nil
         }
+        if await elsewhere?.value == true { place = await HonbakoOpeningRecord.place(of: selectedChapter.key, in: book.id) }
+        guard !Task.isCancelled else { return nil }
         keepOpened(manga, chapters: learntSomething ? listed : nil, marksOpened: true)
         let later = mayBeOld ? source.flatMap { askForChapters(of: manga, from: $0, record: record, reading: chapter.key) } : nil
         manga.chapters = readerChapters

@@ -1226,3 +1226,11 @@
 "It will be deleted from this device and removed from your library." = "Il sera supprimé de cet appareil et retiré de votre bibliothèque.";
 "It will be deleted from this device." = "Il sera supprimé de cet appareil.";
 "Couldn’t Delete File" = "Impossible de supprimer le fichier";
+"Sync Reading Progress" = "Synchroniser la progression de lecture";
+"Last Synced" = "Dernière synchronisation";
+"Sync Now" = "Synchroniser maintenant";
+"Books in your library open where you stopped reading, on every device that uses this server." = "Les livres de votre bibliothèque s’ouvrent là où vous vous êtes arrêté, sur tous les appareils qui utilisent ce serveur.";
+"Add books from this server to your library to sync them." = "Ajoutez des livres de ce serveur à votre bibliothèque pour les synchroniser.";
+"The server didn’t answer. What you read is kept and sent later." = "Le serveur n’a pas répondu. Votre progression est conservée et sera envoyée plus tard.";
+"Read on another device" = "Lu sur un autre appareil";
+"Read on another device, %@" = "Lu sur un autre appareil, %@";

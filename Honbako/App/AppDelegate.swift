@@ -62,6 +62,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
                 }
             }
 
+            ServerPlaces.start()
             HonbakoChapterAlerts.shared.start()
             HonbakoChapterPageListCache.lookAfterKeptLists()
             #if HONBAKO_JAVA_EXTENSIONS

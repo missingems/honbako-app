@@ -22,7 +22,7 @@ struct KomgaServer: Sendable {
     func askMain(_ call: ServerCall) async throws -> JSON {
         let address = try account.address()
         guard let login = account.login else { throw ServerMemoryError.signedOut }
-        guard let reply = await call.ask(address, as: login) else { throw SourceError.unreachable }
+        guard let reply = await call.ask(address, as: login), !(502...504).contains(reply.status) else { throw SourceError.unreachable }
         return reply.json ?? .null
     }
 

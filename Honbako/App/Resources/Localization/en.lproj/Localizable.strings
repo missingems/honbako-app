@@ -1226,3 +1226,11 @@
 "It will be deleted from this device and removed from your library." = "It will be deleted from this device and removed from your library.";
 "It will be deleted from this device." = "It will be deleted from this device.";
 "Couldn’t Delete File" = "Couldn’t Delete File";
+"Sync Reading Progress" = "Sync Reading Progress";
+"Last Synced" = "Last Synced";
+"Sync Now" = "Sync Now";
+"Books in your library open where you stopped reading, on every device that uses this server." = "Books in your library open where you stopped reading, on every device that uses this server.";
+"Add books from this server to your library to sync them." = "Add books from this server to your library to sync them.";
+"The server didn’t answer. What you read is kept and sent later." = "The server didn’t answer. What you read is kept and sent later.";
+"Read on another device" = "Read on another device";
+"Read on another device, %@" = "Read on another device, %@";

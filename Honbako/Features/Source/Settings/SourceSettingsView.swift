@@ -4,6 +4,7 @@ import WebKit
 
 struct SourceSettingsView: View {
     let source: HonbakoKit.Source
+    var isPushed = false
     @Environment(\.dismiss) private var dismiss
     @State private var answer: Result<[SettingSection], Error>?
     @State private var question = 0
@@ -17,6 +18,7 @@ struct SourceSettingsView: View {
         Form {
             Group {
                 Section { SourceTitleRow(source: source) }
+                if OwnServer(source: source.key) != nil, !SourceKey.isExtension(source.key) { ServerSyncSection(server: source.key).id(resets) }
                 switch answer {
                 case nil: Section { ProgressView().frame(maxWidth: .infinity) }
                 case .failure(let error): Section { ErrorView(error: error) { await ask() } }
@@ -41,13 +43,8 @@ struct SourceSettingsView: View {
             }
             .honbakoPaperRows()
         }
-        .honbakoSheetPaper()
         .scrollDismissesKeyboard(.immediately)
-        .navigationTitle("source.settings")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) { SheetCloseButton { dismiss() } }
-        }
+        .modifier(SourceSettingsPlace(isPushed: isPushed) { dismiss() })
         .task(id: question) { await ask() }
         .onReceive(NotificationCenter.default.publisher(for: .init("refresh-settings"))) { _ in question += 1 }
     }
@@ -63,6 +60,22 @@ struct SourceSettingsView: View {
         resets += 1
         for part in ["content", "settings", "listings", "filters"] {
             NotificationCenter.default.post(name: .init("refresh-\(part)"), object: nil)
+        }
+    }
+}
+
+private struct SourceSettingsPlace: ViewModifier {
+    let isPushed: Bool
+    let close: () -> Void
+
+    func body(content: Content) -> some View {
+        if isPushed {
+            content.honbakoPaperListBackground().honbakoPageTitle(Text("source.settings"))
+        } else {
+            content.honbakoSheetPaper()
+                .navigationTitle("source.settings")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .cancellationAction) { SheetCloseButton(action: close) } }
         }
     }
 }

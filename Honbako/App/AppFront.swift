@@ -13,6 +13,10 @@ enum AppFront {
         return candidates.max { rank($0) < rank($1) }
     }
 
+    static var openBook: MangaIdentifier? {
+        (window?.rootViewController?.presentedViewController as? HonbakoDirectReaderController)?.readerViewController?.manga.identifier
+    }
+
     static var top: UIViewController? {
         sequence(first: window?.rootViewController) { screen in
             screen?.presentedViewController.flatMap { $0.isBeingDismissed ? nil : $0 }

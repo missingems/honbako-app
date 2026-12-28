@@ -1226,3 +1226,11 @@
 "It will be deleted from this device and removed from your library." = "このデバイスから削除され、本棚からも削除されます。";
 "It will be deleted from this device." = "このデバイスから削除されます。";
 "Couldn’t Delete File" = "ファイルを削除できませんでした";
+"Sync Reading Progress" = "読書の進み具合を同期";
+"Last Synced" = "最終同期";
+"Sync Now" = "今すぐ同期";
+"Books in your library open where you stopped reading, on every device that uses this server." = "本棚の本は、このサーバーを使うどのデバイスでも、前に読んだところから開きます。";
+"Add books from this server to your library to sync them." = "このサーバーの本を本棚に追加すると同期されます。";
+"The server didn’t answer. What you read is kept and sent later." = "サーバーから応答がありません。読書の進み具合は保存され、あとで送信されます。";
+"Read on another device" = "別のデバイスで読んだところ";
+"Read on another device, %@" = "%@に別のデバイスで読んだところ";

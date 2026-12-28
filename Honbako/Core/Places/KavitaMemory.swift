@@ -10,7 +10,8 @@ struct KavitaMemory: ServerMemory {
     func places() async throws -> [String: ReadingPlace] {
         try await chapters().reduce(into: [:]) { places, chapter in
             guard let id = chapter.id.int, let read = chapter.pagesRead.int, read > 0 else { return }
-            places[String(id)] = ReadingPlace(page: read + 1, isFinished: read == chapter.pages.int,
+            let pages = chapter.pages.int
+            places[String(id)] = ReadingPlace(page: read == pages ? read : read + 1, isFinished: read == pages,
                                               at: ServerTime.read(chapter.lastReadingProgressUtc.text))
         }
     }

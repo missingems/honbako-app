@@ -45,6 +45,22 @@ struct PlacesToSend {
         notes.first { !tried.contains($0.number) }
     }
 
+    var isEmpty: Bool { notes.isEmpty }
+
+    func chapters(of book: MangaIdentifier) -> Set<String> {
+        Set(notes.lazy.map(\.note.chapter).filter { $0.mangaIdentifier == book }.map(\.chapterKey))
+    }
+
+    func numbers(forServerOf other: Note) -> [Int] {
+        let source = ServerSeries(link: other.link)?.source
+        return notes.filter { $0.note.server == other.server && ServerSeries(link: $0.note.link)?.source == source }.map(\.number)
+    }
+
+    mutating func drop(where isUnwanted: (Note) -> Bool) {
+        notes.removeAll { isUnwanted($0.note) }
+        save()
+    }
+
     mutating func settle(_ number: Int, arrived: Bool) {
         guard let index = notes.firstIndex(where: { $0.number == number }) else { return }
         notes[index].note.failures += arrived ? 0 : 1

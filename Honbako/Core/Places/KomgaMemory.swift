@@ -12,7 +12,7 @@ struct KomgaMemory: ServerMemory {
 
     func places() async throws -> [String: ReadingPlace] {
         try await server.ask(ServerCall("api/v1/series/\(series.id)/books", ["unpaged": "true"])) { said, address in
-            let books = try said.needs(\.content.list).map { KomgaBook(said: $0, server: address) }
+            let books = try said.needs(\.content.list).map { KomgaBook(said: $0, server: address) }.filter(\.isReadable)
             return try Dictionary(books.compactMap { book in try book.place.map { try (book.said.needs(\.id.text), $0) } }) { _, last in last }
         }
     }

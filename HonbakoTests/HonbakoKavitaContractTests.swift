@@ -781,7 +781,7 @@ struct HonbakoKavitaContractTests {
         #expect(kavita.server.requests.map(\.path) == ["/kavita/api/library/libraries", "/kavita/api/account/refresh-token", "/kavita/api/Plugin/authenticate"])
     }
 
-    @Test("Errors: a decodable body wins whatever the status; ProblemDetails become their title, else UNKNOWN_ERROR; an unreachable server is NOT_LOGGED_IN")
+    @Test("Errors: a decodable body wins whatever the status; ProblemDetails become their title, else UNKNOWN_ERROR; an unreachable server is said to be one")
     func errorMapping() async throws {
         let kavita = makeKavita { _ in nil }
         defer { kavita.close() }
@@ -793,7 +793,7 @@ struct HonbakoKavitaContractTests {
         kavita.server.replace { _ in .json("<html>Bad Gateway</html>", status: 502) }
         #expect(await listings() == .message("error.unknown"))
         kavita.server.replace { _ in nil }
-        #expect(await listings() == .message("error.notSignedIn"), "network failures end in the re-authentication path")
+        #expect(await listings() == .unreachable, "Signing in again wouldn't help")
     }
 
     @Test("Mirrors (normalised like the setup screen's server URL) are tried after the main server on a network error or a 401")

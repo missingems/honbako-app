@@ -176,6 +176,8 @@ extension ReaderViewController {
             if toolbar.frame != frame { toolbar.frame = frame }
         }
         controls.scrubber.updateFloatingLayout()
+        placeOffer.lay(in: view, overControls: !barsHidden && !vertical, besideControls: !barsHidden && vertical,
+                       onRightPage: openPages.areTwo)
         updateReaderControlAccessibility()
     }
 
@@ -283,6 +285,7 @@ extension ReaderViewController {
     private func updateReaderControlAccessibility() {
         guard isViewLoaded else { return }
         var elements: [Any] = []
+        if placeOffer.isShown { elements.append(placeOffer) }
         if let readerView = reader?.viewIfLoaded { elements.append(readerView) }
         let toolbar = controls.toolbar
         if !barsHidden, !toolbar.isHidden, toolbar.alpha > 0.01 {
@@ -372,7 +375,7 @@ extension ReaderViewController {
         var hit = touch.view
         while let candidate = hit, candidate !== view {
             if candidate is UIControl || candidate is UITableViewCell
-                || candidate is HonbakoReaderToolbar
+                || candidate is HonbakoReaderToolbar || candidate === placeOffer
                 || candidate.accessibilityIdentifier == HonbakoAdPageView.identifier
                 || candidate.accessibilityIdentifier == "Honbako.Reader.Japanese.Overlay" { return false }
             hit = candidate.superview

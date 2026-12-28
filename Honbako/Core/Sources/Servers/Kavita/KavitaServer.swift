@@ -11,10 +11,10 @@ struct KavitaServer: Sendable {
     func ask<Answer>(_ call: ServerCall, _ read: (JSON, URL) throws -> Answer) async throws -> Answer {
         let main = try account.address()
         guard let used = pass else { throw SourceError.message("error.notSignedIn") }
-        var (reply, _) = try await round(call)
+        var (reply, wasSilent) = try await round(call)
         if reply == nil {
             guard await KavitaRenewals.shared.renew(account.key, unless: { pass != used }, { await renew(at: main) }) else {
-                throw SourceError.message("error.notSignedIn")
+                throw wasSilent ? SourceError.unreachable : .message("error.notSignedIn")
             }
             let again = try await round(call)
             if again.reply == nil, again.wasSilent { throw SourceError.unreachable }

@@ -1226,3 +1226,11 @@
 "It will be deleted from this device and removed from your library." = "它會從這部裝置刪除，並從書架移除。";
 "It will be deleted from this device." = "它會從這部裝置刪除。";
 "Couldn’t Delete File" = "無法刪除檔案";
+"Sync Reading Progress" = "同步閱讀進度";
+"Last Synced" = "上次同步";
+"Sync Now" = "立即同步";
+"Books in your library open where you stopped reading, on every device that uses this server." = "在使用此伺服器的所有裝置上，書架中的書都會從你上次讀到的位置打開。";
+"Add books from this server to your library to sync them." = "將此伺服器上的書加入書架後即可同步。";
+"The server didn’t answer. What you read is kept and sent later." = "伺服器沒有回應。閱讀進度已儲存，稍後會傳送。";
+"Read on another device" = "在另一部裝置上讀到這裡";
+"Read on another device, %@" = "%@在另一部裝置上讀到這裡";

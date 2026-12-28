@@ -47,6 +47,7 @@ final class ReaderViewController: BaseObservingViewController, UIGestureRecogniz
     private let activity = UIActivityIndicatorView(style: .medium)
     let openPages = ReaderSettingsView.OpenPages()
     private var opening: Task<Void, Never>?
+    let placeOffer = HonbakoReaderPlaceOffer()
     private(set) var statusHiddenWhileInactive = false
 
     init(source: HonbakoKit.Source?, manga: HonbakoKit.Manga, chapter: HonbakoKit.Chapter, startPage: Int? = nil) {
@@ -123,6 +124,7 @@ final class ReaderViewController: BaseObservingViewController, UIGestureRecogniz
             honbakoSetJapaneseLearningActive(true)
             session.arrive()
             publishReading()
+            honbakoLookElsewhere()
         }
     }
 
@@ -357,7 +359,10 @@ final class ReaderViewController: BaseObservingViewController, UIGestureRecogniz
         viewIfLoaded?.accessibilityValue = String(localized: "\(chapterLabel), page \(currentPage)")
         updateFilmstrip()
         guard !honbakoIsPreparingOpening, !honbakoIsClosing else { return }
-        if move.turned { honbakoDismissJapanesePhrase() }
+        if move.turned {
+            honbakoDismissJapanesePhrase()
+            placeOffer.dismiss()
+        }
         session.read(after: move)
         publishReading()
         if showsChapterEnd { session.finish() }
@@ -440,12 +445,14 @@ extension ReaderViewController {
         if let place = session.place { show(place.pages, height: place.height) }
         revealControlsOnOpen()
         honbakoFollowAssistantPageAccess()
+        honbakoLookElsewhere(olderThan: 60)
     }
 
     func honbakoBookClosingBegan(keepingBars: Bool = false) {
         guard !honbakoIsClosing else { return }
         controls.barsOutstay = keepingBars && !barsHidden
         if honbakoJapaneseLearningEnabled { honbakoPageDidSettle?() }
+        placeOffer.dismiss(animated: false)
         session.leave()
         session.isClosing = true
         honbakoSetJapaneseLearningActive(false)

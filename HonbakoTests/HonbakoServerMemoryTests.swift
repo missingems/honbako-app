@@ -71,7 +71,7 @@ struct HonbakoServerMemoryTests {
         #expect(OwnServer.sharesPlaces(key))
         UserDefaults.standard.set(true, forKey: key + ".disableTracking")
         #expect(!OwnServer.sharesPlaces(key))
-        #expect(OwnServer.sharesPlaces(key + ".src.1"), "A source a server brought along has a switch of its own")
+        #expect(!OwnServer.sharesPlaces(key + ".src.1"), "The sources a server brought along go with it")
     }
 
     @Test("A link names a source and a series, and nothing else", arguments: ["", "komga.a", "komga.a|", "|12", "komga.a|1|2"])
@@ -171,7 +171,7 @@ struct HonbakoServerMemoryTests {
         let places = try await memory.places()
         #expect(rig.server.requests.allSatisfy { $0.header("Authorization") == "Bearer placeholder.jwt.token" })
         #expect(rig.asked() == [list, list])
-        #expect(places.mapValues(\.page) == ["501": 31, "511": 13, "522": 36], "Kavita counts from zero")
+        #expect(places.mapValues(\.page) == ["501": 30, "511": 13, "522": 35], "Kavita counts from zero, and a finished one ends on its last page")
         #expect(places.filter(\.value.isFinished).keys.sorted() == ["501", "522"])
         #expect(places["501"]?.at.map(ChapterShape.milliseconds) == at(1_712_781_040.123))
         #expect(places["511"]?.at == at(1_711_972_800))

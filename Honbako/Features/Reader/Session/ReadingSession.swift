@@ -45,6 +45,7 @@ final class ReadingSession {
     private(set) var presence: Presence?
     private var hasNoBookmark = false
     private var isUnwritten = false
+    private var isWhereItOpened = true
     private var finished: String?
     private var awaited: String?
     private var copies: [HonbakoKit.Chapter] = []
@@ -56,6 +57,7 @@ final class ReadingSession {
     }
 
     var page: Int { place?.pages.lowerBound ?? 0 }
+    var lastTurn: Date? { presence?.lastTurn }
     var isPresent: Bool { presence != nil }
     var pageToReturnTo: Int { page > 0 ? page : max(1, start ?? askedStart ?? 1) }
 
@@ -92,6 +94,7 @@ final class ReadingSession {
         presence?.lastTurn = nil
         presence?.seen = []
         hasNoBookmark = true
+        isWhereItOpened = false
         run.follow(chapter)
         return true
     }
@@ -142,6 +145,7 @@ final class ReadingSession {
         let next = Place(pages: range.lowerBound...min(range.upperBound, pages.count), height: height)
         let move = Move(turned: next.pages != place?.pages, moved: next != place)
         if move.moved { isUnwritten = true }
+        if place != nil, move.moved { isWhereItOpened = false }
         (place, start, showsIndex) = (next, nil, false)
         return move
     }
@@ -189,11 +193,11 @@ final class ReadingSession {
         }
         isUnwritten = false
         guard !Choices.readsInPrivate.value else { return }
-        let id = identifier(of: chapter), count = pages.count
+        let id = identifier(of: chapter), count = pages.count, view = isWhereItOpened ? place.pages : nil
         let time = HonbakoBackgroundTask("Save reading position")
         writeNext {
             await ReadingRecord.note(.init(page: place.pages.lowerBound, pages: count, height: place.height),
-                                     in: id, sitting: sitting, isLeft: leaving)
+                                     in: id, sitting: sitting, isLeft: leaving, onlyOpenedAt: view)
             time.end()
         }
     }

@@ -8,20 +8,27 @@ enum ReadingRecord {
         var height: Double?
     }
 
-    static func note(_ spot: Spot, in chapter: ChapterIdentifier, sitting: Sitting? = nil, isLeft: Bool = true) async {
+    static func note(_ spot: Spot, in chapter: ChapterIdentifier, sitting: Sitting? = nil, isLeft: Bool = true,
+                     onlyOpenedAt view: ClosedRange<Int>? = nil) async {
         let device = await HonbakoReadingProvenance.currentDevice
-        let isFinished = await LibraryDatabase.shared.seriesWrites.perform { context in
+        let view = OwnServer(source: chapter.sourceKey) == nil ? nil : view
+        let (isFinished, stands) = await LibraryDatabase.shared.seriesWrites.perform { context in
             context.book(chapter.mangaIdentifier).wasRead()
+            if let view, let newest = context.book(chapter.mangaIdentifier).bookmarks.first,
+               newest.chapterId == chapter.chapterKey, view.contains(Int(newest.progress)) {
+                context.keep("note the opening")
+                return (newest.completed, true)
+            }
             let bookmark = context.openBookmark(chapter)
             bookmark.move(to: spot.page, of: spot.pages, at: spot.height)
             (bookmark.readDeviceID, bookmark.readDeviceName) = (device.id, device.name)
             if let sitting { bookmark.add(sitting) }
             context.keep("note the page")
-            return bookmark.completed
+            return (bookmark.completed, false)
         }
         guard isLeft else { return }
         NotificationCenter.default.post(name: .pageReached, object: (chapter, spot.page))
-        if !isFinished { tell(ReadingPlace(page: spot.page, isFinished: false), in: [chapter]) }
+        if !isFinished, !stands { tell(ReadingPlace(page: spot.page, isFinished: false), in: [chapter]) }
     }
 
     static func finish(_ chapters: [ChapterIdentifier], on day: Date = Date()) async {

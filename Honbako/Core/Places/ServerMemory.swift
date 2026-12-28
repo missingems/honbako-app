@@ -43,7 +43,13 @@ enum OwnServer: String, CaseIterable, Sendable {
     }
 
     static func sharesPlaces(_ source: String) -> Bool {
-        !UserDefaults.standard.bool(forKey: source + ".disableTracking")
+        ![source, key(of: source)].contains { UserDefaults.standard.bool(forKey: switchKey(of: $0)) }
+    }
+
+    static func switchKey(of source: String) -> String { source + ".disableTracking" }
+
+    static func key(of source: String) -> String {
+        source.range(of: ".src.").map { String(source[..<$0.lowerBound]) } ?? source
     }
 
     func memory(of series: ServerSeries) -> any ServerMemory {

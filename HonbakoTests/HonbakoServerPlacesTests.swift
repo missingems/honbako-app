@@ -8,11 +8,11 @@ import Testing
 struct HonbakoServerPlacesTests {
     private actor Shelf: ServerMemory {
         private(set) var told: [Int] = [], firstDay: Date?
-        private let failing: Set<Int>
+        private let failing: Set<Int>, failure: any Error
         private let started: AsyncStream<Void>.Continuation?, hold: AsyncStream<Void>?
 
-        init(failing: Set<Int>, started: AsyncStream<Void>.Continuation? = nil, hold: AsyncStream<Void>? = nil) {
-            (self.failing, self.started, self.hold) = (failing, started, hold)
+        init(failing: Set<Int>, as failure: any Error = URLError(.networkConnectionLost), started: AsyncStream<Void>.Continuation? = nil, hold: AsyncStream<Void>? = nil) {
+            (self.failing, self.failure, self.started, self.hold) = (failing, failure, started, hold)
         }
 
         func find() {}
@@ -25,7 +25,7 @@ struct HonbakoServerPlacesTests {
                 started?.yield()
                 _ = await hold?.first { _ in true }
             }
-            if failing.contains(place.page) { throw URLError(.networkConnectionLost) }
+            if failing.contains(place.page) { throw failure }
         }
     }
 
@@ -86,6 +86,23 @@ struct HonbakoServerPlacesTests {
         }
     }
 
+    @Test("A server that doesn't answer is tried once a round, and its places wait for it however long it is off")
+    func waitsForASilentServer() async throws {
+        let series = MangaIdentifier(sourceKey: "s", mangaKey: "m"), other = MangaIdentifier(sourceKey: "s", mangaKey: "n")
+        let waitingForOff = note(3, of: series, link: "komga.off|1") + "," + note(4, of: other, link: "komga.off|2")
+        try await withDefaults(waitingForOff + "," + note(5, of: series, link: "komga.on|1")) { defaults in
+            let off = Shelf(failing: [3, 4], as: SourceError.unreachable), on = Shelf(failing: [])
+            let places = ServerPlaces(defaults: defaults) { _, link in link.hasPrefix("komga.on") ? on : off }
+            for round in 1...5 {
+                await places.send()
+                #expect(await off.told == Array(repeating: 3, count: round), "The second isn't tried in vain")
+                let failures = try waiting(defaults).map { $0["failCount"] as? Int }
+                #expect(failures == [0, 0])
+            }
+            #expect(await on.told == [5], "Another server gets its own at once")
+        }
+    }
+
     @Test("Places for a server that is gone are dropped, and the others still go")
     func unknownServer() async throws {
         let series = MangaIdentifier(sourceKey: "s", mangaKey: "m")
@@ -108,6 +125,11 @@ struct HonbakoServerPlacesTests {
         #expect(isNews(5, false, early, to: nil))
         #expect(!isNews(0, false, early, to: nil))
         #expect(isNews(5, false, late, to: .init(page: 9, isFinished: false, at: early)))
+        #expect(!isNews(5, false, late, to: .init(page: 5, isFinished: false, at: early)), "What it was told from here comes back a little later")
+        #expect(!isNews(5, false, late, to: .init(page: 5, isFinished: true, at: early)))
+        #expect(isNews(5, true, late, to: .init(page: 5, isFinished: false, at: early)), "The same page, and finished since")
+        #expect(isNews(5, false, late, to: .init(page: 9, isFinished: true, at: early)), "Read again there")
+        #expect(!isNews(5, false, nil, to: .init(page: 9, isFinished: false, at: early)), "Nobody knows when")
         #expect(!isNews(5, false, early, to: .init(page: 1, isFinished: false, at: late)))
         #expect(!isNews(5, false, early, to: .init(page: 1, isFinished: false, at: early)))
         #expect(isNews(5, true, nil, to: .init(page: 1, isFinished: false, at: late)))

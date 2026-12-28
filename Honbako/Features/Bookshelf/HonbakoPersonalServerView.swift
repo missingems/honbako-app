@@ -11,12 +11,26 @@ struct HonbakoPersonalServerView: View {
     @State private var showsPage = false
     @State private var work: Task<Void, Never>?
     @FocusState private var focus: Field?
+    @State private var servers: [SourceList.Entry] = []
 
     private enum Field { case address, username, secret }
 
     var body: some View {
         List {
             Group {
+                if !servers.isEmpty {
+                    Section("Servers") {
+                        ForEach(servers, id: \.key) { server in
+                            NavigationLink { HonbakoSourceReconnectView(sourceID: server.key, isPushed: true) } label: {
+                                HStack(spacing: 12) {
+                                    SourceBadge(source: server.key, picture: server.picture, side: 28).accessibilityHidden(true)
+                                    Text(verbatim: server.name)
+                                }
+                            }
+                            .accessibilityIdentifier("Honbako.Server.\(server.key)")
+                        }
+                    }
+                }
                 Section {
                     TextField(NSLocalizedString("server.address"), text: $address, prompt: Text(verbatim: "192.168.1.20:25600"))
                         .font(.title3)
@@ -48,7 +62,11 @@ struct HonbakoPersonalServerView: View {
                 OIDCLoginView(loginURL: page) { add(with: .browser($0)) }.interactiveDismissDisabled()
             }
         }
-        .onAppear { if address.isEmpty { focus = .address } }
+        .task {
+            await reload()
+            if servers.isEmpty, address.isEmpty { focus = .address }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .sourcesChanged)) { _ in Task { await reload() } }
         .onDisappear { work?.cancel(); work = nil }
         .onChange(of: address) { forget() }
     }
@@ -129,6 +147,10 @@ struct HonbakoPersonalServerView: View {
             .honbakoPaperRows()
         }
         #endif
+    }
+
+    private func reload() async {
+        servers = await SourceList.shared.entries(withExtensions: false).filter { OwnServer(source: $0.key) != nil }
     }
 
     private var canGoOn: Bool {
