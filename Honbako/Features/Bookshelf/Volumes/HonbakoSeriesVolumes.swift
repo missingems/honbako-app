@@ -93,6 +93,12 @@ enum HonbakoSeriesVolumes {
 }
 
 extension HonbakoBook {
+    init(manga: HonbakoKit.Manga, reading chapter: HonbakoKit.Chapter, of chapters: [HonbakoKit.Chapter]) {
+        let areChapters = !HonbakoSeriesVolumes.keepsVolumes(sourceKey: manga.sourceKey)
+            || HonbakoSeriesVolumes.areChapters(chapters, sourceKey: manga.sourceKey)
+        self.init(manga: manga, volumeCount: chapters.count, itemsAreChapters: areChapters, lastReadChapter: chapter)
+    }
+
     var opensVolumes: Bool {
         HonbakoSeriesVolumes.opensVolumes(sourceKey: sourceKey, volumeCount: volumeCount, itemsAreChapters: itemsAreChapters)
     }

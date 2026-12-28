@@ -277,9 +277,26 @@ final class HonbakoCoverArtworkLoader {
     }
 
     func loadDisplayCover(for book: HonbakoBook, source: HonbakoKit.Source?) async -> UIImage? {
-        guard let url = book.coverURL, !Task.isCancelled,
-              let request = await Self.urlRequest(for: url, source: source), !Task.isCancelled else { return nil }
-        let task = pipeline.imageTask(with: artworkRequest(request, sourceKey: book.sourceKey, source: source, width: 2048))
+        if let volume = book.coverVolume {
+            if let cover = await displayCover(of: volume, in: book, source: source) ?? cachedCover(for: book) { return cover }
+        }
+        guard let url = book.coverURL else { return nil }
+        return await displayCover(at: url, sourceKey: book.sourceKey, source: source)
+    }
+
+    nonisolated private static let displayWidth = 2048
+
+    private func displayCover(of volume: HonbakoKit.Chapter, in book: HonbakoBook, source: HonbakoKit.Source?) async -> UIImage? {
+        if book.sourceKey == FilesSource.key {
+            return await HonbakoVolumeCoverStore.shared.displayCover(of: volume, in: book.manga, maximumPixelSize: Self.displayWidth)
+        }
+        guard let url = Self.worn(by: book) else { return nil }
+        return await displayCover(at: url, sourceKey: book.sourceKey, source: source)
+    }
+
+    private func displayCover(at url: URL, sourceKey: String, source: HonbakoKit.Source?) async -> UIImage? {
+        guard !Task.isCancelled, let request = await Self.urlRequest(for: url, source: source), !Task.isCancelled else { return nil }
+        let task = pipeline.imageTask(with: artworkRequest(request, sourceKey: sourceKey, source: source, width: CGFloat(Self.displayWidth)))
         let image = await withTaskCancellationHandler {
             try? await task.image
         } onCancel: { task.cancel() }

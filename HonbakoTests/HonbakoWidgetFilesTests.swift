@@ -79,4 +79,119 @@ struct HonbakoWidgetFilesTests {
         #expect(again.snapshot == written.snapshot)
         #expect(try Data(contentsOf: file) == before)
     }
+
+    @Test("The series' cover stands in for a volume's under its own name, so the volume's still takes its place")
+    func standIn() throws {
+        let directory = try folder()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let volume = try #require(HonbakoWidgetFiles.Cover(book("one", volume: "v1")))
+        let series = try #require(HonbakoWidgetFiles.Cover(book("one")))
+        #expect(volume.standIn == series.name && series.standIn == nil)
+        var written = try HonbakoWidgetFiles.write(snapshot(resume: "one"), covers: [volume], images: [series.name: picture],
+                                                   replacing: nil, in: directory)
+        #expect(written.snapshot.resume?.coverFile == series.name)
+        #expect(HonbakoWidgetFiles.missing([volume], in: directory) == [volume.name])
+        written = try HonbakoWidgetFiles.write(snapshot(resume: "one"), covers: [volume], images: [volume.name: picture],
+                                               replacing: written.snapshot, in: directory)
+        #expect(written.snapshot.resume?.coverFile == volume.name)
+        #expect(written.changedKinds == [HonbakoWidgetSnapshot.resumeKind])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.appendingPathComponent("covers").path) == [volume.name])
+    }
+
+    @Test("Only a book that stays on a widget and changes its cover counts as another cover")
+    func changedCovers() throws {
+        let directory = try folder()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        func updates(_ keys: String...) -> HonbakoWidgetSnapshot {
+            var snapshot = snapshot(resume: "none")
+            snapshot.proExpiresAt = .distantFuture
+            snapshot.updates = keys.map { .init(sourceID: FilesSource.key, mangaID: $0, title: $0) }
+            return snapshot
+        }
+        let one = try #require(HonbakoWidgetFiles.Cover(book("one", volume: "v1"))), next = try #require(HonbakoWidgetFiles.Cover(book("one", volume: "v2")))
+        let two = try #require(HonbakoWidgetFiles.Cover(book("two")))
+        let images = [one.name: picture, two.name: picture, next.name: picture]
+        var written = try HonbakoWidgetFiles.write(updates("one"), covers: [one], images: images, replacing: nil, in: directory)
+        #expect(!written.coversChanged)
+        written = try HonbakoWidgetFiles.write(updates("two", "one"), covers: [one, two], images: images, replacing: written.snapshot, in: directory)
+        #expect(!written.coversChanged && written.changedKinds.contains(HonbakoWidgetSnapshot.updatesKind))
+        written = try HonbakoWidgetFiles.write(updates("two", "one"), covers: [next, two], images: images, replacing: written.snapshot, in: directory)
+        #expect(written.coversChanged)
+    }
+}
+
+@MainActor
+struct HonbakoWidgetCoversTests {
+    private final class Shelf {
+        var covers: Set<String>
+        private(set) var asked: [String] = []
+        init(_ covers: Set<String>) { self.covers = covers }
+
+        func load(_ name: String) -> UIImage? {
+            asked.append(name)
+            return covers.contains(name) ? UIImage() : nil
+        }
+    }
+
+    private func covers(_ shelf: Shelf) -> HonbakoWidgetCovers {
+        .init(volumeCover: { shelf.load($0.coverVolume?.key ?? "?") }, seriesCover: { shelf.load($0.coverVolume == nil ? $0.id.mangaKey : "?") })
+    }
+
+    private func book(_ key: String, volume: String? = nil) -> HonbakoBook {
+        HonbakoBook(manga: .init(sourceKey: FilesSource.key, key: key, title: key, cover: "https://example.com/\(key).jpg"),
+                    volumeCount: volume == nil ? 0 : 3, lastReadChapter: volume.map { .init(key: $0) })
+    }
+
+    private func names(_ book: HonbakoBook) throws -> HonbakoWidgetFiles.Cover { try #require(HonbakoWidgetFiles.Cover(book)) }
+
+    @Test("The cover of a volume just opened is there before its place is saved")
+    func opened() async throws {
+        let covers = covers(Shelf(["v1", "v2"]))
+        var settled = 0
+        covers.settled = { settled += 1 }
+        covers.open(book("one", volume: "v1"))
+        await covers.wait(atMost: .seconds(20))
+        #expect(Set(covers.pictures.keys) == [try names(book("one", volume: "v1")).name])
+        covers.wrote([], for: [try names(book("two"))])
+        #expect(covers.pictures.count == 1)
+        covers.open(book("one", volume: "v2"))
+        await covers.wait(atMost: .seconds(20))
+        let second = try names(book("one", volume: "v2"))
+        #expect(Set(covers.pictures.keys) == [second.name])
+        #expect(settled == 2)
+        covers.wrote([second.name], for: [second])
+        #expect(covers.pictures.isEmpty)
+    }
+
+    @Test("A volume's cover that doesn't come is stood in for, and asked for again only later")
+    func missed() async throws {
+        let shelf = Shelf(["one"]), covers = covers(shelf), book = book("one", volume: "v1")
+        let cover = try names(book), standIn = try #require(cover.standIn)
+        for _ in 1...3 {
+            covers.fetch([book], missing: [cover.name])
+            await covers.wait(atMost: .seconds(20))
+        }
+        #expect(shelf.asked == ["v1", "one"])
+        #expect(Set(covers.pictures.keys) == [standIn])
+        covers.wrote([standIn], for: [cover])
+        shelf.covers.insert("v1")
+        covers.tryAgain()
+        covers.fetch([book], missing: [cover.name])
+        await covers.wait(atMost: .seconds(20))
+        #expect(shelf.asked == ["v1", "one", "v1"])
+        #expect(Set(covers.pictures.keys) == [cover.name])
+    }
+
+    @Test("Nobody waits long for a slow cover, and it still comes", .timeLimit(.minutes(1)))
+    func slow() async throws {
+        let gate = HonbakoCoverBatchCompletion()
+        let covers = HonbakoWidgetCovers(volumeCover: { _ in await gate.wait(); return UIImage() }, seriesCover: { _ in nil })
+        let book = book("one", volume: "v1")
+        covers.open(book)
+        await covers.wait(atMost: .milliseconds(20))
+        #expect(covers.pictures.isEmpty)
+        gate.finish()
+        await covers.wait(atMost: .seconds(20))
+        #expect(covers.pictures.count == 1)
+    }
 }

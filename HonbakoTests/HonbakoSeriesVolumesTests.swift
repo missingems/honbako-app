@@ -59,6 +59,20 @@ import UIKit
         #expect(chapters.coverVolume == nil, "Chapters have no covers of their own to wear")
     }
 
+    @Test("The book in the reader wears the volume being read, by the shelf's own rule")
+    func bookInHand() {
+        func worn(_ source: String, _ chapters: [HonbakoKit.Chapter]) -> String? {
+            HonbakoBook(manga: HonbakoKit.Manga(sourceKey: source, key: "s", title: "s"), reading: chapters[1], of: chapters).coverVolume?.key
+        }
+        let volumes = (1...3).map { chapter("v\($0)", volume: Float($0)) }
+        #expect(worn(FilesSource.key, volumes) == "v2")
+        #expect(worn("komga.home", volumes) == "v2")
+        #expect(worn("multi.example", volumes) == nil)
+        #expect(worn("komga.home", (1...3).map { chapter("c\($0)", volume: Float($0), title: "Chapter \($0)") }) == nil)
+        let single = HonbakoBook(manga: HonbakoKit.Manga(sourceKey: FilesSource.key, key: "s", title: "s"), reading: volumes[0], of: [volumes[0]])
+        #expect(single.coverVolume == nil)
+    }
+
     @Test("Volumes read from volume 1, with unnumbered files in imported order at the end")
     func ascendingOrder() {
         let stored = [

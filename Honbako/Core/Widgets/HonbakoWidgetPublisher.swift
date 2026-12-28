@@ -15,11 +15,19 @@ final class HonbakoWidgetPublisher {
     private var isRefreshing = false
     private var lastTimelineReload = Date.distantPast
     private var pendingKinds: Set<String> = []
+    private var hasToldAll = false
     private var published: HonbakoWidgetSnapshot?
-    private var askedFor: Set<String> = []
+    private let covers = HonbakoWidgetCovers()
+    private static let coverWait: Duration = .milliseconds(500)
+
+    func opened(_ book: HonbakoBook) { covers.open(book) }
 
     func start() {
         guard observations.isEmpty else { return }
+        covers.settled = { [weak self] in self?.schedule() }
+        NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
+            .sink { [weak self] _ in Task { @MainActor [weak self] in self?.covers.tryAgain() } }
+            .store(in: &observations)
         for name in [Notification.Name.NSManagedObjectContextDidSave, .shelfChanged, .readingChanged,
                      .chaptersUnread, .pageReached,
                      HonbakoProStore.entitlementChangedNotification, .init("Honbako.Widgets.Entitlement"),
@@ -37,13 +45,17 @@ final class HonbakoWidgetPublisher {
         schedule()
     }
 
-    private func schedule(forceReload: Bool = false) {
+    private static var isAway: Bool { UIApplication.shared.applicationState == .background }
+
+    private func schedule() {
         refreshTask?.cancel()
+        let time = Self.isAway ? HonbakoBackgroundTask("Update reading widgets") : nil
         refreshTask = Task { [weak self] in
+            defer { time?.end() }
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
             self?.refreshTask = nil
-            await self?.publish(forceReload: forceReload)
+            await self?.publish()
         }
     }
 
@@ -55,38 +67,49 @@ final class HonbakoWidgetPublisher {
             return
         }
         isRefreshing = true
-        defer {
-            isRefreshing = false
-            if needsRefresh {
-                needsRefresh = false
-                let force = needsForcedReload
-                needsForcedReload = false
-                schedule(forceReload: force)
-            }
-        }
         let background = HonbakoBackgroundTask("Update reading widgets")
         defer { background.end() }
+        await refresh(in: directory, forceReload: forceReload)
+        while needsForcedReload {
+            (needsRefresh, needsForcedReload) = (false, false)
+            await refresh(in: directory, forceReload: true)
+        }
+        isRefreshing = false
+        if needsRefresh {
+            needsRefresh = false
+            schedule()
+        }
+    }
+
+    private func refresh(in directory: URL, forceReload: Bool) async {
         do {
             let now = Date.now
             let proExpiry = HonbakoProStore.shared.widgetAccessExpiration
             let (snapshot, books) = try await LibraryDatabase.ready().container.performBackgroundTask { context in
                 try Self.capture(context: context, now: now, proExpiry: proExpiry)
             }
-            let covers = books.compactMap(HonbakoWidgetFiles.Cover.init)
-            let missing = await Task.detached(priority: .utility) { HonbakoWidgetFiles.missing(covers, in: directory) }.value
-            let images = missing.isEmpty ? [:] : Dictionary(books.compactMap { book -> (String, UIImage)? in
-                guard let name = HonbakoWidgetFiles.Cover(book)?.name, missing.contains(name),
-                      let image = HonbakoCoverArtworkLoader.shared.cachedCover(for: book) else { return nil }
-                return (name, image)
-            }, uniquingKeysWith: { first, _ in first })
-            askForCovers(of: books, named: missing.subtracting(images.keys))
+            let named = books.compactMap(HonbakoWidgetFiles.Cover.init)
+            let missing = await Task.detached(priority: .utility) { HonbakoWidgetFiles.missing(named, in: directory) }.value
+            if UIApplication.shared.applicationState == .active { covers.fetch(books, missing: missing) }
+            if !missing.isEmpty { await covers.wait(atMost: Self.coverWait) }
+            var images = covers.pictures
+            for book in books where book.coverVolume == nil {
+                guard let name = HonbakoWidgetFiles.Cover(book)?.name, missing.contains(name), images[name] == nil else { continue }
+                images[name] = HonbakoCoverArtworkLoader.shared.cachedCover(for: book)
+            }
             let previous = published
-            let written = try await Task.detached(priority: .utility) {
-                try HonbakoWidgetFiles.write(snapshot, covers: covers, images: images, replacing: previous, in: directory)
+            let written = try await Task.detached(priority: .utility) { [images] in
+                try HonbakoWidgetFiles.write(snapshot, covers: named, images: images, replacing: previous, in: directory)
             }.value
+            covers.wrote(Set(named.flatMap(\.names)).intersection(images.keys), for: named)
             published = written.snapshot
             pendingKinds.formUnion(written.changedKinds)
-            if forceReload || written.accessChanged || now.timeIntervalSince(lastTimelineReload) >= 60 {
+            if !hasToldAll, !Self.isAway {
+                hasToldAll = true
+                pendingKinds = [HonbakoWidgetSnapshot.resumeKind, HonbakoWidgetSnapshot.updatesKind, HonbakoWidgetSnapshot.timeKind]
+            }
+            let isLate = Self.isAway && (written.changedKinds.contains(HonbakoWidgetSnapshot.resumeKind) || written.coversChanged)
+            if forceReload || isLate || written.accessChanged || now.timeIntervalSince(lastTimelineReload) >= 60 {
                 lastTimelineReload = now
                 for kind in pendingKinds { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
                 pendingKinds.removeAll()
@@ -94,16 +117,6 @@ final class HonbakoWidgetPublisher {
         } catch {
             AppLog.problem("Widget snapshot update failed: \(error.localizedDescription)")
         }
-    }
-
-    private func askForCovers(of books: [HonbakoBook], named names: Set<String>) {
-        guard !names.isEmpty, UIApplication.shared.applicationState == .active else { return }
-        let wanted = books.filter { book in
-            guard let name = HonbakoWidgetFiles.Cover(book)?.name, names.contains(name) else { return false }
-            return askedFor.insert(name).inserted
-        }
-        guard !wanted.isEmpty else { return }
-        Task { await HonbakoCoverArtworkLoader.shared.prepare(wanted) }
     }
 
     nonisolated static func capture(context: NSManagedObjectContext, now: Date,

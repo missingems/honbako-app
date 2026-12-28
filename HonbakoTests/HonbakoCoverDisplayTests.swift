@@ -1,5 +1,6 @@
 @testable import Honbako
 import Foundation
+import HonbakoKit
 import Testing
 import UIKit
 
@@ -86,7 +87,6 @@ struct HonbakoCoverDisplayTests {
         #expect(model.status.imageState == "notRequested", "Rotation never reloads the artwork")
     }
 
-
     @Test("An enabled cover preference cannot start a public camera or accessory without verified Pro")
     func coverRequiresCurrentProAccess() {
         let free = HonbakoCoverCameraPolicy(personalBuild: false, verifiedPro: false,
@@ -137,4 +137,58 @@ struct HonbakoCoverDisplayTests {
         #expect(!HonbakoCoverDisplayPreferences.showCover(in: defaults), "Overrides never rewrite the library default")
     }
 
+    @MainActor
+    @Test("A volume whose large cover can't be had keeps its small one, and wears the series' only without either")
+    func largeCoverMissing() async throws {
+        func picture(_ color: UIColor) -> UIImage {
+            UIGraphicsImageRenderer(size: CGSize(width: 40, height: 60)).image { color.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 40, height: 60)) }
+        }
+        let file = FileManager.default.temporaryDirectory.appending(path: "series-\(UUID()).png")
+        defer { try? FileManager.default.removeItem(at: file) }
+        try #require(picture(.gray).pngData()).write(to: file)
+        let manga = HonbakoKit.Manga(sourceKey: FilesSource.key, key: UUID().uuidString, title: "Series", cover: file.absoluteString)
+        let volumes = (1...2).map { HonbakoKit.Chapter(key: "gone-\($0)", volumeNumber: Float($0)) }
+        let books = volumes.map { HonbakoBook(manga: manga, reading: $0, of: volumes) }
+        let loader = HonbakoCoverArtworkLoader(), small = picture(.green)
+        loader.retainVisibleCover(small, for: books[0], request: try #require(await loader.coverRequest(for: books[0])))
+        #expect(await loader.loadDisplayCover(for: books[0], source: nil) === small)
+        let series = await loader.loadDisplayCover(for: books[1], source: nil)
+        #expect(series != nil && series !== small)
+    }
+
+    @MainActor
+    @Test("The outer display wears the volume being read, and the next one once its cover is there", .timeLimit(.minutes(1)))
+    func followsTheVolume() async throws {
+        var asked: [String?] = []
+        var covers: [String: UIImage] = ["v1": UIImage(), "v2": UIImage()]
+        var gate: HonbakoCoverBatchCompletion?
+        let model = HonbakoCoverDisplayModel(writesDiagnostics: false) { book, _ in
+            asked.append(book.coverVolume?.key)
+            await gate?.wait()
+            return covers[book.coverVolume?.key ?? "series"]
+        }
+        func settle(_ count: Int) async throws {
+            while asked.count < count || model.status.imageState == "loading" { try await Task.sleep(for: .milliseconds(10)) }
+        }
+        let manga = HonbakoKit.Manga(sourceKey: FilesSource.key, key: "display-\(UUID().uuidString)", title: "One")
+        let volumes = (1...3).map { HonbakoKit.Chapter(key: "v\($0)", volumeNumber: Float($0)) }
+        model.prepare(HonbakoBook(manga: manga, reading: volumes[0], of: []), source: nil)
+        try await settle(1)
+        #expect(model.image == nil)
+        model.prepare(HonbakoBook(manga: manga, reading: volumes[0], of: volumes), source: nil)
+        try await settle(2)
+        #expect(model.image === covers["v1"])
+        model.prepare(HonbakoBook(manga: manga, reading: volumes[0], of: volumes), source: nil)
+        gate = HonbakoCoverBatchCompletion()
+        model.prepare(HonbakoBook(manga: manga, reading: volumes[1], of: volumes), source: nil)
+        while asked.count < 3 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(model.image === covers["v1"], "Never blank between two volumes")
+        gate?.finish()
+        while model.image !== covers["v2"] { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(asked == [nil, "v1", "v2"])
+        covers = [:]
+        model.prepare(HonbakoBook(manga: .init(sourceKey: FilesSource.key, key: "other-\(UUID().uuidString)", title: "Other"),
+                                  reading: volumes[0], of: volumes), source: nil)
+        #expect(model.image == nil && model.title == "Other")
+    }
 }

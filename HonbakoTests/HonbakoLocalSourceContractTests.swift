@@ -771,6 +771,39 @@ struct HonbakoLocalSourceContractTests {
         await LibraryDatabase.shared.container.offMain { $0.book(.init(sourceKey: FilesSource.key, mangaKey: id)).isOnShelf }
     }
 
+    @Test("The outer display shows each imported volume's own first page, larger than the shelf's")
+    func outerDisplayCover() async throws {
+        await settle()
+        let id = uniqueID("contract-outer")
+        let dir = try fixtureDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        for (number, color) in [(1, UIColor.red), (2, .green)] {
+            let file = try chapterArchive(dir.appendingPathComponent("\(id) v0\(number).cbz"), first: png(color, width: 1200, height: 1800))
+            try await OwnFiles.shared.add(file, to: number == 1 ? .new(id) : .series(id), volume: Float(number))
+        }
+        let manga = try #require(await listedSeries(id)), volumes = try await chapters(id).sorted { $0.volumeNumber ?? 0 < $1.volumeNumber ?? 0 }
+        #expect(volumes.map(\.volumeNumber) == [1, 2])
+        for (volume, expected) in zip(volumes, [UIColor.red, .green]) {
+            let book = HonbakoBook(manga: manga, reading: volume, of: volumes)
+            #expect(book.coverVolume == volume)
+            let cover = try #require(await HonbakoCoverArtworkLoader().loadDisplayCover(for: book, source: local))
+            #expect(cover.size.height * cover.scale == 1800)
+            let dot = UIGraphicsImageRenderer(size: CGSize(width: 1, height: 1)).image { _ in cover.draw(in: CGRect(x: 0, y: 0, width: 1, height: 1)) }
+            let want = image(expected, width: 1, height: 1)
+            #expect(try shade(dot) == shade(want), "\(volume.key)")
+        }
+        await removeSeries(id)
+    }
+
+    private func shade(_ image: UIImage) throws -> Int? {
+        let picture = try #require(image.cgImage)
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = try #require(CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(picture, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return pixel[0...2].firstIndex(of: pixel[0...2].max() ?? 0)
+    }
+
     @Test("A discarded book leaves the shelf, the search and the disk for good, and can be imported again")
     func discarding() async throws {
         await settle()

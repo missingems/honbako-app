@@ -58,6 +58,14 @@ actor HonbakoVolumeCoverStore {
         return artwork
     }
 
+    nonisolated func displayCover(of chapter: HonbakoKit.Chapter, in manga: HonbakoKit.Manga, maximumPixelSize: Int) async -> UIImage? {
+        guard let path = await SavedBooks.ask({ $0.path(of: chapter.key, in: manga.key) }) else { return nil }
+        let archive = URL.documentsDirectory.appendingPathComponent(path)
+        return await Task.detached(priority: .userInitiated) {
+            Self.firstPicture(of: archive, pages: BookFile.pages(of: archive), maximumPixelSize: maximumPixelSize)
+        }.value
+    }
+
     private func remoteArtwork(url: URL, sourceKey: String, source: HonbakoKit.Source?,
                                pipeline: ImagePipeline) async -> HonbakoVolumeArtwork? {
         let key = "remote:\(sourceKey):\(url.absoluteString)"
@@ -98,21 +106,22 @@ actor HonbakoVolumeCoverStore {
     nonisolated static func generate(archive url: URL) -> HonbakoVolumeArtwork? {
         let pages = BookFile.pages(of: url)
         guard !pages.isEmpty else { return nil }
+        let image = firstPicture(of: url, pages: pages).map { HonbakoCoverMetalRenderer.shared?.render($0) ?? $0 }
+        let imagePages = pages.filter { if case .written = $0.leaf { false } else { true } }.count
+        return HonbakoVolumeArtwork(image: image, pageCount: imagePages > 0 ? imagePages : nil)
+    }
+
+    nonisolated private static func firstPicture(of url: URL, pages: [HonbakoKit.Page], maximumPixelSize: Int = maximumPixelSize) -> UIImage? {
         let firstImage = pages.lazy.compactMap { page -> String? in
             guard case let .packed(path, _) = page.leaf,
                   BookFile.pictureKinds.contains((path as NSString).pathExtension.lowercased())
             else { return nil }
             return path
         }.first ?? (LocalEPUB.isEPUB(url) ? LocalEPUB.coverPath(of: url) : nil)
-        var image: UIImage?
-        if let firstImage, let archive = openArchive(url), let entry = archive[firstImage] {
-            var data = Data()
-            if (try? archive.extract(entry, consumer: { data.append($0) })) != nil {
-                image = downsample(data).map { HonbakoCoverMetalRenderer.shared?.render($0) ?? $0 }
-            }
-        }
-        let imagePages = pages.filter { if case .written = $0.leaf { false } else { true } }.count
-        return HonbakoVolumeArtwork(image: image, pageCount: imagePages > 0 ? imagePages : nil)
+        guard let firstImage, let archive = openArchive(url), let entry = archive[firstImage] else { return nil }
+        var data = Data()
+        guard (try? archive.extract(entry, consumer: { data.append($0) })) != nil else { return nil }
+        return downsample(data, maximumPixelSize: maximumPixelSize)
     }
 
     nonisolated private static func openArchive(_ url: URL) -> Archive? {

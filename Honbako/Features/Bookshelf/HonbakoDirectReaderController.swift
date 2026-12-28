@@ -39,7 +39,7 @@ final class HonbakoDirectReaderController: UINavigationController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         bookTransition?.prioritizeBackSwipe()
-        startCoverDisplayIfPresented()
+        bookInHandChanged()
     }
 
     @available(iOS 26.0, *)
@@ -53,7 +53,7 @@ final class HonbakoDirectReaderController: UINavigationController {
         content = controller
         setViewControllers([controller], animated: false)
         view.layoutIfNeeded()
-        startCoverDisplayIfPresented()
+        bookInHandChanged()
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -79,10 +79,12 @@ final class HonbakoDirectReaderController: UINavigationController {
         action()
     }
 
-    private func startCoverDisplayIfPresented() {
+    func bookInHandChanged() {
         guard presentingViewController != nil, let reader = readerViewController else { return }
         let session = coverDisplaySession ?? HonbakoCoverDisplaySession()
         coverDisplaySession = session
-        session.start(on: self, manga: reader.manga, source: reader.source)
+        let book = reader.bookInHand
+        session.start(on: self, book: book, source: reader.source)
+        HonbakoWidgetPublisher.shared.opened(book)
     }
 }

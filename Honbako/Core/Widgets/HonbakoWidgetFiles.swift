@@ -8,13 +8,19 @@ enum HonbakoWidgetFiles {
     struct Cover: Sendable {
         let bookID: String
         let name: String
+        let standIn: String?
+        var names: [String] { [name] + (standIn.map { [$0] } ?? []) }
 
         init?(_ book: HonbakoBook) {
             guard let cover = book.coverURL else { return nil }
             bookID = book.id.sourceKey + "\u{0}" + book.id.mangaKey
-            let identity = bookID + "\u{0}" + cover.absoluteString + (book.coverVolume.map { "\u{0}" + $0.key } ?? "")
-                + "\u{0}\(Int(coverSize.width))x\(Int(coverSize.height))"
-            name = SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined() + ".jpg"
+            let series = bookID + "\u{0}" + cover.absoluteString, size = "\u{0}\(Int(coverSize.width))x\(Int(coverSize.height))"
+            name = Self.file(series + (book.coverVolume.map { "\u{0}own\u{0}" + $0.key } ?? "") + size)
+            standIn = book.coverVolume == nil ? nil : Self.file(series + size)
+        }
+
+        private static func file(_ identity: String) -> String {
+            SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined() + ".jpg"
         }
     }
 
@@ -22,6 +28,7 @@ enum HonbakoWidgetFiles {
         let snapshot: HonbakoWidgetSnapshot
         let changedKinds: Set<String>
         let accessChanged: Bool
+        let coversChanged: Bool
     }
 
     private static func coverFolder(in directory: URL) -> URL {
@@ -41,12 +48,15 @@ enum HonbakoWidgetFiles {
         try files.createDirectory(at: folder, withIntermediateDirectories: true)
         var coverFiles: [String: String] = [:]
         for cover in covers {
-            let destination = folder.appendingPathComponent(cover.name)
-            if !files.fileExists(atPath: destination.path), let image = images[cover.name], let data = jpeg(of: image) {
-                try data.write(to: destination, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            let file = try cover.names.first { name in
+                let destination = folder.appendingPathComponent(name)
+                if !files.fileExists(atPath: destination.path), let image = images[name], let data = jpeg(of: image) {
+                    try data.write(to: destination, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+                }
+                return files.fileExists(atPath: destination.path)
             }
-            if files.fileExists(atPath: destination.path) {
-                coverFiles[cover.bookID] = cover.name
+            if let file {
+                coverFiles[cover.bookID] = file
             } else {
                 let oldFile = ([old.resume].compactMap { $0 } + old.updates).first { $0.id == cover.bookID }?.coverFile
                 if let oldFile, let url = HonbakoWidgetSnapshot.coverURL(file: oldFile, directory: directory),
@@ -78,7 +88,10 @@ enum HonbakoWidgetFiles {
             where !retained.contains(file.lastPathComponent) {
             try? files.removeItem(at: file)
         }
-        return Written(snapshot: comparable != old ? snapshot : old, changedKinds: changedKinds, accessChanged: accessChanged)
+        let oldCovers = Dictionary(old.updates.map { ($0.id, $0.coverFile) }, uniquingKeysWith: { first, _ in first })
+        let coversChanged = snapshot.updates.contains { book in oldCovers[book.id].map { $0 != book.coverFile } ?? false }
+        return Written(snapshot: comparable != old ? snapshot : old, changedKinds: changedKinds, accessChanged: accessChanged,
+                       coversChanged: coversChanged)
     }
 
     private static func jpeg(of image: UIImage) -> Data? {

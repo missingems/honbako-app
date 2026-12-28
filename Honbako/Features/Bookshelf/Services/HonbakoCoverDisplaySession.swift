@@ -7,7 +7,7 @@ final class HonbakoCoverDisplaySession {
     private let model = HonbakoCoverDisplayModel()
     private let camera = HonbakoCoverCamera()
     private weak var owner: UIViewController?
-    private var manga: HonbakoKit.Manga?
+    private var book: HonbakoBook?
     private var source: HonbakoKit.Source?
     private var registration: AnyObject?
     private var interaction: (any UIInteraction)?
@@ -22,9 +22,9 @@ final class HonbakoCoverDisplaySession {
     private var cameraRecoveries = HonbakoCoverCameraRecoveryBudget()
     private var recoveryTask: Task<Void, Never>?
 
-    func start(on owner: UIViewController, manga: HonbakoKit.Manga, source: HonbakoKit.Source?) {
+    func start(on owner: UIViewController, book: HonbakoBook, source: HonbakoKit.Source?) {
         guard #available(iOS 27.0, *) else { model.recordUnsupportedSystem(); return }
-        self.manga = manga
+        self.book = book
         self.source = source
         self.owner = owner
         foreground = UIApplication.shared.applicationState == .active
@@ -50,7 +50,7 @@ final class HonbakoCoverDisplaySession {
     private var policy: HonbakoCoverCameraPolicy {
         .init(personalBuild: HonbakoProStore.personalFeaturesEnabled, verifiedPro: HonbakoProStore.cachedHasPro, hingePresent: hingePresent,
             hingeOpen: hingeOpen, readerPresented: owner?.presentingViewController != nil,
-            coverEnabled: HonbakoDeviceModel.isPhoneDuo && HonbakoCoverDisplayPreferences.showCover(for: manga?.identifier),
+            coverEnabled: HonbakoDeviceModel.isPhoneDuo && HonbakoCoverDisplayPreferences.showCover(for: book?.id),
             foreground: foreground)
     }
 
@@ -66,7 +66,7 @@ final class HonbakoCoverDisplaySession {
             }
             return
         }
-        if let manga { model.prepare(manga: manga, source: source) }
+        if let book { model.prepare(book, source: source) }
         let kindChanged = registration == nil || usesCameraAccessory != policy.usesCameraAccessory
         if kindChanged {
             if let registration = registration as? UISceneAccessoryRegistration {
@@ -176,7 +176,7 @@ final class HonbakoCoverDisplaySession {
         observers = []
         let owner = owner
         self.owner = nil
-        manga = nil
+        book = nil
         source = nil
         if let interaction { owner?.view.removeInteraction(interaction) }
         interaction = nil

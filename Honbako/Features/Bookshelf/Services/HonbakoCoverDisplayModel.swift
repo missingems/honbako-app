@@ -27,27 +27,34 @@ final class HonbakoCoverDisplayModel: ObservableObject {
     @Published private(set) var title = ""
     @Published private(set) var pose = HonbakoCoverDisplayPose(orientation: .portrait)
     private(set) var status = Status()
-    private var bookID: MangaIdentifier?
+    private var shown: (book: MangaIdentifier, volume: String?)?
     private var imageTask: Task<Void, Never>?
     private let writesDiagnostics: Bool
+    private let loadCover: Loader
 
-    init(writesDiagnostics: Bool = HonbakoProStore.personalFeaturesEnabled) {
+    typealias Loader = @MainActor (HonbakoBook, HonbakoKit.Source?) async -> UIImage?
+
+    init(writesDiagnostics: Bool = HonbakoProStore.personalFeaturesEnabled,
+         loadCover: @escaping Loader = { await HonbakoCoverArtworkLoader.shared.loadDisplayCover(for: $0, source: $1) }) {
         self.writesDiagnostics = writesDiagnostics
+        self.loadCover = loadCover
     }
 
-    func prepare(manga: HonbakoKit.Manga, source: HonbakoKit.Source?) {
-        guard bookID != manga.identifier else { return }
+    func prepare(_ book: HonbakoBook, source: HonbakoKit.Source?) {
+        let volume = book.coverVolume?.key
+        guard shown?.book != book.id || shown?.volume != volume else { return }
         imageTask?.cancel()
-        bookID = manga.identifier
-        title = manga.title
-        status.title = manga.title
-        let book = HonbakoBook(manga: manga)
-        image = HonbakoCoverArtworkLoader.shared.cachedCover(for: book)
+        let previous = shown?.book == book.id ? image : nil
+        shown = (book.id, volume)
+        title = book.title
+        status.title = book.title
+        image = HonbakoCoverArtworkLoader.shared.cachedCover(for: book) ?? previous
         status.imageState = image == nil ? "loading" : "ready"
         record("coverRequested")
         imageTask = Task { [weak self] in
-            let loaded = await HonbakoCoverArtworkLoader.shared.loadDisplayCover(for: book, source: source)
-            guard !Task.isCancelled, let self, bookID == manga.identifier else { return }
+            guard let load = self?.loadCover else { return }
+            let loaded = await load(book, source)
+            guard !Task.isCancelled, let self else { return }
             if let loaded { image = loaded }
             status.imageState = image == nil ? "unavailable" : "ready"
             record("coverResolved")

@@ -23,6 +23,7 @@ final class ReaderViewController: BaseObservingViewController, UIGestureRecogniz
     var manga: HonbakoKit.Manga { session.manga }
     var chapter: HonbakoKit.Chapter { session.chapter }
     var pages: [ChapterPage] { session.pages }
+    var bookInHand: HonbakoBook { HonbakoBook(manga: manga, reading: chapter, of: session.run.all) }
     var currentPage: Int { session.page }
     var totalPages: Int { session.pages.count }
     var honbakoPendingHistorySave: Task<Void, Never>? { session.writing }
@@ -312,6 +313,7 @@ final class ReaderViewController: BaseObservingViewController, UIGestureRecogniz
     func loadChapterList() async {
         guard await session.refreshChapters() else { return }
         refreshReaderControls()
+        bookInHandChanged()
         reader?.neighboursChanged()
     }
 
@@ -320,9 +322,13 @@ final class ReaderViewController: BaseObservingViewController, UIGestureRecogniz
         Task { [weak self] in
             let chapters = await laterChapters.value
             while self?.honbakoIsPreparingOpening == true { try? await Task.sleep(for: .milliseconds(200)) }
-            if let self, session.take(chapters) { reader?.neighboursChanged() }
+            guard let self, session.take(chapters) else { return }
+            reader?.neighboursChanged()
+            bookInHandChanged()
         }
     }
+
+    private func bookInHandChanged() { (navigationController as? HonbakoDirectReaderController)?.bookInHandChanged() }
 
     func go(to chapter: HonbakoKit.Chapter, at page: Int) {
         take(.entered(chapter))
@@ -403,6 +409,7 @@ extension ReaderViewController: PageScreenHost {
             honbakoConfigureJapaneseLearning()
             loadNavbarTitle()
             updateFilmstrip()
+            bookInHandChanged()
         case .listed(let pages): list(pages)
         case .showing(let range, let height): show(range, height: height)
         case .showingIndex:
