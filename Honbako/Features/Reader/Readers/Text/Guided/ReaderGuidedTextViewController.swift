@@ -29,7 +29,6 @@ final class ReaderGuidedTextViewController: BaseObservingViewController, PartedS
     private var setting: Task<Void, Never>?
     private var preparation: Task<Void, Never>?
     private var playing: Task<Void, Never>?
-    private var wasLit = false
     private var setFor: Request?
 
     private struct Request: Equatable {
@@ -348,8 +347,6 @@ final class ReaderGuidedTextViewController: BaseObservingViewController, PartedS
 
     private func startPlaying() {
         guard end == nil, place.text?.sentences.isEmpty == false else { return }
-        wasLit = UIApplication.shared.isIdleTimerDisabled
-        UIApplication.shared.isIdleTimerDisabled = true
         host?.take(.turning)
         withAnimation(.easeOut(duration: 0.25)) { place.isPlaying = true }
         updatePlay()
@@ -358,6 +355,7 @@ final class ReaderGuidedTextViewController: BaseObservingViewController, PartedS
 
     private func playOn() {
         playing?.cancel()
+        UIApplication.shared.isIdleTimerDisabled = true
         playing = Task { [weak self] in
             var due = ContinuousClock.now
             while let seconds = self?.secondsHere {
@@ -365,6 +363,7 @@ final class ReaderGuidedTextViewController: BaseObservingViewController, PartedS
                 try? await Task.sleep(until: due, clock: .continuous)
                 guard let self, !Task.isCancelled else { return }
                 step(forward: true)
+                UIApplication.shared.isIdleTimerDisabled = true
                 if end != nil { return pause() }
             }
         }
@@ -382,7 +381,7 @@ final class ReaderGuidedTextViewController: BaseObservingViewController, PartedS
         guard place.isPlaying else { return }
         playing?.cancel()
         playing = nil
-        UIApplication.shared.isIdleTimerDisabled = wasLit
+        UIApplication.shared.isIdleTimerDisabled = HonbakoWatchTurns.shared.keepsLit
         withAnimation(.easeOut(duration: 0.25)) { place.isPlaying = false }
         updatePlay()
         report()

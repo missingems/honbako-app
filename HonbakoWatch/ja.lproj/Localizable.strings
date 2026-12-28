@@ -1,0 +1,12 @@
+"Looking for your iPhone" = "iPhoneを探しています";
+"iPhone out of reach" = "iPhoneに接続できません";
+"Nothing from your iPhone yet. Open a book in %@." = "iPhoneからまだ応答がありません。%@で本を開いてください。";
+"Switched off. On your iPhone, open a book, then Reading Options, More, Turn Pages with Apple Watch." = "オフになっています。iPhoneで本を開き、「読書オプション」、「その他」、「Apple Watchでページをめくる」をオンにしてください。";
+"Open a book in %@ on your iPhone" = "iPhoneの%@で本を開いてください";
+"Go back to your book on your iPhone" = "iPhoneで本に戻ってください";
+"Update %@ on your iPhone and Apple Watch" = "iPhoneとApple Watchの%@をアップデートしてください";
+"of %lld" = "/ %lld";
+"Turn Left" = "左へめくる";
+"Turn Right" = "右へめくる";
+"Next Page" = "次のページ";
+"Next Page, page %lld of %lld" = "次のページ、%2$lldページ中%1$lldページ";

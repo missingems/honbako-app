@@ -69,6 +69,7 @@
 "reader.rotation" = "Rotation";
 "reader.hideControls" = "Masquer les commandes en balayant";
 "reader.animatedTurns" = "Animer les pages";
+"reader.watchTurns" = "Tourner les pages avec l’Apple Watch";
 "reader.pagePairs" = "Pages côte à côte";
 "reader.pagePairs.info" = "Si une image sur deux pages est coupée, choisissez l’autre option ou touchez deux fois la page avec deux doigts.";
 "reader.splitWidePages" = "Pages larges";

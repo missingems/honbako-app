@@ -69,6 +69,7 @@
 "reader.rotation" = "螢幕方向";
 "reader.hideControls" = "滑動時隱藏控制項";
 "reader.animatedTurns" = "翻頁動畫";
+"reader.watchTurns" = "用 Apple Watch 翻頁";
 "reader.pagePairs" = "跨頁組合";
 "reader.pagePairs.info" = "如果跨頁畫面被分開，請選擇另一種，或用兩指點兩下頁面。";
 "reader.splitWidePages" = "寬頁";

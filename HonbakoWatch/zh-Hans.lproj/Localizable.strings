@@ -1,0 +1,12 @@
+"Looking for your iPhone" = "正在查找 iPhone";
+"iPhone out of reach" = "iPhone 不在范围内";
+"Nothing from your iPhone yet. Open a book in %@." = "尚未收到 iPhone 的回应。请在“%@”中打开一本书。";
+"Switched off. On your iPhone, open a book, then Reading Options, More, Turn Pages with Apple Watch." = "已关闭。请在 iPhone 上打开一本书，然后依次选择“阅读选项”、“更多”、“用 Apple Watch 翻页”。";
+"Open a book in %@ on your iPhone" = "请在 iPhone 上的“%@”中打开一本书";
+"Go back to your book on your iPhone" = "请在 iPhone 上回到你的书";
+"Update %@ on your iPhone and Apple Watch" = "请在 iPhone 和 Apple Watch 上更新“%@”";
+"of %lld" = "共 %lld 页";
+"Turn Left" = "向左翻页";
+"Turn Right" = "向右翻页";
+"Next Page" = "下一页";
+"Next Page, page %lld of %lld" = "下一页，第 %1$lld 页，共 %2$lld 页";

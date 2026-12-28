@@ -10,6 +10,8 @@ enum ReaderSettingRows {
     static let trimMargins = row("cropBorders", "reader.trimMargins", .toggle())
     static let shrinkLargePages = row("downsampleImages", "reader.shrinkLargeImages", .toggle())
     static let animatedTurns = row("animatePageTransitions", "reader.animatedTurns", .toggle())
+    static let watchTurns = Setting(HonbakoWatchTurns.setting, title: "reader.watchTurns", control: .toggle(),
+                                    announces: HonbakoWatchTurns.setting)
     static let hidesControls = row("hideBarsOnSwipe", "reader.hideControls", .toggle())
 
     static let scrollsIntoNext = row("verticalInfiniteScroll", "reader.scrollIntoNext", .toggle())

@@ -132,6 +132,8 @@ final class HonbakoPageCurlViewController: UIPageViewController, UIGestureRecogn
     private var lastDragTranslation: CGFloat = 0
     private var lastDragTime: CFTimeInterval = 0
     private lazy var curlPan = UIPanGestureRecognizer(target: self, action: #selector(pan(_:)))
+    private var remoteHand: HonbakoWatchHand?
+    private var hand: any HonbakoPageHand { remoteHand ?? curlPan }
 
     var isTurning: Bool { turnView != nil || journey != nil || heldTurn != nil }
 
@@ -1192,7 +1194,32 @@ final class HonbakoPageCurlViewController: UIPageViewController, UIGestureRecogn
         return true
     }
 
-    @objc private func pan(_ recognizer: UIPanGestureRecognizer) {
+    @objc private func pan(_ recognizer: UIPanGestureRecognizer) { follow(recognizer) }
+
+    var takesRemoteHand: Bool {
+        remoteHand == nil && curlPan.isEnabled && curlPan.state != .began && curlPan.state != .changed
+            && journey == nil && (heldTurn != nil || turnView == nil || phase == .settling)
+            && view.window != nil && !content.bounds.isEmpty && !displayedControllers.isEmpty
+    }
+
+    func follow(remote hand: HonbakoWatchHand) {
+        if hand.state == .began {
+            guard takesRemoteHand else { return }
+            remoteHand = hand
+            paperHaptics.prepare(in: view)
+        }
+        guard remoteHand === hand else { return }
+        follow(hand)
+        if hand.state != .began, hand.state != .changed { remoteHand = nil }
+    }
+
+    private func dropRemoteHand() {
+        guard let remoteHand else { return }
+        remoteHand.cancel()
+        follow(remote: remoteHand)
+    }
+
+    private func follow(_ recognizer: any HonbakoPageHand) {
         switch recognizer.state {
             case .began:
                 guard journey == nil, !content.bounds.isEmpty else { return }
@@ -1293,7 +1320,7 @@ final class HonbakoPageCurlViewController: UIPageViewController, UIGestureRecogn
         disarmWatchdog()
         turnView.beginDragging(at: start)
         hasFingerLift = true
-        paperHaptics.begin(distance: turnDistance, visible: view.window != nil, location: curlPan.location(in: view))
+        paperHaptics.begin(distance: turnDistance, visible: view.window != nil, location: hand.location(in: view))
         catchUpStart = CACurrentMediaTime()
         progress = turnView.drag(translation: dragTranslation)
         turnView.update(progress: progress)
@@ -1303,7 +1330,7 @@ final class HonbakoPageCurlViewController: UIPageViewController, UIGestureRecogn
     }
 
     private var dragTranslation: CGPoint {
-        let travel = curlPan.translation(in: content)
+        let travel = hand.translation(in: content)
         guard let catchUpStart else { return travel }
         let reached = Self.caughtUp(after: CACurrentMediaTime() - catchUpStart)
         if reached >= 1 { self.catchUpStart = nil }
@@ -1315,7 +1342,7 @@ final class HonbakoPageCurlViewController: UIPageViewController, UIGestureRecogn
         return CGFloat(time * time * (3 - 2 * time))
     }
 
-    private func catchTurn(_ recognizer: UIPanGestureRecognizer) {
+    private func catchTurn(_ recognizer: any HonbakoPageHand) {
         guard let turnView else { return }
         settle = nil
         phase = .dragging
@@ -1381,7 +1408,7 @@ final class HonbakoPageCurlViewController: UIPageViewController, UIGestureRecogn
 
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard gestureRecognizer === curlPan, journey == nil,
-              heldTurn != nil || turnView == nil || phase == .settling else { return false }
+              heldTurn != nil || turnView == nil || phase == .settling || remoteHand != nil else { return false }
         let velocity = curlPan.velocity(in: view)
         guard abs(velocity.x) > abs(velocity.y) * 1.05 else { return false }
         var touched = content.hitTest(curlPan.location(in: content), with: nil)
@@ -1390,6 +1417,7 @@ final class HonbakoPageCurlViewController: UIPageViewController, UIGestureRecogn
                zoom.zoomScale > zoom.minimumZoomScale + 0.02 { return false }
             touched = candidate.superview
         }
+        dropRemoteHand()
         paperHaptics.prepare(in: view)
         return true
     }

@@ -63,8 +63,6 @@ enum AppFront {
     }
 
     private struct Curtain: View {
-        @State private var wasLit = false
-
         var body: some View {
             ProgressView(NSLocalizedString("general.loading"))
                 .controlSize(.large)
@@ -72,11 +70,8 @@ enum AppFront {
                 .background(.regularMaterial, in: .rect(cornerRadius: 20))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(.black.opacity(0.35))
-                .onAppear {
-                    wasLit = UIApplication.shared.isIdleTimerDisabled
-                    UIApplication.shared.isIdleTimerDisabled = true
-                }
-                .onDisappear { UIApplication.shared.isIdleTimerDisabled = wasLit }
+                .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+                .onDisappear { UIApplication.shared.isIdleTimerDisabled = HonbakoWatchTurns.shared.keepsLit }
         }
     }
 }

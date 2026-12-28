@@ -137,6 +137,7 @@ struct ReaderSettingsView: View {
                 }
                 Section {
                     SettingRow(setting: ReaderSettingRows.animatedTurns)
+                    if HonbakoWatchTurns.isOffered { SettingRow(setting: ReaderSettingRows.watchTurns) }
                     if reader != .paged { SettingRow(setting: ReaderSettingRows.hidesControls) }
                 }
                 Section {

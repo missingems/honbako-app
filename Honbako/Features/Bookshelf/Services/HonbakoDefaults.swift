@@ -20,6 +20,7 @@ enum HonbakoDefaults {
             "Reader.pagedPageOffset": true,
             "Reader.pagesToPreload": 4,
             "Reader.animatePageTransitions": true,
+            HonbakoWatchTurns.setting: true,
             "Reader.tapZones": "disabled",
             "Reader.disableDoubleTap": true,
             "Reader.hideBarsOnSwipe": false,

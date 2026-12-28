@@ -73,6 +73,10 @@ final class ReaderPagedTextViewController: BaseObservingViewController, PartedSc
             .contains { ($0 as? ChapterTransitionViewController)?.showsAd == true }
     }
 
+    var honbakoCurlingPages: HonbakoPageCurlViewController? {
+        honbakoLaysOutPages ? nil : pager as? HonbakoPageCurlViewController
+    }
+
     var honbakoLaysOutPages: Bool { pagination != nil }
 
     func honbakoLayOutPagesNow() {

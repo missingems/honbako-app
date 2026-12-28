@@ -167,6 +167,7 @@ final class ReaderViewController: BaseObservingViewController, UIGestureRecogniz
         _ = becomeFirstResponder()
         honbakoSetJapaneseLearningActive(true)
         session.arrive()
+        HonbakoWatchTurns.shared.shows(self)
         honbakoFollowAssistantPageAccess()
         revealControlsOnOpen()
     }
@@ -178,6 +179,7 @@ final class ReaderViewController: BaseObservingViewController, UIGestureRecogniz
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         stopFollowingSystemAppearance()
+        HonbakoWatchTurns.shared.left(self)
         cancelReaderNavigation(suspendImages: true)
         guard !honbakoIsPreparingOpening else { return }
         honbakoSetJapaneseLearningActive(false)
@@ -525,6 +527,7 @@ extension ReaderViewController {
     }
 
     func publishReading() {
+        HonbakoWatchTurns.shared.shows(self)
         guard !Choices.readsInPrivate.value else {
             HonbakoAutomationService.shared.markReadingInactive()
             return
