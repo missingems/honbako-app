@@ -1223,3 +1223,5 @@
 "Edit" = "編集";
 "Remove %lld Books from Library?" = "%lld冊を本棚から削除しますか？";
 "Their downloads and imported files will be deleted from this device too." = "ダウンロードと読み込んだファイルもこのデバイスから削除されます。";
+"import.failed.rar" = "このコミックの中身はRARファイル（CBR）のため、Honbakoでは開けません。CBZで保存し直してから追加してください。";
+"server.noDownload" = "このサーバーのアカウントではファイルをダウンロードできません。文章の本を読むには必要です。サーバーの設定でダウンロードを許可してください。";

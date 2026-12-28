@@ -117,12 +117,32 @@ actor KomgaSource: SourceProvider {
         let countsChapters = account.isOn("useChapters")
         return try await server.ask(ServerCall(.post, "api/v1/books/list", ["unpaged": "true", "sort": "metadata.numberSort,desc"],
                                                telling: ["condition": search])) { said, address in
-            try said.needs(\.content.list).map { KomgaBook(said: $0, server: address) }.filter(\.isReadable)
-                .map { try $0.chapter(countingChapters: countsChapters) }
+            try said.needs(\.content.list).map { try KomgaBook(said: $0, server: address).chapter(countingChapters: countsChapters) }
         }
     }
 
     func loadPages(manga: HonbakoKit.Manga, chapter: HonbakoKit.Chapter) async throws -> [HonbakoKit.Page] {
+        let shown: Result<[HonbakoKit.Page], any Error>
+        do {
+            let pages = try await pages(of: chapter)
+            if !pages.isEmpty { return pages }
+            shown = .success(pages)
+        } catch SourceError.unreachable {
+            throw SourceError.unreachable
+        } catch { shown = .failure(error) }
+        let path = "api/v1/books/" + chapter.key
+        let book: KomgaBook, address: URL
+        do { (book, address) = try await server.ask(ServerCall(path)) { (KomgaBook(said: $0, server: $1), $1) } } catch {
+            _ = try shown.get()
+            throw error
+        }
+        guard book.isText else { return try shown.get() }
+        return try await ServerBook(source: account.key, chapter: chapter.key).pages(version: book.version) {
+            try ServerCall(path + "/file").request(to: address, as: account.login)
+        }
+    }
+
+    private func pages(of chapter: HonbakoKit.Chapter) async throws -> [HonbakoKit.Page] {
         try await server.ask(ServerCall("api/v1/books/\(chapter.key)/pages")) { said, address in
             try said.needs(\.list).compactMap { page in
                 var path = try "api/v1/books/\(chapter.key)/pages/\(page.needs(\.["number"].int))"

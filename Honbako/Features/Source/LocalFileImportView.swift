@@ -34,6 +34,7 @@ struct LocalFileImportView: View {
                 details(preview)
             }
         }
+        .honbakoTint()
         .interactiveDismissDisabled(isUploading)
         .alert("import.failed.title", isPresented: $showError) {
             Button("general.ok", role: .cancel) {}
@@ -48,54 +49,56 @@ struct LocalFileImportView: View {
 
     private func details(_ file: PickedFile) -> some View {
         List {
-            Section {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 8) {
-                        if file.pictures.isEmpty {
-                            coverImage(nil, width: 70)
-                        } else {
-                            ForEach(file.pictures.indices, id: \.self) { index in
-                                coverImage(file.pictures[index], width: 70)
+            Group {
+                Section {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 8) {
+                            if file.pictures.isEmpty {
+                                coverImage(nil, width: 70)
+                            } else {
+                                ForEach(file.pictures.indices, id: \.self) { index in
+                                    coverImage(file.pictures[index], width: 70)
+                                }
                             }
                         }
-                    }
-                    .accessibilityHidden(true)
+                        .accessibilityHidden(true)
 
-                    Text(file.name).font(.headline)
-                    Text(file.kind.name)
-                        .foregroundStyle(.secondary)
-                    if !file.isText {
-                        Text(file.pageCount == 1
-                            ? NSLocalizedString("import.onePage")
-                            : String(format: NSLocalizedString("import.manyPages"), file.pageCount))
+                        Text(file.name).font(.headline)
+                        Text(file.kind.name)
                             .foregroundStyle(.secondary)
+                        if !file.isText {
+                            Text(file.pageCount == 1
+                                ? NSLocalizedString("import.onePage")
+                                : String(format: NSLocalizedString("import.manyPages"), file.pageCount))
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
-            }
-            Section {
-                NavigationLink {
-                    LocalImportSeriesPicker(selection: selectedSeries, onSelect: selectSeries)
-                } label: {
-                    LabeledContent {
-                        Text(selectedSeries?.title ?? NSLocalizedString("import.newSeries"))
+                Section {
+                    NavigationLink {
+                        LocalImportSeriesPicker(selection: selectedSeries, onSelect: selectSeries)
                     } label: {
-                        Text("import.series")
+                        LabeledContent {
+                            Text(selectedSeries?.title ?? NSLocalizedString("import.newSeries"))
+                        } label: {
+                            Text("import.series")
+                        }
+                    }
+                } footer: {
+                    Text(NSLocalizedString(selectedSeries == nil ? "import.willStartSeries" : "import.willJoinSeries"))
+                }
+                Section("import.chapter") {
+                    TextField("import.chapterTitle", text: $draft.chapterTitle)
+                    number("import.volume", $draft.volume)
+                    number("import.chapter", $draft.chapter)
+                    if let error = currentValidation?.chapterError {
+                        Text(error).font(.footnote).foregroundStyle(.red)
                     }
                 }
-            } footer: {
-                Text(NSLocalizedString(selectedSeries == nil ? "import.willStartSeries" : "import.willJoinSeries"))
             }
-            Section("import.chapter") {
-                TextField("import.chapterTitle", text: $draft.chapterTitle)
-                TextField("import.volume", text: $draft.volume)
-                    .keyboardType(.decimalPad)
-                TextField("import.chapter", text: $draft.chapter)
-                    .keyboardType(.decimalPad)
-                if let error = currentValidation?.chapterError {
-                    Text(error).font(.footnote).foregroundStyle(.red)
-                }
-            }
+            .honbakoPaperRows()
         }
+        .honbakoPaperListBackground()
         .navigationTitle("import.title")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -124,30 +127,42 @@ struct LocalFileImportView: View {
         }
     }
 
+    private func number(_ name: LocalizedStringKey, _ text: Binding<String>) -> some View {
+        LabeledContent {
+            TextField(name, text: text, prompt: Text(verbatim: "–"))
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+        } label: { Text(name) }
+    }
+
     private func newSeriesDetails(_ file: PickedFile) -> some View {
         Form {
-            Section("import.seriesTitle") {
-                TextField("import.seriesTitle", text: $draft.seriesTitle)
-                if let error = currentValidation?.seriesError {
-                    Text(error).font(.footnote).foregroundStyle(.red)
-                }
-            }
-            Section("import.cover") {
-                Button {
-                    showCoverPicker = true
-                } label: {
-                    HStack(spacing: 12) {
-                        coverImage(draft.cover, width: 62)
-                            .accessibilityHidden(true)
-                        Text("import.chooseCover")
+            Group {
+                Section("import.seriesTitle") {
+                    TextField("import.seriesTitle", text: $draft.seriesTitle)
+                    if let error = currentValidation?.seriesError {
+                        Text(error).font(.footnote).foregroundStyle(.red)
                     }
                 }
+                Section("import.cover") {
+                    Button {
+                        showCoverPicker = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            coverImage(draft.cover, width: 62)
+                                .accessibilityHidden(true)
+                            Text("import.chooseCover")
+                        }
+                    }
+                }
+                Section("import.about") {
+                    TextField("import.about", text: $draft.seriesDescription, axis: .vertical)
+                        .lineLimit(3...8)
+                }
             }
-            Section("import.about") {
-                TextField("import.about", text: $draft.seriesDescription, axis: .vertical)
-                    .lineLimit(3...8)
-            }
+            .honbakoPaperRows()
         }
+        .honbakoPaperListBackground()
         .navigationTitle("import.newSeries")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isUploading)
@@ -247,14 +262,16 @@ struct LocalFileImportView: View {
         let revision = selectionRevision
         selectedSeries = series
         resolvedPreviewURL = preview?.url
-        draft.volume = ""
-        draft.chapter = series == nil ? "1" : ""
+        let own = Draft(file: preview)
+        (draft.volume, draft.chapter) = (own.volume, own.chapter)
 
-        guard let series else { return }
+        guard let series, let numbers = ChapterNumbers(volume: own.volume, chapter: own.chapter) else { return }
         Task {
-            let suggested = await SavedBooks.ask { $0.freeNumber(in: series.id) }
-            guard selectionRevision == revision, draft.volume.isEmpty, draft.chapter.isEmpty else { return }
-            draft.chapter = Draft.numberText(suggested)
+            let free = await SavedBooks.ask { saved in
+                saved.has(volume: numbers.volume, chapter: numbers.chapter, in: series.id) ? saved.freeNumber(in: series.id) : nil
+            }
+            guard let free, selectionRevision == revision, draft.volume == own.volume, draft.chapter == own.chapter else { return }
+            (draft.volume, draft.chapter) = ("", Draft.numberText(free))
         }
     }
 
@@ -346,9 +363,7 @@ extension LocalFileImportView {
             seriesDescription = info?.summary ?? ""
             cover = file.pictures.first
             volume = Self.numberText(info?.volume.map(Float.init) ?? name.volume?.first)
-            chapter = Self.numberText(
-                info?.number.flatMap(Float.init) ?? name.chapter?.first ?? 1
-            )
+            chapter = Self.numberText(info?.number.flatMap(Float.init) ?? name.chapter?.first ?? (volume.isEmpty ? 1 : nil))
         }
 
         static func storageID(for title: String) -> String {

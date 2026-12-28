@@ -36,8 +36,20 @@ actor OwnFiles {
         let isAllowed = file.startAccessingSecurityScopedResource()
         defer { if isAllowed { file.stopAccessingSecurityScopedResource() } }
         let id = try save(BookFile(file), as: Listing(file, destination, title: title, volume: volume, chapter: chapter), copying: true)
-        if file.deletingLastPathComponent().standardizedFileURL == Self.inbox.standardizedFileURL { file.erase() }
+        Self.drop(file)
         return id
+    }
+
+    static func drop(_ file: URL) {
+        if file.deletingLastPathComponent().standardizedFileURL == inbox.standardizedFileURL { file.erase() }
+    }
+
+    static func clearInbox(now: Date = .now) {
+        let copies = (try? FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: [.addedToDirectoryDateKey])) ?? []
+        for copy in copies {
+            let came = (try? copy.resourceValues(forKeys: [.addedToDirectoryDateKey]))?.addedToDirectoryDate
+            if let came, now.timeIntervalSince(came) > 3600 { copy.erase() }
+        }
     }
 
     private struct Listing {

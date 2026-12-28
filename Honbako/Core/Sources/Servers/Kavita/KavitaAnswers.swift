@@ -33,8 +33,7 @@ enum KavitaAnswers {
     static func chapters(_ volumes: JSON, of series: String, at server: URL, key: String) throws -> [HonbakoKit.Chapter] {
         let chapters = try volumes.needs(\.list).flatMap { volume in
             let number = real(volume.minNumber.float ?? volume["number"].float)
-            return try volume.needs(\.chapters.list).filter { $0.files.list?.contains { $0.format == 3 } != true }
-                .map { try chapter($0, in: number, of: series, at: server, key: key) }
+            return try volume.needs(\.chapters.list).map { try chapter($0, in: number, of: series, at: server, key: key) }
         }
         func place(_ chapter: HonbakoKit.Chapter) -> (Float, Float) { (chapter.volumeNumber ?? .infinity, chapter.chapterNumber ?? -.infinity) }
         return chapters.enumerated().sorted { this, that in
@@ -42,6 +41,8 @@ enum KavitaAnswers {
             return left == right ? this.offset < that.offset : left > right
         }.map(\.element)
     }
+
+    static func isBook(_ chapter: JSON) -> Bool { chapter.files.list?.contains { $0.format == 3 } == true }
 
     private static func chapter(_ said: JSON, in volume: Float?, of series: String, at server: URL, key: String) throws -> HonbakoKit.Chapter {
         _ = try said.needs(\.pages.int)

@@ -121,6 +121,13 @@ struct PickedFile: Hashable, Identifiable, Sendable {
     var id: URL { url }
     var name: String { url.lastPathComponent }
 
+    static func refusal(of chosen: URL) -> String {
+        let isAllowed = chosen.startAccessingSecurityScopedResource()
+        defer { if isAllowed { chosen.stopAccessingSecurityScopedResource() } }
+        let start = try? FileHandle(forReadingFrom: chosen).read(upToCount: 4)
+        return NSLocalizedString(start == Data("Rar!".utf8) ? "import.failed.rar" : "import.failed.message")
+    }
+
     @concurrent
     static func look(at chosen: URL) async -> PickedFile? {
         let isAllowed = chosen.startAccessingSecurityScopedResource()

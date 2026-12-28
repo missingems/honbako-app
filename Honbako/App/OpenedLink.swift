@@ -25,13 +25,15 @@ enum OpenedLink {
     }
 
     private static func importBook(_ file: URL) async {
+        OwnFiles.clearInbox()
         guard await SourceList.shared.hasFiles() else {
             return AppFront.say("import.failed.title", String(localized: "Couldn’t prepare file import. Try again."))
         }
         if let book = await PickedFile.look(at: file) {
-            AppFront.show(LocalFileImportView(file: book))
+            AppFront.show(LocalFileImportView(file: book).onDisappear { OwnFiles.drop(file) })
         } else {
-            AppFront.say("import.failed.title", NSLocalizedString("import.failed.message"))
+            AppFront.say("import.failed.title", PickedFile.refusal(of: file))
+            OwnFiles.drop(file)
         }
     }
 

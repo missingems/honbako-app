@@ -2,6 +2,15 @@ import Foundation
 import HonbakoKit
 import ZIPFoundation
 
+private extension HonbakoKit.Page {
+    var isFromFile: Bool {
+        switch leaf {
+        case .written, .packed: true
+        default: false
+        }
+    }
+}
+
 struct ChapterSaver: Sendable {
     typealias Progress = @Sendable (_ page: Int, _ count: Int) async -> Void
 
@@ -25,6 +34,12 @@ struct ChapterSaver: Sendable {
         guard !OnePageScan.isClosedNotice(pages) else { throw Trouble.siteClosed }
 
         await progress(0, pages.count)
+        if let page = pages.first, page.isFromFile, let book = ServerBook(source: job.id.sourceKey, chapter: job.id.chapterKey).file {
+            let kept = desk.appendingPathComponent("chapter.epub")
+            try FileManager.default.copyItem(at: book, to: kept)
+            await progress(pages.count, pages.count)
+            return kept
+        }
         try await write(pages, from: source, to: folder, progress: progress)
 
         var chapter = job.chapter

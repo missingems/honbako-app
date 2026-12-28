@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import base64, http.server, io, json, os, random, sys, threading, time, urllib.parse
+import base64, http.server, io, json, os, random, sys, threading, time, urllib.parse, zipfile
 from PIL import Image, ImageDraw, ImageFont
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8788
@@ -8,6 +8,23 @@ LOG = open(sys.argv[3], "a", buffering=1) if len(sys.argv) > 3 else sys.stderr
 SERIES, PAGES, PER_LIST = 240, 24, 40
 FONT = "/System/Library/Fonts/Helvetica.ttc"
 made, lock, places = {}, threading.Lock(), {}
+TEXT = 40
+
+def novel(name):
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as book:
+        book.writestr("mimetype", "application/epub+zip")
+        book.writestr("META-INF/container.xml", '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles>'
+                      '<rootfile full-path="book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
+        items = "".join(f'<item id="c{n}" href="c{n}.xhtml" media-type="application/xhtml+xml"/>' for n in range(1, 4))
+        spine = "".join(f'<itemref idref="c{n}"/>' for n in range(1, 4))
+        book.writestr("book.opf", '<package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
+                      f"<dc:title>{name}</dc:title><dc:language>en</dc:language></metadata><manifest>{items}</manifest><spine>{spine}</spine></package>")
+        for n in range(1, 4):
+            lines = "".join(f"<p>The boat was made of paper, and it was day {d}. Nobody had told it that paper sinks. "
+                            "It went past the mill, the bridge and the last of the lamps, and the water was kind to it.</p>" for d in range(1, 13))
+            book.writestr(f"c{n}.xhtml", f'<html xmlns="http://www.w3.org/1999/xhtml"><body><h1>Part {n}</h1>{lines}</body></html>')
+    return data.getvalue()
 
 def picture(kind, number, size, label):
     with lock:
@@ -36,7 +53,8 @@ def series(n):
 
 def book(s, n):
     return {"id": f"{s}-b{n}", "seriesId": s, "readProgress": places.get(f"{s}-b{n}"), "seriesTitle": s, "name": f"Chapter {n}", "created": "2026-01-01T00:00:00Z",
-            "media": {"mediaType": "application/zip", "mediaProfile": "DIVINA", "pagesCount": PAGES},
+            "fileHash": "first", "media": {"mediaType": "application/epub+zip", "mediaProfile": "EPUB", "epubDivinaCompatible": False, "pagesCount": 9}
+            if n == TEXT else {"mediaType": "application/zip", "mediaProfile": "DIVINA", "pagesCount": PAGES},
             "metadata": {"title": f"Chapter {n}", "number": str(n), "numberSort": n, "releaseDate": "2026-01-01", "authors": [], "tags": []}}
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -87,9 +105,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if parts[:2] == ["books", "list"]:
             found = [c["seriesId"]["value"] for c in body.get("condition", {}).get("allOf", []) if "seriesId" in c]
             return self.answer({"content": [book(found[0], n) for n in range(40, 0, -1)] if found else [], "totalPages": 1})
+        if parts[0] == "books" and parts[1].endswith(f"-b{TEXT}") and parts[-1] == "pages":
+            return self.answer([])
+        if parts[0] == "books" and parts[-1] == "file":
+            if os.environ.get("NO_DOWNLOADS"):
+                return self.answer({"error": "Forbidden", "status": 403}, status=403)
+            return self.answer(novel(parts[1]), "application/epub+zip")
         if parts[0] == "books" and parts[-1] == "pages":
             return self.answer([{"number": n, "mediaType": "image/jpeg"} for n in range(1, PAGES + 1)])
-        if parts[0] == "books" and parts[2] == "pages":
+        if parts[0] == "books" and len(parts) > 3 and parts[2] == "pages":
             n = int(parts[3])
             return self.answer(picture("page", n, (1600, 2400), f"page {n}"), "image/jpeg")
         if parts[0] == "books" and len(parts) == 2 and "-b" in parts[1]:

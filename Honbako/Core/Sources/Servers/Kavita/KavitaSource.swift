@@ -94,12 +94,19 @@ actor KavitaSource: SourceProvider {
     }
 
     func loadPages(manga: HonbakoKit.Manga, chapter: HonbakoKit.Chapter) async throws -> [HonbakoKit.Page] {
-        try await server.ask(ServerCall("api/Series/chapter", ["chapterId": chapter.key])) { [key = server.pictureKey] said, address in
+        let (pages, book, address) = try await server.ask(ServerCall("api/Series/chapter", ["chapterId": chapter.key])) { [key = server.pictureKey] said, address in
             _ = try said.needs(\.id.int)
-            return try (0..<max(said.needs(\.pages.int), 0)).compactMap { page in
+            if KavitaAnswers.isBook(said) { return ([HonbakoKit.Page](), said.files.list?.first, address) }
+            let pages = try (0..<max(said.needs(\.pages.int), 0)).compactMap { page in
                 URL(string: KavitaAnswers.picture("api/Reader/image", ["chapterId": chapter.key, "page": "\(page)", "apiKey": key, "extractPdf": "true"],
                                                   at: address)).map { HonbakoKit.Page(.at($0)) }
             }
+            return (pages, nil, address)
+        }
+        guard let book else { return pages }
+        let version = [book.bytes.int.map(String.init), book.created.text, book.id.int.map(String.init)].compactMap(\.self).joined(separator: "|")
+        return try await ServerBook(source: account.key, chapter: chapter.key).pages(version: version) { [server] in
+            try server.request(ServerCall("api/Download/chapter", ["chapterId": chapter.key]), to: address)
         }
     }
 

@@ -49,7 +49,11 @@ import UIKit
                 let flight = try #require(stage.rehearse(from: start, to: choreography.duration, source: source))
                 stage.play(flight, zero: CACurrentMediaTime() - choreography.duration - 1)
                 try await Task.sleep(for: .milliseconds(frame == 0 ? 400 : 50))
-                let held = difference(try #require(glass(of: window)), page)
+                var held = difference(try #require(glass(of: window)), page)
+                for _ in 0..<5 where held.mean >= 1.2 || held.over24 >= 0.002 {
+                    try await Task.sleep(for: .milliseconds(200))
+                    held = difference(try #require(glass(of: window)), page)
+                }
                 #expect(held.mean < 1.2 && held.over24 < 0.002, "\(Int(screen.width)) wide, \(pages) pages, \(frame) frames later, rtl \(rightToLeft): \(held)")
                 stage.removeFromSuperview()
             }

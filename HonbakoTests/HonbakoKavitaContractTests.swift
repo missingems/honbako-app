@@ -301,7 +301,7 @@ struct HonbakoKavitaContractTests {
         #expect(updated.contentRating == expected)
     }
 
-    @Test("Chapters come from api/Series/volumes: EPUB files dropped, ±100000 placeholders become nil, loose chapters first, then volumes descending")
+    @Test("Chapters come from api/Series/volumes: books of text among them, ±100000 placeholders become nil, loose chapters first, then volumes descending")
     func chapters() async throws {
         let kavita = makeKavita(handler: routes(["GET /kavita/api/Series/volumes?seriesId=12": .fixture("kavita-volumes")]))
         defer { kavita.close() }
@@ -315,6 +315,7 @@ struct HonbakoKavitaContractTests {
             ChapterShape(key: "502", title: nil, chapter: 12.5, volume: nil, date: date(1_709_366_400), url: url(502), language: nil, thumbnail: thumb(502)),
             ChapterShape(key: "501", title: "The Eleventh", chapter: 11, volume: nil, date: date(1_709_296_496.123), url: url(501), language: "ja", thumbnail: thumb(501)),
             ChapterShape(key: "541", title: "Omake Special", chapter: nil, volume: nil, date: date(1_712_781_040), url: url(541), language: "ja", thumbnail: thumb(541)),
+            ChapterShape(key: "531", title: "Light Novel", chapter: nil, volume: 3, date: date(1_712_781_040), url: url(531), language: "en", thumbnail: thumb(531)),
             ChapterShape(key: "522", title: "Eight", chapter: 8, volume: 2, date: date(1_712_781_040.123), url: url(522), language: "en", thumbnail: thumb(522)),
             ChapterShape(key: "521", title: "Seven", chapter: 7, volume: 2, date: date(1712_781_040.123), url: url(521), language: "en", thumbnail: thumb(521)),
             ChapterShape(key: "511", title: nil, chapter: nil, volume: 1, date: date(1_709_457_011.5), url: url(511), language: "ja", thumbnail: thumb(511))
@@ -329,6 +330,32 @@ struct HonbakoKavitaContractTests {
         #expect(kavita.server.lines == ["GET /kavita/api/Series/chapter?chapterId=501"])
         #expect(pageURLs(pages) == (0..<30).map { kavita.base + "api/Reader/image?chapterId=501&page=\($0)&apiKey=\(Self.apiKey)&extractPdf=true" })
         #expect(pages.allSatisfy { $0.note == nil })
+    }
+
+    @Test("A book of text is fetched as a file, once, and read here")
+    func textBook() async throws {
+        let about = #"{"id":531,"pages":9,"files":[{"id":9031,"bytes":800000,"format":3,"created":"2024-04-10T20:30:40"}]}"#
+        let kavita = makeKavita(handler: routes([
+            "GET /kavita/api/Series/chapter?chapterId=531": .json(about),
+            "GET /kavita/api/Download/chapter?chapterId=531": .init(status: 200, body: try SmallEPUB.data(saying: "It was late."))
+        ]))
+        defer { kavita.close(); URL.cachesDirectory.appending(path: "ServerBooks").child(named: kavita.key).erase() }
+        for _ in 1...2 {
+            let pages = try await kavita.source.loadPages(manga: .init(sourceKey: kavita.key, key: "12", title: ""), chapter: .init(key: "531"))
+            guard pages.count == 1, case let .written(words)? = pages.first?.leaf else { Issue.record("One page of text"); return }
+            #expect(words.contains("It was late."))
+        }
+        #expect(kavita.server.lines == ["chapter?chapterId=531", "Download"].map { $0 == "Download" ? "GET /kavita/api/Download/chapter?chapterId=531" : "GET /kavita/api/Series/" + $0 }
+            + ["GET /kavita/api/Series/chapter?chapterId=531"])
+        #expect(kavita.server.requests[1].header("Authorization") == "Bearer \(Self.token)")
+
+        kavita.server.replace(handler: routes([
+            "GET /kavita/api/Series/chapter?chapterId=531": .json(about.replacingOccurrences(of: "800000", with: "900000")),
+            "GET /kavita/api/Download/chapter?chapterId=531": .init(status: 400, body: Data("permission-denied".utf8))
+        ]))
+        #expect(await sourceError {
+            _ = try await kavita.source.loadPages(manga: .init(sourceKey: kavita.key, key: "12", title: ""), chapter: .init(key: "531"))
+        } == .message("server.noDownload"))
     }
 
     @Test("Image requests only ask for image/*; the API key in the URL authorises them")

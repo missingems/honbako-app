@@ -417,7 +417,7 @@ struct HonbakoKomgaContractTests {
         #expect(await failure() == .message("Books"))
     }
 
-    @Test("Chapters: POST books/list for the series (unpaged, numberSort desc); EPUBs that aren't DiViNa-compatible are dropped")
+    @Test("Chapters: POST books/list for the series (unpaged, numberSort desc); books of text are among them")
     func chapters() async throws {
         let komga = makeKomga(handler: routes(["POST /komga/api/v1/books/list": .fixture("komga-books")]))
         defer { komga.close() }
@@ -436,6 +436,10 @@ struct HonbakoKomgaContractTests {
                 thumbnail: base + "api/v1/books/0KBOOK0000003/thumbnail"
             ),
             ChapterShape(
+                key: "0KBOOKEPUB002", title: "Side Story Novel", chapter: nil, volume: 2.7, date: date(1_706_140_800),
+                url: base + "book/0KBOOKEPUB002", language: "en", thumbnail: base + "api/v1/books/0KBOOKEPUB002/thumbnail"
+            ),
+            ChapterShape(
                 key: "0KBOOK000002B", title: "Volume 2.5", chapter: nil, volume: 2.5, date: date(1_705_744_800),
                 url: base + "book/0KBOOK000002B", language: "en", thumbnail: base + "api/v1/books/0KBOOK000002B/thumbnail"
             ),
@@ -448,8 +452,8 @@ struct HonbakoKomgaContractTests {
 
         UserDefaults.standard.set(true, forKey: "\(komga.key).useChapters")
         let asChapters = try await komga.source.refreshBook(manga: manga, needsDetails: false, needsChapters: true)
-        #expect(asChapters.chapters?.map(\.chapterNumber) == [3, 2.5, 1])
-        #expect(asChapters.chapters?.map(\.volumeNumber) == [nil, nil, nil])
+        #expect(asChapters.chapters?.map(\.chapterNumber) == [3, 2.7, 2.5, 1])
+        #expect(asChapters.chapters?.map(\.volumeNumber) == [nil, nil, nil, nil])
     }
 
     @Test("Page list: GET books/<chapter key>/pages; JPEG, PNG, GIF and WebP are fetched as is, other types with ?convert=png")
@@ -463,6 +467,46 @@ struct HonbakoKomgaContractTests {
         #expect(pageURLs(pages) == [prefix + "1", prefix + "2", prefix + "3?convert=png", prefix + "4", prefix + "5?convert=png", prefix + "6"])
         #expect(pages.allSatisfy { $0.note == nil })
         if case .at(_, let context)? = pages.first?.leaf { #expect(context == nil) }
+    }
+
+    @Test("A book of text has no pages on the server: its file is fetched, once for each version, and read here")
+    func textBook() async throws {
+        let book = "/komga/api/v1/books/0KBOOKEPUB002"
+        func about(_ hash: String) -> ContractServer.Reply {
+            .json(#"{"id":"0KBOOKEPUB002","fileHash":"\#(hash)","media":{"mediaType":"application/epub+zip","mediaProfile":"EPUB","epubDivinaCompatible":false}}"#)
+        }
+        func table(_ hash: String, file: ContractServer.Reply) -> ContractServer.Handler {
+            routes(["GET \(book)/pages": .json("[]"), "GET \(book)": about(hash), "GET \(book)/file": file])
+        }
+        let novel = ContractServer.Reply(status: 200, body: try SmallEPUB.data(saying: "It was late."))
+        let komga = makeKomga(handler: table("one", file: novel))
+        defer { komga.close(); URL.cachesDirectory.appending(path: "ServerBooks").child(named: komga.key).erase() }
+        func words() async throws -> String? {
+            let pages = try await komga.source.loadPages(manga: .init(sourceKey: komga.key, key: "0KSERIES00001", title: ""), chapter: .init(key: "0KBOOKEPUB002"))
+            guard pages.count == 1, case let .written(words)? = pages.first?.leaf else { return nil }
+            return words
+        }
+        #expect(try await words()?.contains("It was late.") == true)
+        #expect(komga.server.lines == ["GET \(book)/pages", "GET \(book)", "GET \(book)/file"])
+        #expect(komga.server.requests.last?.header("Authorization") == basicAuth(Self.user, Self.password))
+        #expect(try await words()?.contains("It was late.") == true)
+        #expect(komga.server.lines.filter { $0.hasSuffix("/file") }.count == 1, "It is here already")
+
+        komga.server.replace(handler: table("two", file: .init(status: 200, body: try SmallEPUB.data(saying: "It was early."))))
+        #expect(try await words()?.contains("It was early.") == true, "Another file on the server")
+        komga.server.replace(handler: table("three", file: .json("{}", status: 403)))
+        #expect(await sourceError { _ = try await words() } == .message("server.noDownload"))
+        let kept = ServerBook(source: komga.key, chapter: "0KBOOKEPUB002")
+        #expect(kept.file != nil, "What was fetched before isn't lost to a refusal")
+    }
+
+    @Test("A book of pictures without pages stays an empty one")
+    func emptyBook() async throws {
+        let book = "/komga/api/v1/books/0KBOOK0000003"
+        let komga = makeKomga(handler: routes(["GET \(book)/pages": .json("[]"), "GET \(book)": .json(#"{"id":"0KBOOK0000003","media":{"mediaProfile":"DIVINA"}}"#)]))
+        defer { komga.close() }
+        let pages = try await komga.source.loadPages(manga: .init(sourceKey: komga.key, key: "0KSERIES00001", title: ""), chapter: .init(key: "0KBOOK0000003"))
+        #expect(pages.isEmpty)
     }
 
     @Test("Image requests carry the Basic credentials and Accept: image/*")

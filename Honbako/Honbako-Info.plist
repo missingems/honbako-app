@@ -37,6 +37,19 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>vnd.comicbook-zip</string>
+				<string>public.cbz-archive</string>
+				<string>cx.c3.cbz-archive</string>
+				<string>com.yacreader.yacreader.cbz</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>ZIP Archive</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.zip-archive</string>
 			</array>
 		</dict>
 		<dict>

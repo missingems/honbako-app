@@ -8,6 +8,8 @@ struct KavitaServer: Sendable {
 
     var pictureKey: String { account[.apiKey] ?? "" }
 
+    func request(_ call: ServerCall, to address: URL) throws -> URLRequest { try call.request(to: address, as: pass) }
+
     func ask<Answer>(_ call: ServerCall, _ read: (JSON, URL) throws -> Answer) async throws -> Answer {
         let main = try account.address()
         guard let used = pass else { throw SourceError.message("error.notSignedIn") }

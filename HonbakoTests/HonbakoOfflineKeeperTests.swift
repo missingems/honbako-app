@@ -77,6 +77,25 @@ private final class OfflineRig: Sendable {
 }
 
 @Suite struct HonbakoOfflineKeeperTests {
+    @Test("A book of text from a server is kept as the file it came as, and leaves as one")
+    func keepsABookOfText() async throws {
+        let rig = OfflineRig(), keeper = rig.keeper(), source = "server-\(UUID().uuidString)"
+        let folder = URL.cachesDirectory.appending(path: "ServerBooks").child(named: source)
+        defer { folder.erase() }
+        folder.child(named: "novel").makeFolder()
+        try SmallEPUB.data(saying: "It was late.").write(to: folder.child(named: "novel").appendingPathComponent("a.epub"))
+        await rig.site.answer("novel", with: [.init(.written("It was late."))])
+        let id = rig.id("novel", from: source)
+        await keeper.keep([.init(key: "novel")], of: rig.book(from: source))
+        try await rig.until("The book is kept") { rig.states("novel").last == .kept }
+        #expect(rig.shelf.has(id) && rig.shelf.book(of: id).exists && !rig.shelf.place(of: id).isDirectory)
+        #expect(rig.shelf.names(in: rig.shelf.place(of: id.mangaIdentifier)) == ["novel"])
+        guard case let .written(words)? = rig.shelf.pages(of: id).first?.leaf else { Issue.record("A page of text"); return }
+        #expect(words.contains("It was late."))
+        rig.shelf.take([id])
+        #expect(!rig.shelf.has(id))
+    }
+
     @Test("A chapter asked for ends on the shelf with its pages in order, told about from waiting to kept", arguments: [false, true])
     func keepsAChapter(archives: Bool) async throws {
         let rig = OfflineRig(), keeper = rig.keeper(archives: archives)

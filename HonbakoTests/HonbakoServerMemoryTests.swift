@@ -148,6 +148,33 @@ struct HonbakoServerMemoryTests {
         ])
     }
 
+    @Test("Text has other pages here than on a server, so only the end of it is taken from there")
+    func textPlaces() async throws {
+        func book(_ id: String, done: Bool) -> String {
+            #"{"id":"\#(id)","media":{"mediaProfile":"EPUB","epubDivinaCompatible":false},"readProgress":{"page":7,"completed":\#(done)}}"#
+        }
+        let komga = Rig(.komga) { _ in .json(#"{"content":[\#(book("A", done: false)),\#(book("B", done: true))]}"#) }
+        #expect(try await komga.memory("0KSERIES00001").places() == ["B": .init(page: 0, isFinished: true, at: .distantPast)])
+
+        func chapter(_ id: Int, read: Int) -> String { #"{"id":\#(id),"pages":9,"pagesRead":\#(read),"files":[{"format":3}]}"# }
+        let kavita = Rig(.kavita) { _ in .json(#"[{"id":1,"chapters":[\#(chapter(1, read: 4)),\#(chapter(2, read: 9))]}]"#) }
+        #expect(try await kavita.memory("12").places() == ["2": .init(page: 0, isFinished: true, at: .distantPast)])
+    }
+
+    @Test("Kavita: of a book of text only its end and its beginning are told")
+    func kavitaKeepsText() async throws {
+        let about = "GET api/reader/chapter-info?chapterId=531", tell = "POST api/reader/progress"
+        let info = ContractServer.Reply.json(#"{"volumeId":53,"seriesFormat":3,"libraryId":2,"pages":9}"#)
+        let rig = Rig(.kavita, Self.table([about: info, tell: .empty()])), memory = try rig.memory("12")
+        try await memory.keep(.init(page: 120, isFinished: false), in: "531")
+        #expect(rig.asked() == [about])
+        for (place, page) in [(ReadingPlace.finished, 9), (.notBegun, -1)] {
+            try await memory.keep(place, in: "531")
+            #expect(jsonEqual(rig.lastBody, parseJSON(#"{"libraryId":2,"seriesId":12,"volumeId":53,"chapterId":531,"pageNum":\#(page)}"#)))
+            #expect(rig.asked() == [about, tell])
+        }
+    }
+
     @Test("Komga: without a login or an address nothing is asked")
     func komgaNeedsALogin() async throws {
         let rig = Rig(.komga, signedIn: false) { _ in .fixture("komga-read-progress-tachiyomi") }

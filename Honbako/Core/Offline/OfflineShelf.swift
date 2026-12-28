@@ -22,7 +22,11 @@ struct OfflineShelf: Sendable {
 
     func archive(of chapter: ChapterIdentifier) -> URL { place(of: chapter).appendingPathExtension("cbz") }
 
-    func has(_ chapter: ChapterIdentifier) -> Bool { place(of: chapter).isDirectory || archive(of: chapter).exists }
+    func book(of chapter: ChapterIdentifier) -> URL { place(of: chapter).appendingPathExtension("epub") }
+
+    func has(_ chapter: ChapterIdentifier) -> Bool {
+        place(of: chapter).isDirectory || archive(of: chapter).exists || book(of: chapter).exists
+    }
 
     func names(in bookFolder: URL) -> Set<String> {
         let kinds: Set<URLResourceKey> = [.isDirectoryKey, .isRegularFileKey]
@@ -32,7 +36,7 @@ struct OfflineShelf: Sendable {
                   let kind = try? entry.resourceValues(forKeys: kinds) else { return }
             if kind.isDirectory == true {
                 names.insert(entry.lastPathComponent)
-            } else if kind.isRegularFile == true, entry.pathExtension == "cbz" {
+            } else if kind.isRegularFile == true, ["cbz", "epub"].contains(entry.pathExtension) {
                 names.insert(entry.deletingPathExtension().lastPathComponent)
             }
         }
@@ -41,8 +45,7 @@ struct OfflineShelf: Sendable {
     @concurrent func names(of book: MangaIdentifier) async -> Set<String> { names(in: place(of: book)) }
 
     func pages(of chapter: ChapterIdentifier) -> [HonbakoKit.Page] {
-        let archive = archive(of: chapter)
-        if archive.exists { return BookFile.pages(of: archive) }
+        for file in [archive(of: chapter), book(of: chapter)] where file.exists { return BookFile.pages(of: file) }
         let files = place(of: chapter).files.filter { !$0.isDirectory }.sorted {
             $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending
         }
@@ -65,7 +68,8 @@ struct OfflineShelf: Sendable {
 
     func put(_ saved: URL, as chapter: ChapterIdentifier) throws {
         place(of: chapter.mangaIdentifier).makeFolder()
-        try FileManager.default.moveItem(at: saved, to: saved.isDirectory ? place(of: chapter) : archive(of: chapter))
+        let place = saved.isDirectory ? place(of: chapter) : LocalEPUB.isEPUB(saved) ? book(of: chapter) : archive(of: chapter)
+        try FileManager.default.moveItem(at: saved, to: place)
     }
 
     func take(_ chapters: [ChapterIdentifier], awaited: Set<MangaIdentifier> = []) {
@@ -73,6 +77,7 @@ struct OfflineShelf: Sendable {
         for chapter in chapters where has(chapter) {
             place(of: chapter).erase()
             archive(of: chapter).erase()
+            book(of: chapter).erase()
             touched.insert(chapter.mangaIdentifier)
         }
         for book in touched.subtracting(awaited) where names(in: place(of: book)).isEmpty { take(book) }

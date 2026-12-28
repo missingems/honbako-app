@@ -41,10 +41,12 @@ struct KomgaSeries {
 struct KomgaBook {
     let said: JSON, server: URL
 
-    var isReadable: Bool {
+    var isText: Bool {
         let isEPUB = said.media.mediaProfile == "EPUB" || said.media.mediaType == "application/epub+zip"
-        return !isEPUB || said.media.epubDivinaCompatible == true
+        return isEPUB && said.media.epubDivinaCompatible != true
     }
+
+    var version: String { [said.fileHash.text, said.fileLastModified.text, said.sizeBytes.int.map(String.init)].compactMap(\.self).joined(separator: "|") }
 
     func chapter(countingChapters: Bool) throws -> HonbakoKit.Chapter {
         let id = try said.needs(\.id.text), about = said.metadata, number = try about.needs(\.numberSort.float)
@@ -58,7 +60,9 @@ struct KomgaBook {
 
     var place: ReadingPlace? {
         guard let page = said.readProgress.page.int else { return nil }
-        return ReadingPlace(page: page, isFinished: said.readProgress.completed == true, at: ServerTime.read(said.readProgress.lastModified.text))
+        let isFinished = said.readProgress.completed == true
+        if isText && !isFinished { return nil }
+        return ReadingPlace(page: isText ? 0 : page, isFinished: isFinished, at: ServerTime.read(said.readProgress.lastModified.text))
     }
 }
 

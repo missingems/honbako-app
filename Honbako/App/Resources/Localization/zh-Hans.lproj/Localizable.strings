@@ -1223,3 +1223,5 @@
 "Edit" = "编辑";
 "Remove %lld Books from Library?" = "从书架移除 %lld 本书？";
 "Their downloads and imported files will be deleted from this device too." = "它们的下载内容和导入的文件也会从这台设备上删除。";
+"import.failed.rar" = "这本漫画实际上是 RAR 文件（CBR），Honbako 无法打开。请将其另存为 CBZ 后再添加。";
+"server.noDownload" = "您在此服务器上的账户无权下载文件，而阅读文字书需要此权限。请在服务器设置中允许下载。";

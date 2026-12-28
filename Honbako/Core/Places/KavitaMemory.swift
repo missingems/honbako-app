@@ -11,6 +11,10 @@ struct KavitaMemory: ServerMemory {
         try await chapters().reduce(into: [:]) { places, chapter in
             guard let id = chapter.id.int, let read = chapter.pagesRead.int, read > 0 else { return }
             let pages = chapter.pages.int
+            if KavitaAnswers.isBook(chapter) {
+                if read == pages { places[String(id)] = .init(page: 0, isFinished: true, at: ServerTime.read(chapter.lastReadingProgressUtc.text)) }
+                return
+            }
             places[String(id)] = ReadingPlace(page: read == pages ? read : read + 1, isFinished: read == pages,
                                               at: ServerTime.read(chapter.lastReadingProgressUtc.text))
         }
@@ -24,11 +28,13 @@ struct KavitaMemory: ServerMemory {
 
     func keep(_ place: ReadingPlace, in chapter: String) async throws {
         guard let seriesID = Int(series.id), let chapterID = Int(chapter) else { throw ServerMemoryError.badID }
-        let told: JSON = try await server.ask(ServerCall("api/reader/chapter-info", ["chapterId": chapter])) { about, _ in
+        let told: JSON? = try await server.ask(ServerCall("api/reader/chapter-info", ["chapterId": chapter])) { about, _ in
             let pages = try about.needs(\.pages.int)
+            if about.seriesFormat == 3, !place.isFinished, place.page > 0 { return nil }
             return try ["libraryId": .int(about.needs(\.libraryId.int)), "seriesId": .int(seriesID), "volumeId": .int(about.needs(\.volumeId.int)),
                         "chapterId": .int(chapterID), "pageNum": .int(place.isFinished ? pages : place.page - 1)]
         }
+        guard let told else { return }
         try await server.ask(ServerCall(.post, "api/reader/progress", telling: told)) { _, _ in }
     }
 

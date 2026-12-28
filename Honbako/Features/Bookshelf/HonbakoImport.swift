@@ -140,7 +140,7 @@ private struct HonbakoFileImport: ViewModifier {
         Task { @MainActor in
             defer { isPreparing = false }
             guard let info = await PickedFile.look(at: url) else {
-                failure = NSLocalizedString("import.failed.message")
+                failure = PickedFile.refusal(of: url)
                 return
             }
             file = info
