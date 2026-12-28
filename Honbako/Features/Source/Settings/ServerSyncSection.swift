@@ -22,24 +22,25 @@ struct ServerSyncSection: View {
             .accessibilityIdentifier("Honbako.Server.Sync")
             .task { hasBooks = await ServerPlaces.hasBooks(from: server) }
             if !isOff, hasBooks {
-                if let last = status.lastAnswer[server] {
-                    LabeledContent("Last Synced") {
-                        Text(last, format: .dateTime.month().day().hour().minute()).honbakoPaperInk()
-                    }
-                }
                 Button(action: sync) {
                     HStack {
-                        Text("Sync Now")
+                        Text(isBusy ? "Syncing…" : "Sync Now")
                         Spacer()
-                        if isBusy { ProgressView() }
+                        if isBusy {
+                            ProgressView()
+                        } else if let last = status.lastAnswer[server] {
+                            Text("Synced \(HonbakoServerPageView.time(last))").foregroundStyle(HonbakoPaperInk.secondary)
+                        }
                     }
                 }
                 .disabled(isBusy)
                 .accessibilityIdentifier("Honbako.Server.SyncNow")
             }
+        } header: {
+            Text("Reading Progress")
         } footer: {
             if !isOff, let problem = status.problems[server] {
-                Label(problem, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
+                Text(problem).honbakoPaperInk()
             } else if !hasBooks {
                 Text("Add books from this server to your library to sync them.").honbakoPaperInk()
             } else {

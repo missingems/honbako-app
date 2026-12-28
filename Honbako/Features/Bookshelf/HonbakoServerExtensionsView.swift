@@ -52,6 +52,7 @@ struct HonbakoServerExtensionsView: View {
                     if !installed.isEmpty {
                         Section {
                             ForEach(installed) { row($0) }
+                                .onDelete { $0.map { installed[$0] }.forEach { change(.uninstall, $0) } }
                         } header: { Text("Installed") }
                         footer: { Text("Installed extensions appear as sources in Search.") }
                     }
@@ -64,6 +65,7 @@ struct HonbakoServerExtensionsView: View {
         }
         .honbakoPaperListBackground()
         .searchable(text: $query, prompt: "Find an extension")
+        .toolbar { if extensions.contains(where: \.isInstalled) { ToolbarItem(placement: .topBarTrailing) { EditButton() } } }
         .honbakoPageTitle(Text(verbatim: title))
         .refreshable { await reload() }
         .task { await reload() }

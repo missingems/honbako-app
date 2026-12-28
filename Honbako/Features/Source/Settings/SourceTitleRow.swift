@@ -5,6 +5,7 @@ struct SourceTitleRow: View {
     let source: HonbakoKit.Source
 
     private var details: String {
+        if OwnServer(source: source.key) != nil, !SourceKey.isExtension(source.key) { return ServerAccount(key: source.key).host }
         let language = SourceLanguage.displayName(for: SourceLanguage.codeShown(for: source.languages))
         return "v\(source.version) · \(language)"
     }

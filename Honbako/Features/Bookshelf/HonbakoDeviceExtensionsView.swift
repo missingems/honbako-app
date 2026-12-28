@@ -149,6 +149,7 @@ struct HonbakoDeviceExtensionsSections: View {
         if !installed.isEmpty {
             Section {
                 ForEach(installed) { row($0) }
+                    .onDelete { $0.map { installed[$0].id }.forEach(extensions.uninstall) }
             } header: { Text("Installed") }
             footer: { Text("Installed extensions run on this device and appear as sources in Search.") }
         }

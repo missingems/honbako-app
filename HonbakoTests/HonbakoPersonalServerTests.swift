@@ -1,5 +1,6 @@
 @testable import Honbako
 import Foundation
+import HonbakoKit
 import Testing
 
 struct HonbakoPersonalServerTests {
@@ -29,7 +30,56 @@ struct HonbakoPersonalServerTests {
 
     @Test("A second server of a kind gets a number") @MainActor
     func names() {
-        #expect(HonbakoPersonalServerView.name(for: "Komga", besides: []) == "Komga")
-        #expect(HonbakoPersonalServerView.name(for: "Komga", besides: ["Komga", "Komga 2"]) == "Komga 3")
+        #expect(HonbakoServerForm.name(for: "Komga", besides: []) == "Komga")
+        #expect(HonbakoServerForm.name(for: "Komga", besides: ["Komga", "Komga 2"]) == "Komga 3")
+    }
+
+    @Test("A refused sign-in is told apart from a server that doesn't answer")
+    func states() {
+        #expect(HonbakoServerState(SourceError.message("error.notSignedIn")) == .signedOut)
+        #expect(HonbakoServerState(SourceError.message("Forbidden")) == .signedOut)
+        #expect(HonbakoServerState(SourceError.unreachable) == .silent)
+        #expect(HonbakoServerState(SourceError.message("Not Found")) == .silent)
+        #expect(HonbakoServerState(URLError(.timedOut)) == .silent)
+        #expect(HonbakoServerState.connected.problem == nil && HonbakoServerState.checking.problem == nil)
+        #expect(HonbakoServerState.silent.problem != nil && HonbakoServerState.signedOut.problem != nil)
+    }
+
+    @Test("A server is named by its address without the scheme", arguments: [
+        ("http://192.168.1.20:25600", "192.168.1.20:25600"), ("https://books.example.com/", "books.example.com"),
+        ("https://example.com/komga", "example.com/komga"), ("nas", "nas"),
+    ])
+    func host(typed: String, shown: String) {
+        let account = ServerAccount(key: "komga.host-test")
+        defer { UserDefaults.standard.removeObject(forKey: account.key + ".server") }
+        UserDefaults.standard.set(typed, forKey: account.key + ".server")
+        #expect(account.host == shown)
+    }
+
+    @Test("A server that was removed leaves no problem behind") @MainActor
+    func forgotten() {
+        let status = ServerSyncStatus.shared, key = "komga.forgotten-test"
+        defer { UserDefaults.standard.removeObject(forKey: key + ".server") }
+        UserDefaults.standard.set("http://nas:1", forKey: key + ".server")
+        status.failed(key, URLError(.timedOut))
+        #expect(status.problems[key] != nil)
+        status.forget(key)
+        #expect(status.problems[key] == nil && status.lastAnswer[key] == nil)
+        UserDefaults.standard.removeObject(forKey: key + ".server")
+        status.failed(key, URLError(.timedOut))
+        #expect(status.problems[key] == nil)
+    }
+
+    @Test("A server's page lists what is being read from it, the latest first") @MainActor
+    func reading() {
+        func book(_ name: String, from source: String = "komga.home", read: TimeInterval?, finished: Bool = false) -> HonbakoBook {
+            .init(manga: .init(sourceKey: source, key: name, title: name), isInLibrary: true,
+                  lastRead: read.map(Date.init(timeIntervalSince1970:)), finishedReadingAt: finished ? Date() : nil)
+        }
+        let library = [book("a", read: 10), book("b", read: 30), book("c", read: nil), book("d", read: 40, finished: true),
+                       book("e", from: "komga.other", read: 50), book("f", read: 20), book("g", read: 5), book("h", read: 4)]
+        #expect(HonbakoServerBooksSection.reading(library, on: "komga.home").map(\.title) == ["b", "f", "a", "g"])
+        let brought = [book("x", from: "suwayomi.home.src.12", read: 1)]
+        #expect(HonbakoServerBooksSection.reading(brought, on: "suwayomi.home").map(\.title) == ["x"])
     }
 }

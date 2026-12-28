@@ -48,7 +48,7 @@ struct HonbakoOpeningRecord: Sendable {
     private static func latestHistory(of id: MangaIdentifier, context: NSManagedObjectContext) throws -> HonbakoReaderHistorySnapshot? {
         let request = BookmarkRow.everyRow()
         request.predicate = .of(id)
-        request.sortDescriptors = [NSSortDescriptor(key: "dateRead", ascending: false)]
+        request.sortDescriptors = BookmarkRow.newestFirst
         request.fetchLimit = 1
         return try context.fetch(request).first.map(HonbakoReaderHistorySnapshot.init)
     }

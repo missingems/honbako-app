@@ -671,15 +671,19 @@ final class HonbakoLibraryStore: ObservableObject {
         Task { await HonbakoChapterAlerts.shared.didAddToLibrary(book.id) }
     }
 
-    func remove(book: HonbakoBook) async {
-        guard mutatingBooks.insert(book.id).inserted else { return }
-        defer { mutatingBooks.remove(book.id) }
+    func remove(book: HonbakoBook) async { await remove(books: [book]) }
+
+    func remove(books: [HonbakoBook]) async {
+        let books = books.filter { mutatingBooks.insert($0.id).inserted }
+        guard !books.isEmpty else { return }
+        defer { mutatingBooks.subtract(books.map(\.id)) }
         beginLoading()
         defer { endLoading() }
         _ = await LibraryDatabase.ready()
-        if book.id.sourceKey == FilesSource.key { await OwnFiles.discard(book.id.mangaKey) }
-        else { await Shelf.remove([book.id]) }
-        HonbakoLastSpreadStore.shared.forget(HonbakoLastSpreadStore.key(for: book.manga))
+        for book in books where book.id.sourceKey == FilesSource.key { await OwnFiles.discard(book.id.mangaKey) }
+        let others = books.map(\.id).filter { $0.sourceKey != FilesSource.key }
+        if !others.isEmpty { await Shelf.remove(others) }
+        for book in books { HonbakoLastSpreadStore.shared.forget(HonbakoLastSpreadStore.key(for: book.manga)) }
         await refresh()
     }
 

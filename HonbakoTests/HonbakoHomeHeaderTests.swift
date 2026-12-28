@@ -27,4 +27,26 @@ import Testing
         header.moved(.shelf, isScrolled: false)
         #expect(heard.value)
     }
+
+    @Test("The title folds away with the first of a scroll, and is let be after that")
+    func folds() {
+        final class Heard: @unchecked Sendable { var value = false }
+        let header = HonbakoHomeHeader(), heard = Heard()
+        header.fold(.shelf, by: 20)
+        #expect(header.folded == [.shelf: 20])
+        header.fold(.shelf, by: 400)
+        #expect(header.folded == [.shelf: HonbakoHomeHeader.titleHeight])
+        withObservationTracking { _ = header.folded } onChange: { heard.value = true }
+        header.fold(.shelf, by: 900)
+        header.fold(.source("a"), by: -30)
+        #expect(!heard.value, "Pulled down, it stays where it is")
+        header.fold(.shelf, by: 0)
+        #expect(heard.value && header.folded[.shelf] == 0)
+    }
+
+    @Test("Let go halfway, the title is there or gone", arguments: [(-20, -20), (0, 0), (10, 0), (30, 48), (48, 48), (300, 300)])
+    func settles(near scroll: Int, at rest: Int) {
+        #expect(HonbakoTitleSettling.rest(near: CGFloat(scroll), height: 48) == CGFloat(rest))
+        #expect(HonbakoTitleSettling.rest(near: CGFloat(scroll), height: 0) == CGFloat(scroll))
+    }
 }

@@ -110,7 +110,7 @@ final class HonbakoWidgetPublisher {
                                      proExpiry: Date?) throws -> (HonbakoWidgetSnapshot, [HonbakoBook]) {
         let historyRequest = BookmarkRow.everyRow()
         historyRequest.predicate = NSPredicate(format: "chapter.manga.libraryObject != nil AND dateRead > %@", Date.distantPast as NSDate)
-        historyRequest.sortDescriptors = [NSSortDescriptor(key: "dateRead", ascending: false)]
+        historyRequest.sortDescriptors = BookmarkRow.newestFirst
         historyRequest.fetchLimit = 1
         let history = try context.fetch(historyRequest).first
         var coverBooks: [HonbakoBook] = []

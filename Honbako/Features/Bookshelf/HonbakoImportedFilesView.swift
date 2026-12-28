@@ -13,6 +13,7 @@ struct HonbakoImportedFilesView: View {
                             .honbakoOffersDeletion { deleting = .init(book: book) }
                             .accessibilityIdentifier("Honbako.ImportedFiles.\(book.id)")
                     }
+                    .onDelete { deleting = $0.first.map { .init(book: books[$0]) } }
                 } footer: {
                     Text("\(books.reduce(0) { $0 + $1.size }.formatted(.byteCount(style: .file))) in total")
                 }
@@ -26,6 +27,7 @@ struct HonbakoImportedFilesView: View {
         }
         .honbakoPaperListBackground()
         .honbakoPageTitle(Text("Imported Files"))
+        .toolbar { if books?.isEmpty == false { ToolbarItem(placement: .topBarTrailing) { EditButton() } } }
         .honbakoAsksToDelete($deleting)
         .task { await reload() }
         .onReceive(NotificationCenter.default.publisher(for: .shelfChanged)) { _ in Task { await reload() } }
@@ -80,12 +82,14 @@ private struct HonbakoImportedBookView: View {
                         .accessibilityElement(children: .combine)
                         .honbakoOffersDeletion { deleting = .init(book: book, file: file) }
                     }
+                    .onDelete { deleting = $0.first.map { .init(book: book, file: book.files[$0]) } }
                 }
                 .honbakoPaperRows()
             }
         }
         .honbakoPaperListBackground()
         .honbakoPageTitle(Text(verbatim: book?.title ?? ""))
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { EditButton() } }
         .honbakoAsksToDelete($deleting)
         .onChange(of: book == nil) { _, isGone in if isGone { dismiss() } }
     }

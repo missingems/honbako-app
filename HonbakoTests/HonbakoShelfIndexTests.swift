@@ -225,7 +225,7 @@ struct HonbakoShelfIndexTests {
 
     private func everyRow(_ context: NSManagedObjectContext, manager: LibraryDatabase) throws -> HonbakoLibrarySnapshot {
         var newest: [MangaIdentifier: BookmarkRow] = [:]
-        for entry in context.all(BookmarkRow.self, by: "-dateRead", "-self")
+        for entry in context.all(BookmarkRow.self, by: "-dateRead", "completed", "-chapter.volume", "-chapter.chapter", "-self")
             where newest[entry.identifier.mangaIdentifier] == nil {
             newest[entry.identifier.mangaIdentifier] = entry
         }

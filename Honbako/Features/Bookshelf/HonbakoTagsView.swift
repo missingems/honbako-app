@@ -20,6 +20,7 @@ struct HonbakoTagsView: View {
                                 .onMove { source, destination in
                                     Task { await store.moveTags(fromOffsets: source, toOffset: destination) }
                                 }
+                                .onDelete { pendingDeletion = $0.first.map { store.userTags[$0] } }
                         } footer: {
                             Group {
                                 if bookID == nil {

@@ -75,8 +75,10 @@ struct HonbakoSearchSourcesView: View {
                                 Button("Uninstall", systemImage: "trash", role: .destructive) { uninstalling = source }
                             }
                         }
+                        .deleteDisabled(!canUninstall(source))
                         .accessibilityIdentifier("Honbako.Settings.Source.\(source.key)")
                     }
+                    .onDelete { uninstalling = $0.first.map { sources[$0] } }
                 } footer: { Text("Search looks only in the sources turned on here.") }
 
                 Section {
@@ -97,6 +99,7 @@ struct HonbakoSearchSourcesView: View {
         }
         .honbakoPaperListBackground()
         .honbakoPageTitle(Text("Search Sources"))
+        .toolbar { if sources.contains(where: canUninstall) { ToolbarItem(placement: .topBarTrailing) { EditButton() } } }
         .honbakoFileImport(isRequested: $importsFile, isPreparing: $preparingLocalImport)
         .task { await reload() }
         .onReceive(NotificationCenter.default.publisher(for: .sourceArrived)) { _ in Task { await reload() } }

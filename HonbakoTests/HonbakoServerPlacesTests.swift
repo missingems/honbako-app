@@ -86,12 +86,13 @@ struct HonbakoServerPlacesTests {
         }
     }
 
-    @Test("A server that doesn't answer is tried once a round, and its places wait for it however long it is off")
-    func waitsForASilentServer() async throws {
+    @Test("A server that doesn't answer, or wants a new sign-in, is tried once a round, and its places wait for it however long that takes",
+          arguments: [SourceError.unreachable, .message("error.notSignedIn")])
+    func waitsForASilentServer(failure: SourceError) async throws {
         let series = MangaIdentifier(sourceKey: "s", mangaKey: "m"), other = MangaIdentifier(sourceKey: "s", mangaKey: "n")
         let waitingForOff = note(3, of: series, link: "komga.off|1") + "," + note(4, of: other, link: "komga.off|2")
         try await withDefaults(waitingForOff + "," + note(5, of: series, link: "komga.on|1")) { defaults in
-            let off = Shelf(failing: [3, 4], as: SourceError.unreachable), on = Shelf(failing: [])
+            let off = Shelf(failing: [3, 4], as: failure), on = Shelf(failing: [])
             let places = ServerPlaces(defaults: defaults) { _, link in link.hasPrefix("komga.on") ? on : off }
             for round in 1...5 {
                 await places.send()

@@ -76,9 +76,9 @@ private struct HonbakoImporting: ViewModifier {
                 NavigationStack {
                     Group {
                         #if HONBAKO_EXTERNAL_SOURCES
-                        if place == .extensions { HonbakoExtensionsView() } else { HonbakoPersonalServerView() }
+                        if place == .extensions { HonbakoExtensionsView() } else { HonbakoPersonalServerView(closesWhenAdded: true) }
                         #else
-                        HonbakoPersonalServerView()
+                        HonbakoPersonalServerView(closesWhenAdded: true)
                         #endif
                     }
                     .toolbar { ToolbarItem(placement: .cancellationAction) { SheetCloseButton { self.place = nil } } }

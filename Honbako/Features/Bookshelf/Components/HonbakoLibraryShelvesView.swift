@@ -9,18 +9,19 @@ struct HonbakoLibraryShelvesView: View {
     var tileAppeared: ((HonbakoBook, HonbakoBookSourceAnchor) -> Void)?
     var setRead: ((HonbakoBook, Bool) -> Void)?
     var remove: ((HonbakoBook) -> Void)?
+    var editing: HonbakoShelfEditing?
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: HonbakoVolumeGridLayout.rowSpacing) {
             if !shelves.reading.isEmpty {
                 HonbakoLibrarySectionView(books: shelves.reading,
                     openingBookID: openingBookID, openBook: openBook,
-                    tileAppeared: tileAppeared, setRead: setRead, remove: remove)
+                    tileAppeared: tileAppeared, setRead: setRead, remove: remove, editing: editing)
             }
             if !hideFinished, !shelves.finished.isEmpty {
                 HonbakoLibrarySectionView(books: shelves.finished,
                     openingBookID: openingBookID, openBook: openBook,
-                    tileAppeared: tileAppeared, setRead: setRead, remove: remove)
+                    tileAppeared: tileAppeared, setRead: setRead, remove: remove, editing: editing)
             }
         }
     }

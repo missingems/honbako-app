@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import http.server, io, json, random, sys, threading, time, urllib.parse
+import base64, http.server, io, json, os, random, sys, threading, time, urllib.parse
 from PIL import Image, ImageDraw, ImageFont
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8788
@@ -7,8 +7,7 @@ DELAY = int(sys.argv[2]) / 1000 if len(sys.argv) > 2 else 0.15
 LOG = open(sys.argv[3], "a", buffering=1) if len(sys.argv) > 3 else sys.stderr
 SERIES, PAGES, PER_LIST = 240, 24, 40
 FONT = "/System/Library/Fonts/Helvetica.ttc"
-made, lock = {}, threading.Lock()
-
+made, lock, places = {}, threading.Lock(), {}
 
 def picture(kind, number, size, label):
     with lock:
@@ -29,28 +28,25 @@ def picture(kind, number, size, label):
         made[kind, number] = data.getvalue()
     return data.getvalue()
 
-
 def series(n):
     return {"id": f"s{n}", "name": f"Pretend Book {n}", "booksCount": 40, "libraryId": "one",
             "metadata": {"status": "ONGOING", "title": f"Pretend Book {n}", "summary": "Drawn for testing.",
                          "readingDirection": "RIGHT_TO_LEFT", "genres": ["Test"], "tags": []},
             "booksMetadata": {"authors": [{"name": "Nobody", "role": "writer"}], "tags": [], "summary": ""}}
 
-
 def book(s, n):
-    return {"id": f"{s}-b{n}", "seriesId": s, "seriesTitle": s, "name": f"Chapter {n}", "created": "2026-01-01T00:00:00Z",
+    return {"id": f"{s}-b{n}", "seriesId": s, "readProgress": places.get(f"{s}-b{n}"), "seriesTitle": s, "name": f"Chapter {n}", "created": "2026-01-01T00:00:00Z",
             "media": {"mediaType": "application/zip", "mediaProfile": "DIVINA", "pagesCount": PAGES},
             "metadata": {"title": f"Chapter {n}", "number": str(n), "numberSort": n, "releaseDate": "2026-01-01", "authors": [], "tags": []}}
-
 
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, *_): pass
 
-    def answer(self, body, kind="application/json"):
+    def answer(self, body, kind="application/json", status=200):
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
-        self.send_response(200)
+        self.send_response(status)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
@@ -64,6 +60,23 @@ class Handler(http.server.BaseHTTPRequestHandler):
         parts = url.path.strip("/").split("/")[2:]
         LOG.write(f"{time.time():.3f} {self.command} {url.path}{'?' + url.query if url.query else ''}\n")
         time.sleep(DELAY)
+        user = base64.b64decode((self.headers.get("Authorization") or "").removeprefix("Basic ")).decode().split(":")[0]
+        if parts == ["users", "me"] and not user or user != os.environ.get("EMAIL", user):
+            return self.answer({"error": "Unauthorized", "status": 401}, status=401)
+        if parts == ["users", "me"]:
+            return self.answer({"id": "one", "email": user})
+        if parts[-1:] == ["read-progress"]:
+            if self.command == "DELETE":
+                places.pop(parts[1], None)
+            else:
+                done = body.get("completed", False)
+                places[parts[1]] = {"page": body.get("page", PAGES), "completed": done,
+                                    "lastModified": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            return self.answer(b"", status=204)
+        if parts[-1:] == ["tachiyomi"]:
+            return self.answer({"lastReadContinuousNumberSort": 0, "maxNumberSort": 40, "booksCount": 40})
+        if parts[0] == "series" and parts[-1] == "books":
+            return self.answer({"content": [book(parts[1], n) for n in range(1, 41)], "totalPages": 1})
         if parts[-1:] == ["thumbnail"]:
             n = int(parts[1].split("-")[0][1:])
             return self.answer(picture("cover", n, (1000, 1500), str(n)), "image/jpeg")
@@ -79,18 +92,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if parts[0] == "books" and parts[2] == "pages":
             n = int(parts[3])
             return self.answer(picture("page", n, (1600, 2400), f"page {n}"), "image/jpeg")
+        if parts[0] == "books" and len(parts) == 2 and "-b" in parts[1]:
+            s, n = parts[1].split("-b")
+            return self.answer(book(s, int(n)))
         if parts[0] == "series" and len(parts) == 2 and parts[1].startswith("s") and parts[1][1:].isdigit():
             return self.answer(series(int(parts[1][1:])))
         if parts[0] == "libraries":
             return self.answer([{"id": "one", "name": "Everything"}])
         self.answer([])
 
-    do_GET = do_POST = handle_one
-
+    do_GET = do_POST = do_PATCH = do_PUT = do_DELETE = handle_one
 
 class Server(http.server.ThreadingHTTPServer):
     daemon_threads = True
     request_queue_size = 64
-
 
 Server(("127.0.0.1", PORT), Handler).serve_forever()

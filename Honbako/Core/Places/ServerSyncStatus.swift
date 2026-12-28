@@ -13,9 +13,16 @@ final class ServerSyncStatus: ObservableObject {
         problems[server] = nil
     }
 
+    func forget(_ server: String) {
+        lastAnswer[server] = nil
+        problems[server] = nil
+    }
+
     func failed(_ server: String, _ error: any Error) {
+        guard !ServerAccount(key: server).typedAddress.isEmpty else { return }
         problems[server] = ServerPlaces.isSilence(error)
             ? String(localized: "The server didn’t answer. What you read is kept and sent later.")
+            : ServerPlaces.isSignedOut(error) ? String(localized: "Sign in again. What you read is kept and sent then.")
             : error.honbakoDescription()
     }
 

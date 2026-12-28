@@ -246,12 +246,10 @@ struct HonbakoShelfBookmark {
         chapter = context.chapter(id)?.asGiven()
     }
 
-    private static let newestFirst = [NSSortDescriptor(key: "dateRead", ascending: false), NSSortDescriptor(key: "self", ascending: false)]
-
     static func newest(of id: MangaIdentifier, context: NSManagedObjectContext) throws -> Self? {
         let request = BookmarkRow.everyRow()
         request.predicate = .of(id)
-        request.sortDescriptors = newestFirst
+        request.sortDescriptors = BookmarkRow.newestFirst
         request.fetchLimit = 1
         request.relationshipKeyPathsForPrefetching = ["chapter"]
         return try context.fetch(request).first.map(Self.init)
@@ -279,7 +277,7 @@ struct HonbakoShelfBookmark {
         candidates.includesPendingChanges = false
         candidates.propertiesToFetch = ["sourceId", "mangaId", row]
         candidates.predicate = NSPredicate(format: "dateRead IN %@", newest as NSSet)
-        candidates.sortDescriptors = newestFirst
+        candidates.sortDescriptors = BookmarkRow.newestFirst
         var chosen: [MangaIdentifier: NSManagedObjectID] = [:]
         for candidate in try context.fetch(candidates) {
             guard let source = candidate["sourceId"] as? String, let manga = candidate["mangaId"] as? String,

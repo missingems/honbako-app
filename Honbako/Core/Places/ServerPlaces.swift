@@ -229,6 +229,10 @@ actor ServerPlaces {
 
     static func isSilence(_ error: any Error) -> Bool { error as? SourceError == .unreachable }
 
+    static func isSignedOut(_ error: any Error) -> Bool {
+        error as? ServerMemoryError == .signedOut || error as? SourceError == .message("error.notSignedIn")
+    }
+
     func tell(_ place: ReadingPlace, in chapters: [String], of book: MangaIdentifier) async {
         guard !chapters.isEmpty, OwnServer(source: book.sourceKey) == nil || OwnServer.sharesPlaces(book.sourceKey) else { return }
         let noted = await LibraryDatabase.shared.container.offMain { context in
@@ -261,8 +265,11 @@ actor ServerPlaces {
             do {
                 try await memory.keep(note.place, in: note.chapter.chapterKey)
                 toSend.settle(number, arrived: true)
-            } catch where Self.isSilence(error) {
+            } catch where Self.isSilence(error) || Self.isSignedOut(error) {
                 tried.formUnion(toSend.numbers(forServerOf: note))
+                if let series = ServerSeries(link: note.link) {
+                    await ServerSyncStatus.shared.failed(OwnServer.key(of: series.source), error)
+                }
             } catch {
                 AppLog.problem("\(note.server) didn’t take the place in \(note.chapter): \(error)")
                 toSend.settle(number, arrived: false)

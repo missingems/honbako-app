@@ -162,6 +162,7 @@ actor SourceList {
                 Choices.sourcesOff.value.remove(key)
                 if Choices.sourcesOnTop.value.contains(key) { Choices.sourcesOnTop.value.removeAll { $0 == key } }
                 await ServerPlaces.forget(source: key)
+                await ServerSyncStatus.shared.forget(key)
             }
             await list.look(without: gone)
         }

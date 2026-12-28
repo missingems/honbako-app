@@ -688,7 +688,7 @@ struct HonbakoKomgaContractTests {
         await manager.remove(key)
     }
 
-    @Test("Errors: HTTP status is ignored; a decodable body wins, a Komga error body becomes its error text, else UNKNOWN_ERROR; no answer is networkError")
+    @Test("Errors: HTTP status is ignored; a decodable body wins, a Komga error body becomes its error text, a refused sign-in says so, else UNKNOWN_ERROR; no answer is networkError")
     func errorMapping() async throws {
         let komga = makeKomga { _ in nil }
         defer { komga.close() }
@@ -701,7 +701,7 @@ struct HonbakoKomgaContractTests {
         komga.server.replace { _ in .fixture("komga-error-not-found", status: 404) }
         #expect(await details() == .message("Not Found"))
         komga.server.replace { _ in .fixture("komga-error-unauthorized", status: 401) }
-        #expect(await details() == .message("Unauthorized"))
+        #expect(await details() == .message("error.notSignedIn"))
         komga.server.replace { _ in .json(#"{"id":"0KSERIES00001"}"#) }
         #expect(await details() == .message("error.unknown"), "a series missing required fields doesn't decode")
         komga.server.replace { _ in .json("<html>Proxy error</html>", status: 502) }
@@ -753,7 +753,7 @@ struct HonbakoKomgaContractTests {
         defer { komga.close() }
         UserDefaults.standard.set([mirror.origin + "/mirror/"], forKey: "\(komga.key).mirrors")
 
-        #expect(await sourceError { _ = try await komga.source.searchBooks(query: nil, page: 1) } == .message("Unauthorized"))
+        #expect(await sourceError { _ = try await komga.source.searchBooks(query: nil, page: 1) } == .message("error.notSignedIn"))
         #expect(mirror.requests.isEmpty)
 
         komga.server.replace { _ in nil }

@@ -12,6 +12,7 @@ struct HonbakoGridContentView: View, Equatable {
     @ObservedObject var contents: HonbakoShelfContents
     @ObservedObject var opening: HonbakoGridOpeningState
     let insertion: HonbakoLibraryInsertionState
+    let editing: HonbakoShelfEditing
     let revealSearch: () -> Void
     var importBooks: ((HonbakoImportPlace) -> Void)?
     let openBook: (HonbakoBook, HonbakoBookTransitionSource?) -> Void
@@ -27,6 +28,7 @@ struct HonbakoGridContentView: View, Equatable {
     @AppStorage(HonbakoLibrarySort.storageKey) private var sortChoice = ""
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.honbakoGridPlace) private var place
 
     private static let topID = "Honbako.Grid.Top"
 
@@ -42,7 +44,7 @@ struct HonbakoGridContentView: View, Equatable {
         GeometryReader { geometry in
             let layout = HonbakoVolumeGridLayout(geometry: geometry, accessibilitySize: dynamicTypeSize.isAccessibilitySize)
             let columns = layout.gridItems
-            let room = max(0, geometry.size.height + geometry.safeAreaInsets.bottom - 44)
+            let room = max(0, geometry.size.height + geometry.safeAreaInsets.bottom - 44 - (place?.titleHeight ?? 0))
             let _ = lookahead.show(shown, columns: columns.count, screenful: layout.screenful(height: geometry.size.height),
                                    isOnTop: isOnTop && opening.isAtRest)
             ScrollViewReader { scroll in
@@ -61,7 +63,7 @@ struct HonbakoGridContentView: View, Equatable {
                                         hideFinished: false, openingBookID: opening.bookID ?? opening.liftedSeriesID,
                                         openBook: openBook, tileAppeared: tileAppeared,
                                         setRead: { book, read in Task { await store.setRead(read, book: book) } },
-                                        remove: { removing = $0 })
+                                        remove: { removing = $0 }, editing: editing)
                                         .padding(.horizontal, HonbakoVolumeGridLayout.margin)
                                     if shown.isEmpty { emptyMessage.frame(minHeight: room) }
                                 }
@@ -70,6 +72,7 @@ struct HonbakoGridContentView: View, Equatable {
                         }
                         .animation(.easeInOut(duration: 0.3), value: isResolvingLibrary)
                         .padding(.top, HonbakoVolumeGridLayout.topMargin)
+                        if editing.isOn { Color.clear.frame(height: 60) }
                     }
                     .id(Self.topID)
                 }
@@ -103,6 +106,9 @@ struct HonbakoGridContentView: View, Equatable {
                     }
                 }
             }
+        }
+        .overlay(alignment: .bottom) {
+            if editing.isOn { HonbakoShelfRemoveButton(editing: editing, store: store).transition(.opacity) }
         }
         .onDisappear { lookahead.leave() }
         .honbakoRemoves($removing, from: store)
@@ -227,6 +233,8 @@ struct HonbakoGridContentView: View, Equatable {
         if next != shelves {
             shelves = next
             shown = next.reading + next.finished
+            editing.keep(shown)
+            if contents.library.isEmpty { editing.end() }
         }
         let current = HonbakoLibraryShelfOutline(shelves: next)
         if current != memory.outline {

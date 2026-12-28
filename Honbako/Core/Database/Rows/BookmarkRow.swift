@@ -14,5 +14,11 @@ import Foundation
         for (column, value) in nothing { setPrimitiveValue(value, forKey: column) }
     }
 
+    static let newestFirst = [
+        NSSortDescriptor(key: "dateRead", ascending: false), NSSortDescriptor(key: "completed", ascending: true),
+        NSSortDescriptor(key: "chapter.volume", ascending: false), NSSortDescriptor(key: "chapter.chapter", ascending: false),
+        NSSortDescriptor(key: "self", ascending: false),
+    ]
+
     var identifier: ChapterIdentifier { .init(sourceKey: sourceId, mangaKey: mangaId, chapterKey: chapterId) }
 }

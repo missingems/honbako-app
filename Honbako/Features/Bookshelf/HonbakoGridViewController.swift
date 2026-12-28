@@ -681,7 +681,7 @@ final class HonbakoGridViewController: UIViewController {
             #endif
         case .addPersonalServer:
             presentRecovery(NavigationStack {
-                HonbakoPersonalServerView()
+                HonbakoPersonalServerView(closesWhenAdded: true)
                     .navigationTitle("Personal Server")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar { ToolbarItem(placement: .cancellationAction) { HonbakoRecoveryCloseButton() } }

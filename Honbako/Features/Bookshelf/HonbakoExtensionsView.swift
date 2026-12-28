@@ -54,6 +54,10 @@ struct HonbakoExtensionsView: View {
         #endif
         .honbakoPageTitle(Text("Extensions"))
         .toolbar {
+            if hasSomethingToRemove {
+                ToolbarItem(placement: .topBarTrailing) { EditButton() }
+                HonbakoToolbarGap()
+            }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button("Add Repository", systemImage: "plus") { adding = true }
                     .accessibilityIdentifier("Honbako.Extensions.AddRepository")
@@ -86,6 +90,13 @@ struct HonbakoExtensionsView: View {
         .onReceive(NotificationCenter.default.publisher(for: .sourcesChanged)) { _ in Task { await reload() } }
     }
 
+    private var hasSomethingToRemove: Bool {
+        #if HONBAKO_JAVA_EXTENSIONS
+        if !device.installed.isEmpty { return true }
+        #endif
+        return hasDeviceRepositories || !serverStores.isEmpty
+    }
+
     private var hasDeviceRepositories: Bool {
         #if HONBAKO_JAVA_EXTENSIONS
         !device.repositories.isEmpty
@@ -116,6 +127,7 @@ struct HonbakoExtensionsView: View {
                                          refresh: { await device.read(repository) },
                                          remove: { device.remove(repository) })
                 }
+                .onDelete { $0.map { device.repositories[$0] }.forEach(device.remove) }
             }
         }
         #endif
@@ -126,6 +138,10 @@ struct HonbakoExtensionsView: View {
                         HonbakoRepositoryRow(name: item.store.name, link: item.store.indexUrl, server: item.serverName,
                                              refresh: { await reload() }, remove: { Task { await remove(item) } })
                     }
+                }
+                .onDelete { offsets in
+                    let going = offsets.map { serverStores[$0] }
+                    Task { for item in going { await remove(item) } }
                 }
             } header: { Text("On Personal Server") }
             footer: { Text("These extensions run on your Personal Server. Installed ones appear as sources in Search.") }

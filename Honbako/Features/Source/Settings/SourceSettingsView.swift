@@ -17,8 +17,7 @@ struct SourceSettingsView: View {
     var body: some View {
         Form {
             Group {
-                Section { SourceTitleRow(source: source) }
-                if OwnServer(source: source.key) != nil, !SourceKey.isExtension(source.key) { ServerSyncSection(server: source.key).id(resets) }
+                if !isPushed { Section { SourceTitleRow(source: source) } }
                 switch answer {
                 case nil: Section { ProgressView().frame(maxWidth: .infinity) }
                 case .failure(let error): Section { ErrorView(error: error) { await ask() } }
@@ -70,7 +69,7 @@ private struct SourceSettingsPlace: ViewModifier {
 
     func body(content: Content) -> some View {
         if isPushed {
-            content.honbakoPaperListBackground().honbakoPageTitle(Text("source.settings"))
+            content.honbakoPaperListBackground().honbakoPageTitle(Text("Server Settings"))
         } else {
             content.honbakoSheetPaper()
                 .navigationTitle("source.settings")

@@ -31,6 +31,7 @@ struct HonbakoMainView: View {
     @State private var isPreparingImport = false
     @State private var isImportingFile = false
     @State private var filtersSource = false
+    @State private var editing = HonbakoShelfEditing()
     @State private var header = HonbakoHomeHeader()
     @State private var screen = CGSize.zero
     @State private var windowControls: CGFloat = 0
@@ -68,12 +69,12 @@ struct HonbakoMainView: View {
             let offers = browsed.map { home.offers(for: $0.source.key) } ?? .init(sort: offersShelfMenus, filters: offersShelfMenus)
             let shown: HonbakoHomeHeader.Grid = showsResults ? .results : browsed.map { .source($0.source.key) } ?? .shelf
             ZStack {
-                HonbakoGridContentView(store: store, contents: contents, opening: opening, insertion: insertion,
+                HonbakoGridContentView(store: store, contents: contents, opening: opening, insertion: insertion, editing: editing,
                     revealSearch: { search.reveal() },
                     importBooks: importBooks, openBook: openBook, scrollToTop: tabs.libraryResets, isOnTop: showsShelf)
                     .equatable()
                     .environment(\.honbakoBookTagging, tagging)
-                    .environment(\.honbakoGridPlace, .init(header: header, grid: .shelf))
+                    .environment(\.honbakoGridPlace, .init(header: header, grid: .shelf, titleHeight: titleHeight))
                     .honbakoCoverTint(of: contents.tintBooks(tag: selectedTag), isActive: browsed == nil && contents.loadState == .loaded,
                                       asksForCovers: true, into: $tint)
                     .opacity(showsShelf ? 1 : 0)
@@ -83,7 +84,7 @@ struct HonbakoMainView: View {
                     HonbakoSourceBrowseView(model: browsed, opening: opening, insertion: insertion, tint: $tint,
                         showsOptions: $filtersSource, isOnTop: !showsResults, savedIDs: savedIDs, add: { await store.add(book: $0) },
                         openBook: openBook, importBooks: { importPlace = $0 })
-                        .environment(\.honbakoGridPlace, .init(header: header, grid: .source(browsed.source.key)))
+                        .environment(\.honbakoGridPlace, .init(header: header, grid: .source(browsed.source.key), titleHeight: titleHeight))
                         .id(browsed.source.key)
                         .opacity(showsResults ? 0 : 1)
                         .allowsHitTesting(!showsResults)
@@ -97,7 +98,7 @@ struct HonbakoMainView: View {
                             resumesSearch = store.isSearching
                             openBook(book, source)
                         }, importBooks: { importPlace = $0 })
-                        .environment(\.honbakoGridPlace, .init(header: header, grid: .results))
+                        .environment(\.honbakoGridPlace, .init(header: header, grid: .results, titleHeight: titleHeight))
                         .transition(.opacity)
                 }
             }
@@ -105,8 +106,7 @@ struct HonbakoMainView: View {
             .animation(.easeInOut(duration: 0.2), value: showsResults)
             .opacity(isMakingRoom ? 0 : 1)
             .honbakoSafeAreaBar(edge: .top) {
-                HonbakoHomeHeaderBar(header: header, grid: shown,
-                                     title: ownTitle) {
+                HonbakoHomeHeaderBar(header: header, grid: shown, title: titleHeight > 0 ? HonbakoHomeChip.library.title : nil) {
                     if searchesInRow, layout == .tabs { searchField.padding(.horizontal, HonbakoVolumeGridLayout.margin) }
                     if chips.count > 1, layout == .phone {
                         HonbakoHomeChipsBar(chips: chips, selectionID: highlightedChipID, select: select)
@@ -142,6 +142,17 @@ struct HonbakoMainView: View {
                     ToolbarItem(placement: .principal) {
                         searchField.padding(.leading, layout == .sidebar ? HonbakoPadSidebarWidth : 0)
                     }
+                }
+                if titleHeight > 0, HonbakoShelfRow.fits(title: HonbakoHomeChip.library.title, width: screen.width) {
+                    ToolbarItem(placement: .principal) {
+                        HonbakoHomeSmallTitle(header: header, grid: shown, title: HonbakoHomeChip.library.title)
+                    }
+                }
+                if canEdit {
+                    ToolbarItem(placement: layout == .phone && !HonbakoDeviceModel.isPhoneDuo ? .topBarLeading : .topBarTrailing) {
+                        HonbakoShelfEditButton(editing: editing, isSymbol: HonbakoDeviceModel.isPhoneDuo)
+                    }
+                    if layout != .phone || HonbakoDeviceModel.isPhoneDuo { HonbakoToolbarGap() }
                 }
                 if !searchesInRow {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -188,12 +199,12 @@ struct HonbakoMainView: View {
     private var layout: Layout { !isWidePad ? .phone : hidesSidebar || !isRoomy ? .tabs : .sidebar }
     private var showSidebar: (() -> Void)? { layout == .tabs && isRoomy ? { setSidebar(hidden: false) } : nil }
     private var menuRoom: CGFloat { ((screen.width - 340) / 2 - 125 - windowControls).rounded() }
-    private var showsNoTitle: Bool { searchesInRow || layout != .phone || ownTitle != nil }
-    private var ownTitle: HonbakoRowTitle? {
-        guard !HonbakoSystemLooks.hasGlass, !isWidePad, !searchesInRow else { return nil }
-        return .init(name: HonbakoHomeChip.library.title, width: screen.width - 190)
-    }
+    private var showsNoTitle: Bool { searchesInRow || layout != .phone || titleHeight > 0 }
+    private var titleHeight: CGFloat { layout == .phone && !HonbakoDeviceModel.isPhoneDuo ? HonbakoHomeHeader.titleHeight : 0 }
     private var searchesInRow: Bool { Self.hasOwnSearchField && search.isPresented }
+    private var canEdit: Bool {
+        !showsResults && !searchesInRow && home.selectedSourceKey == nil && !contents.library.isEmpty
+    }
     private var searchQuery: String { search.query.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var showsResults: Bool { search.isPresented && !searchQuery.isEmpty }
 
@@ -237,6 +248,7 @@ struct HonbakoMainView: View {
             .accessibilityIdentifier(HonbakoAppTab.notifications.accessibilityIdentifier)
             Tab(HonbakoAppTab.settings.title, systemImage: HonbakoAppTab.settings.systemImage, value: HonbakoAppTab.settings) {
                 HonbakoSourcesView(isUnderTabs: layout == .tabs, showSidebar: showSidebar)
+                    .environment(\.honbakoShelfAccess, .init(store: store, browse: browse, open: { open($0) }))
                     .padding(.leading, layout == .sidebar ? HonbakoPadSidebarWidth : 0)
                     .toolbarVisibility(layout == .sidebar ? .hidden : .automatic, for: .tabBar)
             }
@@ -331,6 +343,9 @@ struct HonbakoMainView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .sourcesChanged)) { _ in
             Task { await inbox.refreshSourceSetup() }
+        }
+        .onChange(of: tabs.selection != .library || home.selectedSourceKey != nil || search.isPresented || opening.bookID != nil) { _, isCovered in
+            if isCovered { editing.end() }
         }
         .modifier(HonbakoHomeTracking(home: home, store: store, insertion: insertion, showsResults: showsResults))
         .onChange(of: automation.pendingApprovals.map(\.id), initial: true) { promptForApproval() }
@@ -434,6 +449,12 @@ struct HonbakoMainView: View {
         HonbakoLoadProbe.begin(chip.id)
         #endif
         home.select(chip)
+    }
+
+    private func browse(_ source: String) {
+        guard let chip = chips.first(where: { $0.sourceKeys.contains(source) }) else { return }
+        go(to: .library)
+        select(chip)
     }
 
     private var tagging: HonbakoBookTagging {

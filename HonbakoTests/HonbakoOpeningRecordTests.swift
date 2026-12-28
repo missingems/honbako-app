@@ -35,6 +35,22 @@ struct HonbakoOpeningRecordTests {
         }
     }
 
+    @Test("Places of one moment: the unfinished one, else the furthest, and the shelf says the same", arguments: [
+        (["1": true, "2": false, "3": true], "2"), (["3": true, "1": true, "2": true], "3"), (["1": false, "2": false], "2"),
+    ])
+    func oneMoment(finished: [String: Bool], expected: String) throws {
+        try withContractStore { store in
+            let series = store.series(id, inLibrary: true)
+            for (key, isFinished) in finished {
+                let chapter = store.chapter(chapterId(key), number: Float(key), series: series)
+                store.history(chapterId(key), progress: 5, completed: isFinished, date: .init(timeIntervalSince1970: 100), chapter: chapter)
+            }
+            try store.save()
+            #expect(try HonbakoOpeningRecord.read(id, context: store.context).history?.chapterKey == expected)
+            #expect(try HonbakoShelfBookmark.newest(of: id, context: store.context)?.id.chapterKey == expected)
+        }
+    }
+
     @Test("The reader goes by the newest first, whichever way the series is sorted")
     func readerOrder() {
         let chapters = [("b", Float(2), 20), ("c", 3, 10), ("a", 1, 30)].map { key, number, day in

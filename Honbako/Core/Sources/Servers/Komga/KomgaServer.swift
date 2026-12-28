@@ -12,6 +12,7 @@ struct KomgaServer: Sendable {
             account.answered(at: address)
             let said = reply.json ?? .null
             do { return try read(said, address) } catch is JSON.Missing {
+                if reply.status == 401 { throw SourceError.message("error.notSignedIn") }
                 throw SourceError.message(said.error.text ?? "error.unknown")
             }
         }
@@ -23,6 +24,7 @@ struct KomgaServer: Sendable {
         let address = try account.address()
         guard let login = account.login else { throw ServerMemoryError.signedOut }
         guard let reply = await call.ask(address, as: login), !(502...504).contains(reply.status) else { throw SourceError.unreachable }
+        if reply.status == 401 { throw ServerMemoryError.signedOut }
         return reply.json ?? .null
     }
 

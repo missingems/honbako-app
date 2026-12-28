@@ -16,6 +16,7 @@ struct HonbakoGridCoverTile<Actions: View>: View {
     let anchor: HonbakoBookSourceAnchor
     let openBook: (HonbakoBook, HonbakoBookTransitionSource?) -> Void
     var hasActions = false
+    var isChoosing = false
     @ViewBuilder let actions: Actions
     @Environment(\.honbakoContinueReading) private var continueReading
 
@@ -41,7 +42,7 @@ struct HonbakoGridCoverTile<Actions: View>: View {
                     if opensVolumes { HonbakoVolumeCountBadge(count: book.volumeCount) }
                 }
                 .overlay(alignment: .bottomTrailing) {
-                    if let unread = book.unreadBadgeCount { HonbakoUnreadCountBadge(count: unread) }
+                    if !isChoosing, let unread = book.unreadBadgeCount { HonbakoUnreadCountBadge(count: unread) }
                 }
                 .contentShape(.rect)
         }
@@ -54,7 +55,7 @@ struct HonbakoGridCoverTile<Actions: View>: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(book.title)
         .accessibilityValue(accessibilitySummary)
-        .accessibilityHint(opensVolumes ? Text("Show volumes") : Text("Open manga"))
+        .accessibilityHint(isChoosing ? Text(verbatim: "") : opensVolumes ? Text("Show volumes") : Text("Open manga"))
         .accessibilityIdentifier("Honbako.Grid.Book.\(book.presentationID)")
     }
 
