@@ -14,14 +14,7 @@ final class HonbakoWatchTurns {
     static let shared = HonbakoWatchTurns()
     static let setting = "Reader.watchTurns"
     static var isOn: Bool { UserDefaults.standard.bool(forKey: setting) }
-    static let isOffered: Bool = {
-        guard UIDevice.current.userInterfaceIdiom == .phone else { return false }
-        #if DEBUG
-        return true
-        #else
-        return Bundle.main.url(forResource: "Watch", withExtension: nil) != nil
-        #endif
-    }()
+    static let isOffered = UIDevice.current.userInterfaceIdiom == .phone
 
     let link = HonbakoWatchLink()
     private weak var reader: (any HonbakoWatchReader)?
