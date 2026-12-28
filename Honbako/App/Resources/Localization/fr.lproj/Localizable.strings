@@ -239,12 +239,6 @@
 "%@ %@" = "%@ %@";
 "%@ +%lld" = "%@ +%lld";
 "%@ couldn’t add this repository: %@" = "%@ n’a pas pu ajouter ce dépôt : %@";
-"%@ free, then %@ per month · Auto-renews" = "Gratuit pendant %@, puis %@ par mois · Renouvellement automatique";
-"%@ free, then %@ per year · Auto-renews" = "Gratuit pendant %@, puis %@ par an · Renouvellement automatique";
-"%@ per month" = "%@ par mois";
-"%@ per month · Auto-renews" = "%@ par mois · Renouvellement automatique";
-"%@ per year" = "%@ par an";
-"%@ per year · Auto-renews" = "%@ par an · Renouvellement automatique";
 "%@, page %lld" = "%@, page %lld";
 "%@. Chapter languages have not been confirmed for this title." = "%@. Les langues des chapitres n’ont pas été confirmées pour ce titre.";
 "%@: %@" = "%@ : %@";
@@ -256,10 +250,6 @@
 "%lld repositories" = "%lld dépôts";
 "%lld unread chapters" = "%lld chapitres non lus";
 "%lld volumes" = "%lld volumes";
-"%lld-day free trial" = "Essai gratuit de %lld jours";
-"%lld-month free trial" = "Essai gratuit de %lld mois";
-"%lld-week free trial" = "Essai gratuit de %lld semaines";
-"%lld-year free trial" = "Essai gratuit de %lld ans";
 "%lld/%lld" = "%lld/%lld";
 "+%lld" = "+%lld";
 "1 new chapter" = "1 nouveau chapitre";
@@ -299,7 +289,6 @@
 "Approve Source Change" = "Approuver le changement de source";
 "Approve and Add Books" = "Approuver et ajouter les livres";
 "Ask Grok to call honbako_get_status, choose this iPhone, then fetch its reading context or shared manga page." = "Demandez à Grok d’appeler honbako_get_status, choisissez cet iPhone, puis récupérez son contexte de lecture ou la page de manga partagée.";
-"Auto-renews until canceled in App Store subscriptions." = "Renouvellement automatique jusqu’à résiliation dans les abonnements de l’App Store.";
 "Automatic Sync On" = "Synchronisation automatique activée";
 "Books Requested By Your AI" = "Livres demandés par votre IA";
 "Books Your AI Asked to Remove" = "Livres que votre IA a demandé de retirer";
@@ -409,7 +398,6 @@
 "For this server’s key-based authentication, skip OAuth sign-in and add a Request header: Authorization, with the value Bearer followed by a space and your private assistant key." = "Pour l’authentification par clé de ce serveur, ignorez la connexion OAuth et ajoutez un en-tête de requête : Authorization, avec la valeur Bearer suivie d’une espace et de votre clé d’assistant privée.";
 "Format" = "Format";
 "Free" = "Gratuit";
-"Free trial" = "Essai gratuit";
 "Get Started" = "Commencer";
 "Grok Bot" = "Grok Bot";
 "Grok Website" = "Site web de Grok";
@@ -643,7 +631,6 @@
 "Pro per month" = "Pro par mois";
 "Pro per year" = "Pro par an";
 "Pro lifetime" = "Pro à vie";
-"%@ once" = "%@ en une fois";
 "You still have a Pro subscription. Lifetime doesn’t cancel it, so cancel it to avoid another charge." = "Vous avez encore un abonnement Pro. L’achat à vie ne le résilie pas : résiliez-le pour ne pas être débité à nouveau.";
 "Buy Lifetime for %@" = "Acheter à vie pour %@";
 "Pay once and keep Pro. Your subscription keeps renewing until you cancel it in your Apple Account." = "Payez une fois et gardez Pro. Votre abonnement continue de se renouveler tant que vous ne le résiliez pas depuis votre compte Apple.";
@@ -704,7 +691,6 @@
 "Review Source Change" = "Examiner le changement de source";
 "Review its connection card. When asked, supply the assistant key through the secure secret field, not an ordinary chat message." = "Examinez sa carte de connexion. Lorsque c’est demandé, saisissez la clé de l’assistant dans le champ secret sécurisé, et non dans un message de discussion ordinaire.";
 "Romaji on Page" = "Romaji sur la page";
-"Save %lld%%" = "Économisez %lld %%";
 "Scrubber" = "Sélecteur de page";
 "Search" = "Recherche";
 "Search Manga" = "Rechercher des mangas";
@@ -739,7 +725,6 @@
 "Sources couldn’t be reached. Check your connection and try again." = "Impossible de joindre les sources. Vérifiez votre connexion et réessayez.";
 "Starting…" = "Démarrage…";
 "Stop Audio" = "Arrêter l’audio";
-"Subscribe" = "S’abonner";
 "Support Email" = "E-mail d’assistance";
 "Website" = "Site web";
 "Swipe to turn pages, double-tap or spread two fingers to zoom, and pinch to close. Your place is always saved." = "Balayez pour tourner les pages, touchez deux fois ou écartez deux doigts pour zoomer, et pincez pour fermer. Votre progression est toujours enregistrée.";
@@ -877,7 +862,6 @@
 "Your current chapter isn’t available in %@. Choose a chapter in this language to continue." = "Votre chapitre actuel n’est pas disponible en %@. Choisissez un chapitre dans cette langue pour continuer.";
 "Your current connection pauses while this iPhone hosts, and resumes when you turn hosting off." = "Votre connexion actuelle est suspendue pendant que cet iPhone sert d’hôte, et reprend lorsque vous désactivez l’hébergement.";
 "Your existing connection is unchanged." = "Votre connexion existante n’a pas changé.";
-"Your free-trial eligibility changed. Review the current plan price before continuing." = "Votre éligibilité à l’essai gratuit a changé. Vérifiez le prix actuel de l’offre avant de continuer.";
 "Your language choice couldn’t be saved. Try again." = "Impossible d’enregistrer votre choix de langue. Réessayez.";
 "Your library and reading progress will be kept." = "Votre bibliothèque et votre progression de lecture seront conservées.";
 "Your library couldn’t be loaded. Open Honbako and try again." = "Impossible de charger votre bibliothèque. Ouvrez Honbako et réessayez.";
@@ -1045,13 +1029,6 @@
 "Shows every book in your library." = "Affiche tous les livres de votre bibliothèque.";
 "Shows only your books with this tag." = "Affiche uniquement vos livres qui ont ce tag.";
 "Shows books from this source." = "Affiche les livres de cette source.";
-"Try Free" = "Essayer gratuitement";
-"Monthly" = "Mensuel";
-"Yearly" = "Annuel";
-"Lifetime" = "À vie";
-"per month" = "par mois";
-"per year" = "par an";
-"once" = "une seule fois";
 "%lld of %lld" = "%1$lld sur %2$lld";
 "Shows how it works" = "Montre comment ça marche";
 "What’s New" = "Nouveautés";

@@ -42,15 +42,7 @@ final class HonbakoWelcomeDesignTests: XCTestCase {
                 .environment(\.horizontalSizeClass, sizeClass)
             try await capture(name, size: size, dark: true, page: .plans, content: content)
         }
-        if session != nil {
-            XCTAssertNotNil(HonbakoProStore.shared.annualProduct)
-            XCTAssertEqual(HonbakoProStore.shared.introductoryTrials[HonbakoProStore.productID]?.periodUnit, .week)
-            XCTAssertEqual(HonbakoProStore.shared.introductoryTrials[HonbakoProStore.annualProductID]?.periodUnit, .month)
-            let paid = HonbakoProView(feature: .offline)
-                .environment(\.colorScheme, .dark)
-            try await capture("plans-annual-disclosure", size: CGSize(width: 390, height: 844), dark: true,
-                              page: .plans, requiresRenewalPrice: true, content: paid)
-        }
+        if session != nil { XCTAssertNotNil(HonbakoProStore.shared.lifetimeProduct) }
     }
 
     func testSettingsPaperInLightAndDark() async throws {
@@ -76,7 +68,7 @@ final class HonbakoWelcomeDesignTests: XCTestCase {
     }
 
     private func capture<Content: View>(_ name: String, size: CGSize, dark: Bool,
-                                        page: Page, requiresRenewalPrice: Bool = false, content: Content) async throws {
+                                        page: Page, content: Content) async throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive }, "Native welcome snapshots require the foreground test-host scene")
         let host = UIHostingController(rootView: content)
@@ -91,10 +83,6 @@ final class HonbakoWelcomeDesignTests: XCTestCase {
         attach(image, name: name)
 
         let text = try recognizedText(image)
-        if requiresRenewalPrice {
-            XCTAssertTrue(text.contains("autorenews") && text.contains("year") && text.contains("monthfree") && text.contains("then"),
-                          "The eligible annual trial and subsequent full annual renewal must be visible beside Continue before scrolling: \(text)")
-        }
         if page == .welcome {
             XCTAssertTrue(text.contains("welcometohonbako"), "Missing visible welcome title in \(name): \(text)")
             XCTAssertTrue(text.contains("continue") && !text.contains("pro"),

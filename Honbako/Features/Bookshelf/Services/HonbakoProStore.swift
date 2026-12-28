@@ -16,16 +16,12 @@ final class HonbakoProStore: ObservableObject {
     @Published private(set) var hasVerifiedPro = false
     @Published private(set) var hasCheckedEntitlement = false
     @Published private(set) var activeEntitlement: HonbakoProEntitlement? = cachedEntitlement
-    @Published private(set) var product: Product?
-    @Published private(set) var annualProduct: Product?
     @Published private(set) var lifetimeProduct: Product?
     @Published private(set) var hasActiveSubscription = false
-    @Published private(set) var introductoryTrials: [String: HonbakoSubscriptionTrial] = [:]
     @Published private(set) var isLoading = false
     @Published private(set) var message: String?
     private var listener: Task<Void, Never>?
     private var customerInfoListener: Task<Void, Never>?
-    private var introOfferGeneration = 0
     private var entitlementGeneration = 0
 
     nonisolated static var personalFeaturesEnabled: Bool {
@@ -70,14 +66,6 @@ final class HonbakoProStore: ObservableObject {
 
     var ownsLifetime: Bool { activeEntitlement?.isLifetime == true }
 
-    func product(for plan: HonbakoSubscriptionPlan) -> Product? {
-        switch plan {
-        case .monthly: product
-        case .annual: annualProduct
-        case .lifetime: lifetimeProduct
-        }
-    }
-
     func start() {
         guard listener == nil else { return }
         HonbakoRevenueCat.configure()
@@ -100,58 +88,15 @@ final class HonbakoProStore: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         do {
-            let offered = await HonbakoRevenueCat.offeredProducts()
-            let available: [Product]
-            if let offered { available = offered } else { available = try await Product.products(for: Array(Self.productIDs)) }
-            product = available.first {
-                $0.id == Self.productID && $0.type == .autoRenewable
-                    && $0.subscription?.subscriptionPeriod.unit == .month && $0.subscription?.subscriptionPeriod.value == 1
+            var found = await HonbakoRevenueCat.offeredLifetime()
+            if found?.type != .nonConsumable {
+                found = try await Product.products(for: [Self.lifetimeProductID]).first { $0.type == .nonConsumable }
             }
-            annualProduct = available.first {
-                $0.id == Self.annualProductID && $0.type == .autoRenewable
-                    && $0.subscription?.subscriptionPeriod.unit == .year && $0.subscription?.subscriptionPeriod.value == 1
-            }
-            lifetimeProduct = available.first { $0.id == Self.lifetimeProductID && $0.type == .nonConsumable }
-            if lifetimeProduct == nil, offered != nil {
-                lifetimeProduct = try? await Product.products(for: [Self.lifetimeProductID])
-                    .first { $0.type == .nonConsumable }
-            }
-            await refreshIntroductoryOffers()
-            message = product == nil && annualProduct == nil && lifetimeProduct == nil ? String(localized: "Pro purchases aren’t available yet. Reading your library remains free.") : nil
+            lifetimeProduct = found
+            message = found == nil ? String(localized: "Pro purchases aren’t available yet. Reading your library remains free.") : nil
         } catch {
-            introductoryTrials = [:]
-            introOfferGeneration += 1
             message = String(localized: "The App Store couldn’t be reached. Try again later.")
         }
-    }
-
-    func refreshIntroductoryOffers() async {
-        introOfferGeneration += 1
-        let generation = introOfferGeneration
-        introductoryTrials = [:]
-        guard !hasPro else { return }
-        let availableProducts = [product, annualProduct].compactMap { $0 }
-        let availableGroups = Set(availableProducts.compactMap { $0.subscription?.subscriptionGroupID })
-        guard !availableGroups.isEmpty else { return }
-        var redeemedGroups: Set<String> = []
-        for await result in Transaction.all {
-            guard generation == introOfferGeneration, !hasPro else { return }
-            guard case .verified(let transaction) = result, Self.productIDs.contains(transaction.productID),
-                  transaction.productType == .autoRenewable, transaction.offer?.type == .introductory,
-                  let groupID = transaction.subscriptionGroupID, availableGroups.contains(groupID) else { continue }
-            redeemedGroups.insert(groupID)
-            if redeemedGroups == availableGroups { break }
-        }
-        var trials: [String: HonbakoSubscriptionTrial] = [:]
-        for product in availableProducts {
-            guard let subscription = product.subscription, !redeemedGroups.contains(subscription.subscriptionGroupID),
-                  let offer = subscription.introductoryOffer else { continue }
-            let eligible = await subscription.isEligibleForIntroOffer
-            guard generation == introOfferGeneration else { return }
-            if let trial = HonbakoSubscriptionTrial(offer: offer, isEligible: eligible) { trials[product.id] = trial }
-        }
-        guard generation == introOfferGeneration, !hasPro else { return }
-        introductoryTrials = trials
     }
 
     func refreshEntitlement() async {
@@ -196,7 +141,6 @@ final class HonbakoProStore: ObservableObject {
             hasPro = enabled
             NotificationCenter.default.post(name: Self.entitlementChangedNotification, object: enabled)
         }
-        await refreshIntroductoryOffers()
     }
 
     func remotePurchase() async -> HonbakoRemotePurchase? {
@@ -208,23 +152,17 @@ final class HonbakoProStore: ObservableObject {
         return .choose(subscription: subscription, lifetime: lifetime)
     }
 
-    func purchase(plan: HonbakoSubscriptionPlan = .monthly) async {
-        guard !Self.personalFeaturesEnabled, !isLoading, let product = product(for: plan) else { return }
-        let alreadyOwned = { [self] in plan == .lifetime ? ownsLifetime : hasPro }
-        let displayedTrial = introductoryTrials[product.id]
+    func purchase() async {
+        guard !Self.personalFeaturesEnabled, !isLoading, let product = lifetimeProduct else { return }
         isLoading = true
         defer { isLoading = false }
         await refreshEntitlement()
-        guard !alreadyOwned() else { return }
-        guard displayedTrial == nil || introductoryTrials[product.id] == displayedTrial else {
-            message = String(localized: "Your free-trial eligibility changed. Review the current plan price before continuing.")
-            return
-        }
+        guard !ownsLifetime else { return }
         if HonbakoRevenueCat.isEnabled {
             let outcome = await HonbakoRevenueCat.purchase(product)
             guard outcome != .cancelled else { return }
             await refreshEntitlement()
-            if alreadyOwned() { message = nil; return }
+            if ownsLifetime { message = nil; return }
             switch outcome {
             case .purchased: message = String(localized: "This purchase couldn’t be verified. No Pro features were unlocked.")
             case .pending: message = String(localized: "Your purchase is awaiting approval.")

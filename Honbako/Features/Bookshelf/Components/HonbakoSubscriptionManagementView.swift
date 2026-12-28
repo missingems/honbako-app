@@ -57,7 +57,7 @@ struct HonbakoSubscriptionManagementView: View {
                                 buyingLifetime = true
                                 Task {
                                     defer { buyingLifetime = false }
-                                    await store.purchase(plan: .lifetime)
+                                    await store.purchase()
                                 }
                             } label: {
                                 HStack {

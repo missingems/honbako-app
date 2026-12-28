@@ -7,7 +7,7 @@ enum HonbakoRevenueCat {
     static let entitlementID = "pro"
     nonisolated static let infoKey = "HonbakoRevenueCatAPIKey"
     nonisolated static let offeringsTimeout: Duration = .seconds(6)
-    private static var offered: [String: Package] = [:]
+    private static var offered: Package?
 
     nonisolated static func apiKey(infoDictionary: [String: Any]?, environment: [String: String]) -> String? {
         guard environment["XCTestConfigurationFilePath"] == nil,
@@ -38,7 +38,7 @@ enum HonbakoRevenueCat {
         }
     }
 
-    static func offeredProducts() async -> [Product]? {
+    static func offeredLifetime() async -> Product? {
         guard isEnabled else { return nil }
         let offering = await withTaskGroup(of: Offering?.self) { group in
             group.addTask { try? await Purchases.shared.offerings().current }
@@ -47,11 +47,10 @@ enum HonbakoRevenueCat {
             group.cancelAll()
             return first
         }
-        guard let offering else { return nil }
-        let usable = [offering.monthly, offering.annual, offering.lifetime].compactMap { $0 }.filter { $0.storeProduct.sk2Product != nil }
-        guard !usable.isEmpty else { return nil }
-        offered = Dictionary(usable.map { ($0.storeProduct.productIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
-        return usable.compactMap(\.storeProduct.sk2Product)
+        guard let package = offering?.lifetime, let product = package.storeProduct.sk2Product,
+              product.id == HonbakoProStore.lifetimeProductID else { return nil }
+        offered = package
+        return product
     }
 
     enum PurchaseOutcome: Equatable {
@@ -64,7 +63,7 @@ enum HonbakoRevenueCat {
     static func purchase(_ product: Product) async -> PurchaseOutcome {
         do {
             let result: PurchaseResultData
-            if let package = offered[product.id] {
+            if let package = offered, package.storeProduct.productIdentifier == product.id {
                 result = try await Purchases.shared.purchase(package: package)
             } else {
                 result = try await Purchases.shared.purchase(product: StoreProduct(sk2Product: product))

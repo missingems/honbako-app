@@ -19,19 +19,7 @@ struct HonbakoPaywallRenderTests {
 
     @Test("The paywall, its pages, the subscription screen and What's New render at every size")
     func renders() async throws {
-        let bundled = try #require(Bundle(for: BundleMarker.self).url(forResource: "HonbakoPro", withExtension: "storekit"))
-        let groupID = String(UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(8))
-        var fixture = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: bundled)) as? [String: Any])
-        var groups = try #require(fixture["subscriptionGroups"] as? [[String: Any]])
-        groups[0]["id"] = groupID
-        var subscriptions = try #require(groups[0]["subscriptions"] as? [[String: Any]])
-        for index in subscriptions.indices { subscriptions[index]["subscriptionGroupID"] = groupID }
-        groups[0]["subscriptions"] = subscriptions
-        fixture["subscriptionGroups"] = groups
-        fixture["identifier"] = String(UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(8))
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("HonbakoPaywall-\(UUID().uuidString).storekit")
-        try JSONSerialization.data(withJSONObject: fixture).write(to: url, options: .atomic)
-        defer { try? FileManager.default.removeItem(at: url) }
+        let url = try #require(Bundle(for: BundleMarker.self).url(forResource: "HonbakoPro", withExtension: "storekit"))
         let session = try SKTestSession(contentsOf: url)
         session.resetToDefaultState()
         session.disableDialogs = true
@@ -45,17 +33,14 @@ struct HonbakoPaywallRenderTests {
         let deadline = ContinuousClock.now.advanced(by: .seconds(10))
         repeat {
             await store.loadProduct()
-            if store.lifetimeProduct != nil, store.introductoryTrials.count == 2 { break }
+            if store.lifetimeProduct != nil { break }
             try await Task.sleep(for: .milliseconds(100))
         } while ContinuousClock.now < deadline
-        try #require(store.product != nil && store.annualProduct != nil && store.lifetimeProduct != nil)
-        try #require(store.introductoryTrials.count == 2, "A new subscription group must offer both trials")
+        try #require(store.lifetimeProduct != nil)
 
-        try await render(HonbakoProView(feature: nil), size: Self.phone, name: "01-paywall-trial-light")
-        try await render(HonbakoProView(feature: nil), size: Self.phone, dark: true, name: "02-paywall-trial-dark")
-        try await render(HonbakoProView(feature: nil, initialPlan: .lifetime), size: Self.phone, name: "03-paywall-lifetime-selected")
-        try await render(HonbakoProView(feature: .japaneseGuide, initialPlan: .monthly), size: Self.phone, dark: true,
-                         name: "04-paywall-from-locked-feature-monthly-dark")
+        try await render(HonbakoProView(feature: nil), size: Self.phone, name: "01-paywall-light")
+        try await render(HonbakoProView(feature: nil), size: Self.phone, dark: true, name: "02-paywall-dark")
+        try await render(HonbakoProView(feature: .japaneseGuide), size: Self.phone, dark: true, name: "04-paywall-from-locked-feature-dark")
         try await render(HonbakoProView(feature: nil).environment(\.dynamicTypeSize, .accessibility3),
                          size: Self.phone, name: "05-paywall-accessibility3")
         try await render(HonbakoProView(feature: nil).environment(\.dynamicTypeSize, .xxxLarge),
@@ -92,19 +77,6 @@ struct HonbakoPaywallRenderTests {
         }
         try #require(store.hasVerifiedPro && store.hasActiveSubscription)
         try await render(HonbakoProView(feature: nil), size: Self.phone, name: "12-subscriber-management")
-
-        try session.expireSubscription(productIdentifier: HonbakoProStore.productID)
-        try await AppStore.sync()
-        for _ in 0..<100 {
-            await store.refreshEntitlement()
-            await store.loadProduct()
-            if !store.hasPro, store.introductoryTrials.isEmpty, store.annualProduct != nil { break }
-            try await Task.sleep(for: .milliseconds(100))
-        }
-        try #require(!store.hasPro)
-        #expect(store.introductoryTrials.isEmpty, "A used trial must not be offered again")
-        try await render(HonbakoProView(feature: nil), size: Self.phone, name: "07-paywall-no-trial-light")
-        try await render(HonbakoProView(feature: nil), size: Self.phone, dark: true, name: "08-paywall-no-trial-dark")
     }
 
     private func render<Content: View>(_ content: Content, size: CGSize, dark: Bool = false, name: String) async throws {

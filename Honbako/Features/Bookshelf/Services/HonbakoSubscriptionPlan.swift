@@ -1,15 +1,7 @@
 import SwiftUI
 
-enum HonbakoSubscriptionPlan: String, CaseIterable, Identifiable {
+enum HonbakoSubscriptionPlan {
     case monthly, annual, lifetime
-    var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .monthly: "Monthly"
-        case .annual: "Annual"
-        case .lifetime: "Lifetime"
-        }
-    }
 
     var proName: LocalizedStringKey {
         switch self {

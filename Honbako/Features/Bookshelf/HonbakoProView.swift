@@ -2,7 +2,6 @@ import SwiftUI
 
 struct HonbakoProView: View {
     let feature: HonbakoProFeature?
-    var initialPlan: HonbakoSubscriptionPlan = .lifetime
     @ObservedObject private var store = HonbakoProStore.shared
     @Environment(\.dismiss) private var dismiss
     @State private var restoreResult: String?
@@ -20,8 +19,7 @@ struct HonbakoProView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background { HonbakoPaperBackground().ignoresSafeArea() }
                 } else {
-                    HonbakoPaywallView(feature: feature, initialPlan: initialPlan,
-                                       restored: { result in
+                    HonbakoPaywallView(feature: feature, restored: { result in
                                            restoreResult = result
                                            showingRestoreResult = result != nil
                                        }, unlocked: { dismiss() })

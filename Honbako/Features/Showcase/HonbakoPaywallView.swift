@@ -6,43 +6,34 @@ struct HonbakoPaywallView: View {
     static let privacyURL = URL(string: "https://honbako.xyz/privacy/")!
 
     let feature: HonbakoProFeature?
-    let initialPlan: HonbakoSubscriptionPlan
     let restored: (String?) -> Void
     let unlocked: () -> Void
     @ObservedObject private var store = HonbakoProStore.shared
-    @State private var chosenPlan: HonbakoSubscriptionPlan?
     @State private var processing = false
     @State private var lastRestoreResult: String?
     @State private var shown: HonbakoShowcaseSheet.Selection?
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-    private var state: HonbakoPlanBarState {
-        let offers = HonbakoPlanBarState(store: store, selected: initialPlan).offers
-        let wanted = chosenPlan.flatMap { plan in offers.contains { $0.plan == plan } ? plan : nil }
-        return HonbakoPlanBarState(offers: offers,
-                                   selected: wanted ?? HonbakoPlanBarState.preferredPlan(initialPlan, among: offers))
-    }
-
     private var isBusy: Bool { processing || store.isLoading }
-    private var plansScroll: Bool { typeSize >= HonbakoPlanPicker.stackedFrom }
+    private var largeText: Bool { typeSize >= .xxLarge }
 
     var body: some View {
         GeometryReader { proxy in
-            if verticalSizeClass == .compact, proxy.size.width >= 560, !plansScroll {
+            if verticalSizeClass == .compact, proxy.size.width >= 560, !largeText {
                 HStack(spacing: 0) {
-                    features(includingPlans: false)
+                    features(includesFinePrint: false)
                     ScrollView {
-                        purchase(includesPlans: true, includesFinePrint: true)
+                        purchase(includesFinePrint: true)
                             .padding(.vertical, 12)
                     }
                     .scrollBounceBehavior(.basedOnSize)
                     .frame(width: min(380, proxy.size.width * 0.46))
                 }
             } else {
-                features(includingPlans: plansScroll)
+                features(includesFinePrint: largeText)
                     .honbakoSafeAreaBar(edge: .bottom) {
-                        purchase(includesPlans: !plansScroll, includesFinePrint: !plansScroll)
+                        purchase(includesFinePrint: !largeText)
                             .padding(.top, 10)
                             .padding(.bottom, 8)
                             .background { HonbakoPaperBackground().honbakoSoftFooterEdge().ignoresSafeArea(.container, edges: [.bottom, .horizontal]) }
@@ -55,7 +46,7 @@ struct HonbakoPaywallView: View {
         }
     }
 
-    private func features(includingPlans: Bool) -> some View {
+    private func features(includesFinePrint: Bool) -> some View {
         let items = HonbakoProCatalog.items()
         return ScrollView {
             VStack(spacing: 14) {
@@ -64,10 +55,7 @@ struct HonbakoPaywallView: View {
                         shown = .init(items: items, selected: item.id)
                     }
                 }
-                if includingPlans {
-                    if state.offers.count > 1 { HonbakoPlanPicker(state: state, isDisabled: isBusy) { chosenPlan = $0 } }
-                    finePrint
-                }
+                if includesFinePrint { finePrint }
             }
             .frame(maxWidth: 560)
             .padding(.horizontal, 20)
@@ -79,25 +67,12 @@ struct HonbakoPaywallView: View {
         .honbakoScrollsShowcaseRows()
     }
 
-    private func purchase(includesPlans: Bool, includesFinePrint: Bool) -> some View {
-        let state = state
-        return VStack(spacing: 10) {
-            if state.offers.isEmpty {
-                unavailable
-            } else {
-                if includesPlans, state.offers.count > 1 {
-                    HonbakoPlanPicker(state: state, isDisabled: isBusy) { chosenPlan = $0 }
-                }
-                if let billed = state.billedLine {
-                    Text(billed)
-                        .font(.subheadline.bold())
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("Honbako.Plan.RenewalPrice")
-                }
+    private func purchase(includesFinePrint: Bool) -> some View {
+        VStack(spacing: 10) {
+            if let lifetime = store.lifetimeProduct {
                 Button(action: buy) {
                     ZStack {
-                        Text(state.buttonTitle).font(.headline).opacity(processing ? 0 : 1)
+                        Text("Buy Once for \(lifetime.displayPrice)").font(.headline).opacity(processing ? 0 : 1)
                         if processing { ProgressView().tint(.white) }
                     }
                     .frame(maxWidth: .infinity)
@@ -106,8 +81,10 @@ struct HonbakoPaywallView: View {
                 .tint(HonbakoPalette.action)
                 .foregroundStyle(HonbakoPalette.onAction)
                 .controlSize(.large)
-                .disabled(isBusy || state.selectedOffer == nil)
+                .disabled(isBusy)
                 .accessibilityIdentifier("Honbako.Plan.Continue")
+            } else {
+                unavailable
             }
             if includesFinePrint { finePrint }
         }
@@ -125,13 +102,6 @@ struct HonbakoPaywallView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("Honbako.Plan.Message")
-            } else if let terms = state.termsLine {
-                Text(terms)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("Honbako.Plan.Terms.Renewal")
             }
             Button(action: restore) {
                 Text("Restore Purchases")
@@ -163,11 +133,10 @@ struct HonbakoPaywallView: View {
     }
 
     private func buy() {
-        let plan = state.selected
         processing = true
         Task {
             defer { processing = false }
-            await store.purchase(plan: plan)
+            await store.purchase()
             if store.hasVerifiedPro { finishUnlock() }
         }
     }

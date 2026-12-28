@@ -90,13 +90,8 @@ struct HonbakoChapterAdTests {
         }
     }
 
-    @Test("Pro is sold as one purchase, and says so")
-    func onePurchase() {
-        let offer = HonbakoPlanOffer(plan: .lifetime, displayPrice: "$24.99", price: 24.99, currencyCode: "USD")
-        let state = HonbakoPlanBarState(offers: [offer], selected: HonbakoPlanBarState.preferredPlan(among: [offer]))
-        #expect(state.selected == .lifetime && state.offers.count == 1)
-        #expect(state.buttonTitle.contains("$24.99") && state.billedLine == nil && state.termsLine == nil)
-        #expect(HonbakoPlanBarState(store: .shared, selected: .lifetime).offers.allSatisfy { $0.plan == .lifetime })
+    @Test("What an ad's page and a locked feature point at is on the Pro page")
+    func proPages() {
         #expect(HonbakoProFeature.cloudProgress.catalogID.map { id in HonbakoProCatalog.entries().contains { $0.id == id } } == true)
         for feature in [HonbakoProFeature.offline, .chapterAlerts, .cloudProgress] {
             #expect(HonbakoProCatalog.entries().contains { $0.id == feature.catalogID })
