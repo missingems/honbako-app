@@ -172,6 +172,22 @@ struct HonbakoWatchFollowerTests {
         #expect(follower.take(message(.cancelled, 10), at: 0) == .cancelled)
     }
 
+    @Test("A press or a swipe said again after newer ones turns nothing")
+    func saidAgainLate() {
+        var follower = HonbakoWatchFollower()
+        #expect(follower.take(message(.next, 1, drag: 1), at: 0) == .next)
+        #expect(follower.take(message(.next, 2, drag: 2), at: 0.1) == .next)
+        #expect(follower.take(message(.next, 1, drag: 1), at: 0.3) == nil)
+        #expect(follower.take(message(.next, 2, drag: 2), at: 0.4) == nil)
+        #expect(follower.take(message(.ended, 3, travel: -0.5, speed: -2, drag: 3), at: 1) == .swiped(travel: -0.5, speed: -2))
+        _ = follower.take(message(.began, 4, speed: -1, drag: 4), at: 1.1)
+        #expect(follower.take(message(.ended, 5, travel: -0.5, drag: 4), at: 1.2) == .ended(travel: -0.5, speed: 0))
+        #expect(follower.take(message(.left, 6, drag: 5), at: 1.3) == .turned(left: true))
+        #expect(follower.take(message(.ended, 3, travel: -0.5, speed: -2, drag: 3), at: 1.4) == nil)
+        #expect(follower.take(message(.ended, 5, travel: -0.5, drag: 4), at: 1.5) == nil)
+        for drag in UInt32(100)..<200 { #expect(follower.take(message(.next, drag, drag: drag), at: 2) == .next) }
+    }
+
     @Test("A press said twice turns one page, and a swipe whose beginning was lost still turns")
     func saidAgain() {
         var follower = HonbakoWatchFollower()

@@ -497,7 +497,7 @@ struct HonbakoWatchTurnReaderTests {
                 link.session(.default, didReceiveMessageData: data) { answer.resume(returning: $0.first == 1) }
             }
         }
-        #expect(await press(.left, 1), "The watch hears that it was taken")
+        #expect(await press(.left, 9_001), "The watch hears that it was taken")
         try await wait { reader.pageInFocus > start }
         try await wait { line.told.last == .init(page: reader.pageInFocus, pages: 12, nextIsLeft: true) }
 
@@ -510,7 +510,7 @@ struct HonbakoWatchTurnReaderTests {
         row.value(or: false).wrappedValue = false
         try await wait { line.told.last == .off }
         let page = reader.pageInFocus
-        #expect(await !press(.next, 2), "The watch hears that it wasn't")
+        #expect(await !press(.next, 9_002), "The watch hears that it wasn't")
         try await Task.sleep(for: .milliseconds(600))
         #expect(reader.pageInFocus == page, "Switched off, the watch turns nothing")
 
