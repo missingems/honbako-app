@@ -7,6 +7,7 @@ import UserNotifications
 final class HonbakoReaderActionsModel: ObservableObject {
     @Published private(set) var isInLibrary = false
     @Published private(set) var hasDownloads = false
+    @Published private(set) var savesNewChapters = false
     @Published private(set) var notificationsEnabled = true
     @Published private(set) var notificationsAuthorized = false
     @Published private(set) var notificationsDenied = false
@@ -28,6 +29,7 @@ final class HonbakoReaderActionsModel: ObservableObject {
             context.book(identifier).isOnShelf
         }
         hasDownloads = await !OfflineShelf.device.names(of: identifier).isEmpty
+        savesNewChapters = await NewChapterDownloads.shared.isOn(identifier)
         notificationsEnabled = HonbakoChapterAlerts.preferenceEnabled(for: manga.identifier)
         let permission = await NotificationManager.shared.authorizationStatus()
         notificationsAuthorized = permission == .authorized || permission == .provisional || permission == .ephemeral
@@ -74,6 +76,23 @@ final class HonbakoReaderActionsModel: ObservableObject {
         busy = true
         defer { busy = false }
         await OfflineKeeper.shared.keep(chosen.filter { !$0.locked }, of: manga)
+        message = nil
+        await refresh()
+    }
+
+    var getsNewChapters: Bool { manga.sourceKey != FilesSource.key }
+
+    func setSavesNewChapters(_ on: Bool) async {
+        guard !busy else { return }
+        guard isInLibrary else {
+            message = String(localized: "Add this manga to your library to download new chapters.")
+            return
+        }
+        guard HonbakoProStore.shared.hasPro else { return }
+        busy = true
+        defer { busy = false }
+        await NewChapterDownloads.shared.turn(on, for: manga.identifier)
+        if on { Task { await HonbakoChapterAlerts.shared.updateAvailability() } }
         message = nil
         await refresh()
     }

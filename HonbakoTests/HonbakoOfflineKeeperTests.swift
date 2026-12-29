@@ -248,6 +248,111 @@ private final class OfflineRig: Sendable {
         try await rig.until("The chapter is kept") { rig.states("one").last == .kept }
     }
 
+    @Test("New chapters are saved on Wi-Fi alone, and only while the app is open or iOS gave it time; cut off, they wait and don't fail")
+    func newOnes() async throws {
+        let rig = OfflineRig(), keeper = rig.keeper()
+        await rig.site.close("one")
+        await keeper.keep([.init(key: "one")], of: rig.book(), byItself: true)
+        await keeper.newOnesAreDone()
+        #expect(await keeper.state(of: rig.id("one")) == .held)
+        #expect(await rig.site.asked.isEmpty)
+
+        await keeper.connectionChanged(to: .wifi)
+        try await rig.until("The site is asked") { await rig.site.asked.count == 1 }
+        await keeper.connectionChanged(to: .cellular)
+        #expect(await keeper.state(of: rig.id("one")) == .held)
+        await keeper.connectionChanged(to: .wifi)
+        try await rig.until("The site is asked again") { await rig.site.asked.count == 2 }
+        await keeper.appIsBehind()
+        #expect(await keeper.state(of: rig.id("one")) == .held)
+        await rig.site.open()
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(!rig.shelf.has(rig.id("one")) && !rig.states("one").contains(.failed))
+
+        #expect(await rig.keeper().listed(of: rig.book().identifier) == ["one": .held], "Still a new one after the app starts again")
+        await keeper.turnBegan()
+        await keeper.newOnesAreDone()
+        #expect(rig.shelf.has(rig.id("one")))
+    }
+
+    @Test("When the time iOS gave is up, whoever waits for the new chapters hears so, and they go on once the app is open")
+    func turnIsOver() async throws {
+        let rig = OfflineRig(), keeper = rig.keeper()
+        await rig.site.close("one")
+        await keeper.connectionChanged(to: .wifi)
+        await keeper.appIsBehind()
+        await keeper.turnBegan()
+        await keeper.keep([.init(key: "one"), .init(key: "two")], of: rig.book(), byItself: true)
+        try await rig.until("The site is asked") { await rig.site.asked == ["one"] }
+        let waiting = Task { await keeper.newOnesAreDone() }
+        try await Task.sleep(for: .milliseconds(20))
+        await keeper.turnEnded()
+        await waiting.value
+        #expect(await keeper.listed(of: rig.book().identifier) == ["one": .held, "two": .held])
+        await rig.site.open()
+        await keeper.appIsInFront()
+        try await rig.until("Both are kept") { rig.states("two").last == .kept }
+        #expect(rig.states("one").last == .kept && !rig.states("one").contains(.failed))
+    }
+
+    @Test("What the reader asks for comes before new chapters, on any connection, and a new one they ask for is theirs")
+    func readersFirst() async throws {
+        let rig = OfflineRig(), keeper = rig.keeper()
+        await keeper.keep([.init(key: "new"), .init(key: "other")], of: rig.book(), byItself: true)
+        await keeper.keep([.init(key: "new"), .init(key: "mine")], of: rig.book())
+        try await rig.until("Both are kept") { rig.states("mine").last == .kept }
+        #expect(await rig.site.asked == ["new", "mine"])
+        #expect(await keeper.listed(of: rig.book().identifier) == ["other": .held])
+        await keeper.stopNew(of: rig.book().identifier, only: ["mine"])
+        #expect(await keeper.listed(of: rig.book().identifier) == ["other": .held])
+        await keeper.stopNew(of: rig.book().identifier, only: ["other"])
+        #expect(await keeper.listed(of: rig.book().identifier).isEmpty)
+    }
+
+    @Test("Turned on for a book, its next new chapters are saved, what was read makes room, and turned off it leaves all as it is", .sharedStore)
+    func followsABook() async throws {
+        let scope = try SharedStoreScope()
+        defer { scope.cleanUp() }
+        let rig = OfflineRig(), keeper = rig.keeper(), id = scope.series("s"), book = rig.book("s", from: id.sourceKey)
+        let downloads = NewChapterDownloads(shelf: rig.shelf, keeper: keeper, allowed: { true })
+        func list(_ count: Int) async {
+            let chapters = (1...count).reversed().map { HonbakoKit.Chapter(key: "\($0)", chapterNumber: Float($0)) }
+            await LibraryDatabase.shared.seriesWrites.perform { context in
+                if context.book(id).isOnShelf { _ = context.book(id).keepChapters(chapters) } else { context.book(id).shelve(book, with: chapters) }
+                context.keep("test")
+            }
+        }
+        func kept() -> Set<String> { rig.shelf.names(in: rig.shelf.place(of: id)) }
+        await keeper.connectionChanged(to: .wifi)
+        await list(2)
+        await downloads.settle(book)
+        #expect(await !downloads.isOn(id))
+        #expect(await keeper.listed(of: id).isEmpty)
+        await downloads.turn(true, for: id)
+        await downloads.settle(book)
+        #expect(await keeper.listed(of: id).isEmpty)
+
+        await list(15)
+        await downloads.settle(book)
+        await keeper.newOnesAreDone()
+        #expect(kept() == Set((3...12).map(String.init)))
+        #expect(await rig.site.asked == (3...12).map(String.init))
+
+        await ReadingRecord.finish(["3", "4"].map { .init(sourceKey: id.sourceKey, mangaKey: id.mangaKey, chapterKey: $0) })
+        let again = NewChapterDownloads(shelf: rig.shelf, keeper: keeper, allowed: { true })
+        #expect(await again.isOn(id), "Known after the app starts again")
+        await again.settle(book)
+        await keeper.newOnesAreDone()
+        #expect(kept().isSuperset(of: (5...14).map(String.init)) && !kept().contains("15"))
+
+        await again.turn(false, for: id)
+        await list(20)
+        await again.settle(book)
+        #expect(await !again.isOn(id))
+        #expect(await keeper.listed(of: id).isEmpty)
+        #expect(kept().contains("14"))
+    }
+
     @Test("A source that is gone, a site that is closed and an empty chapter fail; asking again starts over", arguments: ["gone", "closed", "empty"])
     func fails(why: String) async throws {
         let rig = OfflineRig(), keeper = rig.keeper(), source = why == "gone" ? "gone" : "site"

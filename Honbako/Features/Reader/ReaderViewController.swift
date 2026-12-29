@@ -154,6 +154,7 @@ final class ReaderViewController: BaseObservingViewController, UIGestureRecogniz
 
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
+        ReadDownloads.reader = self
         followSystemAppearance()
     }
 
@@ -185,6 +186,7 @@ final class ReaderViewController: BaseObservingViewController, UIGestureRecogniz
         guard !honbakoIsPreparingOpening else { return }
         honbakoSetJapaneseLearningActive(false)
         if !honbakoIsClosing { session.leave() }
+        if ReadDownloads.reader === self { ReadDownloads.reader = nil }
         ReadDownloads.clear()
         HonbakoAutomationService.shared.markReadingInactive()
         HonbakoPageCoachingService.shared.detachReader(owner: self)

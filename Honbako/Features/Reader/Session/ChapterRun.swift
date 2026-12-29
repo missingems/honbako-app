@@ -54,7 +54,7 @@ struct ChapterRun {
     }
 }
 
-private extension HonbakoKit.Chapter {
+extension HonbakoKit.Chapter {
     func isCopy(of other: HonbakoKit.Chapter) -> Bool {
         guard chapterNumber == other.chapterNumber, volumeNumber == other.volumeNumber else { return false }
         return chapterNumber != nil || volumeNumber != nil || title == other.title

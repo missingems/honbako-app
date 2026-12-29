@@ -19,7 +19,7 @@ enum HonbakoProCatalog {
         var main: [Entry] = [
             .init(id: "offline", symbol: "arrow.down.circle", title: String(localized: "Offline Reading"),
                   summary: String(localized: "Download chapters and read them without a connection."),
-                  story: String(localized: "Download the chapter you’re reading, or the whole book. Downloaded chapters open from your iPhone with no connection, where the source allows downloads."), screenshot: "ShowcaseOffline"),
+                  story: String(localized: "Download the chapter you’re reading, or the whole book. Turn on Download New Chapters for a book, and up to 10 new chapters are saved over Wi-Fi, with room for more as you read. Downloaded chapters open with no connection, where the source allows downloads."), screenshot: "ShowcaseOffline"),
             .init(id: "cloudProgress", symbol: "icloud", title: String(localized: "iCloud Sync"),
                   summary: String(localized: "Keep your library and your place in every book on all your devices."),
                   story: String(localized: "Your library, bookmarks, reading progress and sources stay the same on your iPhone and iPad, and come back when you change devices. They are kept in your own iCloud.")),

@@ -22,7 +22,10 @@ enum Shelf {
                 context.takeOffShelf(books)
                 context.keep("take books off the shelf")
             }
-            for book in books { await OfflineKeeper.shared.remove(book) }
+            for book in books {
+                await NewChapterDownloads.shared.turn(false, for: book)
+                await OfflineKeeper.shared.remove(book)
+            }
         }
         if books.count > 100 { await AppFront.wait { await take() } } else { await take() }
         await say(.booksRemoved, of: books)

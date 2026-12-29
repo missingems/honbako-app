@@ -287,6 +287,9 @@
 "Checking the App Store…" = "正在檢查 App Store…";
 "Restore Purchases" = "回復購買項目";
 "Offline Reading" = "離線閱讀";
+"Download New Chapters" = "下載新章節";
+"Waiting for Wi-Fi" = "正在等待 Wi-Fi";
+"Add this manga to your library to download new chapters." = "將此漫畫加入書架後，即可下載新章節。";
 "Chapter Notifications" = "章節通知";
 "Pro purchases aren’t available yet. Reading your library remains free." = "Pro 暫時無法購買。書架閱讀仍可免費使用。";
 "The App Store couldn’t be reached. Try again later." = "無法連接 App Store。請稍後再試。";
@@ -1038,7 +1041,7 @@
 "Version %@" = "版本 %@";
 "Romaji appears over the words on a Japanese manga page. Tap a word for its kana reading, listen to it at normal or slow speed, and translate the phrase when you want to check yourself." = "日文漫畫頁面上的單字上方會顯示羅馬字。點一下單字可查看假名讀音，以正常或慢速聆聽，想核對理解時還可以翻譯整句。";
 "Download chapters and read them without a connection." = "下載章節，不必連線即可閱讀。";
-"Download the chapter you’re reading, or the whole book. Downloaded chapters open from your iPhone with no connection, where the source allows downloads." = "下載正在閱讀的章節，或下載整本書。已下載的章節不必連線即可在 iPhone 上打開，前提是來源允許下載。";
+"Download the chapter you’re reading, or the whole book. Turn on Download New Chapters for a book, and up to 10 new chapters are saved over Wi-Fi, with room for more as you read. Downloaded chapters open with no connection, where the source allows downloads." = "下載正在閱讀的章節，或下載整本書。為一本書開啟「下載新章節」後，最多 10 個新章節會透過 Wi-Fi 儲存，讀完後再儲存後面的章節。已下載的章節不必連線即可打開，前提是來源允許下載。";
 "Get a notification when a book you follow has a new chapter." = "你關注的書有新章節時收到通知。";
 "Turn on notifications for the books you follow. When Honbako finds a new chapter, it tells you, and a tap opens that chapter." = "為你關注的書開啟通知。Honbako 發現新章節時會通知你，點一下即可打開該章節。";
 "Put today’s reading time and new chapters on your Home Screen." = "把今天的閱讀時間和新章節放到主畫面上。";

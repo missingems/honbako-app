@@ -33,6 +33,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         NewChapterNews.shared.follow()
         Task { for await connection in Connection.changes { await OfflineKeeper.shared.connectionChanged(to: connection) } }
 
+        NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil) { _ in
+            Task { await OfflineKeeper.shared.appIsBehind() }
+        }
+
         Task {
             try? await Task.sleep(for: .seconds(1))
             Self.startProStore()
@@ -51,6 +55,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             Task { await LibraryCopies.shared.keepUp() }
             OfflineShelf.device.leaveOutOfBackup()
             Task {
+                if application.applicationState == .background { await OfflineKeeper.shared.appIsBehind() }
                 await OfflineKeeper.shared.carryOn()
                 await repairDownloadsLater()
             }

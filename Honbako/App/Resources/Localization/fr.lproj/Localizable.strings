@@ -577,6 +577,9 @@
 "Official Grok Instructions" = "Instructions officielles de Grok";
 "Offline Options" = "Options hors ligne";
 "Offline Reading" = "Lecture hors ligne";
+"Download New Chapters" = "Télécharger les nouveaux chapitres";
+"Waiting for Wi-Fi" = "En attente du Wi-Fi";
+"Add this manga to your library to download new chapters." = "Ajoutez ce manga à votre bibliothèque pour télécharger les nouveaux chapitres.";
 "Offline copies removed." = "Copies hors ligne retirées.";
 "On" = "Activé";
 "On ChatGPT web, open Plugins. Choose +, then Add custom MCP server." = "Sur le site web de ChatGPT, ouvrez « Plugins ». Choisissez « + », puis « Add custom MCP server ».";
@@ -1035,7 +1038,7 @@
 "Version %@" = "Version %@";
 "Romaji appears over the words on a Japanese manga page. Tap a word for its kana reading, listen to it at normal or slow speed, and translate the phrase when you want to check yourself." = "Le romaji s’affiche au-dessus des mots d’une page de manga en japonais. Touchez un mot pour voir sa lecture en kana, écoutez-le à vitesse normale ou lente, et traduisez la phrase quand vous voulez vérifier.";
 "Download chapters and read them without a connection." = "Téléchargez des chapitres et lisez-les sans connexion.";
-"Download the chapter you’re reading, or the whole book. Downloaded chapters open from your iPhone with no connection, where the source allows downloads." = "Téléchargez le chapitre en cours ou le livre entier. Les chapitres téléchargés s’ouvrent depuis votre iPhone sans connexion, lorsque la source autorise les téléchargements.";
+"Download the chapter you’re reading, or the whole book. Turn on Download New Chapters for a book, and up to 10 new chapters are saved over Wi-Fi, with room for more as you read. Downloaded chapters open with no connection, where the source allows downloads." = "Téléchargez le chapitre en cours ou le livre entier. Activez Télécharger les nouveaux chapitres pour un livre : jusqu’à 10 nouveaux chapitres sont enregistrés en Wi-Fi, et d’autres suivent au fil de votre lecture. Les chapitres téléchargés s’ouvrent sans connexion, lorsque la source autorise les téléchargements.";
 "Get a notification when a book you follow has a new chapter." = "Recevez une notification quand un livre que vous suivez a un nouveau chapitre.";
 "Turn on notifications for the books you follow. When Honbako finds a new chapter, it tells you, and a tap opens that chapter." = "Activez les notifications pour les livres que vous suivez. Quand Honbako trouve un nouveau chapitre, il vous prévient, et un toucher ouvre ce chapitre.";
 "Put today’s reading time and new chapters on your Home Screen." = "Affichez le temps de lecture du jour et les nouveaux chapitres sur votre écran d’accueil.";

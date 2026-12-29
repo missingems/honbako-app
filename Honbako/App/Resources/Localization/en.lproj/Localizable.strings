@@ -287,6 +287,9 @@
 "Checking the App Store…" = "Checking the App Store…";
 "Restore Purchases" = "Restore Purchases";
 "Offline Reading" = "Offline Reading";
+"Download New Chapters" = "Download New Chapters";
+"Waiting for Wi-Fi" = "Waiting for Wi-Fi";
+"Add this manga to your library to download new chapters." = "Add this manga to your library to download new chapters.";
 "Chapter Notifications" = "Chapter Notifications";
 "Pro purchases aren’t available yet. Reading your library remains free." = "Pro purchases aren’t available yet. Reading your library remains free.";
 "The App Store couldn’t be reached. Try again later." = "The App Store couldn’t be reached. Try again later.";
@@ -716,7 +719,7 @@
 "Version %@" = "Version %@";
 "Romaji appears over the words on a Japanese manga page. Tap a word for its kana reading, listen to it at normal or slow speed, and translate the phrase when you want to check yourself." = "Romaji appears over the words on a Japanese manga page. Tap a word for its kana reading, listen to it at normal or slow speed, and translate the phrase when you want to check yourself.";
 "Download chapters and read them without a connection." = "Download chapters and read them without a connection.";
-"Download the chapter you’re reading, or the whole book. Downloaded chapters open from your iPhone with no connection, where the source allows downloads." = "Download the chapter you’re reading, or the whole book. Downloaded chapters open from your iPhone with no connection, where the source allows downloads.";
+"Download the chapter you’re reading, or the whole book. Turn on Download New Chapters for a book, and up to 10 new chapters are saved over Wi-Fi, with room for more as you read. Downloaded chapters open with no connection, where the source allows downloads." = "Download the chapter you’re reading, or the whole book. Turn on Download New Chapters for a book, and up to 10 new chapters are saved over Wi-Fi, with room for more as you read. Downloaded chapters open with no connection, where the source allows downloads.";
 "Get a notification when a book you follow has a new chapter." = "Get a notification when a book you follow has a new chapter.";
 "Turn on notifications for the books you follow. When Honbako finds a new chapter, it tells you, and a tap opens that chapter." = "Turn on notifications for the books you follow. When Honbako finds a new chapter, it tells you, and a tap opens that chapter.";
 "Put today’s reading time and new chapters on your Home Screen." = "Put today’s reading time and new chapters on your Home Screen.";

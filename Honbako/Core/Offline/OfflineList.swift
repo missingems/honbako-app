@@ -22,10 +22,11 @@ struct OfflineJob: Sendable, Identifiable {
     var book: HonbakoKit.Manga
     let chapter: HonbakoKit.Chapter
     var failed: Bool
+    var byItself: Bool
 
-    init(_ chapter: HonbakoKit.Chapter, of book: HonbakoKit.Manga, failed: Bool = false) {
+    init(_ chapter: HonbakoKit.Chapter, of book: HonbakoKit.Manga, failed: Bool = false, byItself: Bool = false) {
         id = ChapterIdentifier(sourceKey: book.sourceKey, mangaKey: book.key, chapterKey: chapter.key)
-        (self.book, self.chapter, self.failed) = (book, chapter, failed)
+        (self.book, self.chapter, self.failed, self.byItself) = (book, chapter, failed, byItself)
         self.book.chapters = nil
     }
 }
@@ -35,7 +36,7 @@ struct OfflineList: Sendable {
 
     init(_ jobs: [OfflineJob] = []) { self.jobs = jobs }
 
-    var waiting: Int { jobs.count { !$0.failed } }
+    var waiting: Int { jobs.count { !$0.failed && !$0.byItself } }
     var books: Set<MangaIdentifier> { Set(jobs.map(\.id.mangaIdentifier)) }
 
     mutating func add(_ new: [OfflineJob]) -> [OfflineJob] {
@@ -46,9 +47,16 @@ struct OfflineList: Sendable {
         return added
     }
 
-    func next(besides busy: Set<String>) -> [OfflineJob] {
+    mutating func adopt(_ asked: [ChapterIdentifier]) -> Bool {
+        let places = jobs.indices.filter { jobs[$0].byItself && !jobs[$0].failed && asked.contains(jobs[$0].id) }
+        for place in places { jobs[place].byItself = false }
+        return !places.isEmpty
+    }
+
+    func next(besides busy: Set<String>, where mayStart: (OfflineJob) -> Bool = { _ in true }) -> [OfflineJob] {
         var busy = busy
-        return jobs.filter { !$0.failed && busy.insert($0.id.sourceKey).inserted }
+        let ready = jobs.filter { !$0.failed && mayStart($0) }
+        return (ready.filter { !$0.byItself } + ready.filter(\.byItself)).filter { busy.insert($0.id.sourceKey).inserted }
     }
 
     mutating func fail(_ id: ChapterIdentifier) {
@@ -68,6 +76,7 @@ extension OfflineList: Codable {
         let book: Int
         let chapter: HonbakoKit.Chapter
         let failed: Bool
+        let byItself: Bool?
     }
 
     private enum Part: String, CodingKey { case books, chapters }
@@ -77,7 +86,7 @@ extension OfflineList: Codable {
         let books = try parts.decode([HonbakoKit.Manga].self, forKey: .books)
         self.init(try parts.decode([Line].self, forKey: .chapters).compactMap { line in
             guard books.indices.contains(line.book) else { return nil }
-            return OfflineJob(line.chapter, of: books[line.book], failed: line.failed)
+            return OfflineJob(line.chapter, of: books[line.book], failed: line.failed, byItself: line.byItself ?? false)
         })
     }
 
@@ -89,7 +98,7 @@ extension OfflineList: Codable {
                 places[job.id.mangaIdentifier] = place
                 books.append(job.book)
             }
-            return Line(book: place, chapter: job.chapter, failed: job.failed)
+            return Line(book: place, chapter: job.chapter, failed: job.failed, byItself: job.byItself ? true : nil)
         }
         var parts = encoder.container(keyedBy: Part.self)
         try parts.encode(books, forKey: .books)

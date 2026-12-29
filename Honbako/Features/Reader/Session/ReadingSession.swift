@@ -1,5 +1,6 @@
 import Foundation
 import HonbakoKit
+import UIKit
 
 @MainActor
 final class ReadingSession {
@@ -254,6 +255,13 @@ enum ReadDownloads {
     private static var waiting: [ChapterIdentifier] {
         get { UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([ChapterIdentifier].self, from: $0) } ?? [] }
         set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: key) }
+    }
+
+    static weak var reader: UIViewController?
+
+    static func clear(_ chapters: [ChapterIdentifier]) async {
+        chapters.forEach(add)
+        if reader == nil { await clear()?.value }
     }
 
     static func add(_ chapter: ChapterIdentifier) {

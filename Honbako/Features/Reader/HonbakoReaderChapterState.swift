@@ -16,6 +16,7 @@ final class HonbakoReaderChapterState: ObservableObject {
     private var generation = 0
 
     var underway: [String] { offline.filter { $0.value.isUnderway }.keys.sorted() }
+    var waitsForWiFi: Bool { !underway.isEmpty && underway.allSatisfy { offline[$0] == .held } }
     var failed: Set<String> { Set(offline.filter { $0.value == .failed }.keys) }
     var hasCopies: Bool { offline.values.contains { $0 == .kept || $0 == .failed } }
     var progress: Double? {

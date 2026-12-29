@@ -287,6 +287,9 @@
 "Checking the App Store…" = "App Storeに確認中…";
 "Restore Purchases" = "購入を復元";
 "Offline Reading" = "オフライン読書";
+"Download New Chapters" = "新着チャプターをダウンロード";
+"Waiting for Wi-Fi" = "Wi-Fi接続を待っています";
+"Add this manga to your library to download new chapters." = "新着チャプターをダウンロードするには、このマンガを本棚に追加してください。";
 "Chapter Notifications" = "チャプターの通知";
 "Pro purchases aren’t available yet. Reading your library remains free." = "Proはまだ購入できません。本棚の読書は引き続き無料です。";
 "The App Store couldn’t be reached. Try again later." = "App Storeに接続できませんでした。しばらくしてからお試しください。";
@@ -1038,7 +1041,7 @@
 "Version %@" = "バージョン %@";
 "Romaji appears over the words on a Japanese manga page. Tap a word for its kana reading, listen to it at normal or slow speed, and translate the phrase when you want to check yourself." = "日本語のマンガのページで、単語の上にローマ字が表示されます。単語をタップするとかなの読みを確認でき、通常またはゆっくりの速度で聞けます。答え合わせをしたいときはフレーズを翻訳できます。";
 "Download chapters and read them without a connection." = "チャプターをダウンロードして、通信なしで読めます。";
-"Download the chapter you’re reading, or the whole book. Downloaded chapters open from your iPhone with no connection, where the source allows downloads." = "読んでいるチャプターだけ、または本全体をダウンロードできます。ダウンロードしたチャプターは通信なしでiPhoneから開けます。ソースがダウンロードを許可している場合に利用できます。";
+"Download the chapter you’re reading, or the whole book. Turn on Download New Chapters for a book, and up to 10 new chapters are saved over Wi-Fi, with room for more as you read. Downloaded chapters open with no connection, where the source allows downloads." = "読んでいるチャプターだけ、または本全体をダウンロードできます。本ごとに「新着チャプターをダウンロード」をオンにすると、新しいチャプターが10話までWi-Fiで保存され、読み進めると次のチャプターが保存されます。ダウンロードしたチャプターは通信なしで開けます。ソースがダウンロードを許可している場合に利用できます。";
 "Get a notification when a book you follow has a new chapter." = "フォローしている本に新しいチャプターが出たら通知します。";
 "Turn on notifications for the books you follow. When Honbako finds a new chapter, it tells you, and a tap opens that chapter." = "フォローしている本の通知をオンにできます。Honbakoが新しいチャプターを見つけるとお知らせし、タップするとそのチャプターが開きます。";
 "Put today’s reading time and new chapters on your Home Screen." = "今日の読書時間と新着チャプターをホーム画面に表示できます。";

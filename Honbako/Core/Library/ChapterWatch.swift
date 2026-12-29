@@ -14,7 +14,15 @@ actor ChapterWatch {
     }
 
     nonisolated func register() {
-        Self.turn.register { await self.look() } tidyUp: { await self.stop() }
+        Self.turn.register {
+            await OfflineKeeper.shared.turnBegan()
+            await self.look()
+            await OfflineKeeper.shared.newOnesAreDone()
+            await OfflineKeeper.shared.turnEnded()
+        } tidyUp: {
+            await OfflineKeeper.shared.turnEnded()
+            await self.stop()
+        }
     }
 
     func plan(mayLookNow: Bool = true) async {
@@ -67,9 +75,11 @@ actor ChapterWatch {
             guard let source = await SourceList.shared.source(book.sourceKey) else { continue }
             do {
                 let answer = try await HonbakoLanguageChapterLoader.update(source: source, manga: book, needsDetails: withDetails)
-                guard let news = await keep(answer, of: book, withDetails: withDetails) else { continue }
-                await HonbakoInbox.shared.recordChapters(news)
-                await NotificationManager.shared.enqueueNewChapters([news])
+                if let news = await keep(answer, of: book, withDetails: withDetails) {
+                    await HonbakoInbox.shared.recordChapters(news)
+                    await NotificationManager.shared.enqueueNewChapters([news])
+                }
+                await NewChapterDownloads.shared.settle(book)
             } catch { AppLog.problem("\(book.identifier) couldn't be looked at: \(error)") }
         }
         await NotificationManager.shared.deliverPendingNotifications()

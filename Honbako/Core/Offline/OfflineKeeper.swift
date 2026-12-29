@@ -35,6 +35,8 @@ actor OfflineKeeper {
     private var holds: Set<Hold> = []
     private var mayStart = false
     private var savedSinceIdle = 0
+    private var isOnWiFi = false, isBehind = false, hasTurn = false
+    private var waitingForNew: [CheckedContinuation<Void, Never>] = []
 
     init(
         shelf: OfflineShelf, saver: ChapterSaver = ChapterSaver(), earlierQueue: String? = nil, askingForTime: Bool = false,
@@ -46,16 +48,22 @@ actor OfflineKeeper {
         time = askingForTime ? OfflineBackgroundTime() : nil
     }
 
-    func keep(_ chapters: [HonbakoKit.Chapter], of book: HonbakoKit.Manga) async {
+    func keep(_ chapters: [HonbakoKit.Chapter], of book: HonbakoKit.Manga, byItself: Bool = false) async {
         guard await allowed() else { return }
         mayStart = true
-        let wanted = chapters.map { OfflineJob($0, of: book) }.filter { !shelf.has($0.id) }
+        let wanted = chapters.map { OfflineJob($0, of: book, byItself: byItself) }.filter { !shelf.has($0.id) }
+        let isAdopted = !byItself && list.adopt(wanted.map(\.id))
         let added = list.add(wanted)
-        guard !added.isEmpty else { return }
+        guard isAdopted || !added.isEmpty else { return }
         file.save(list)
-        report(added.map(\.id))
-        lift(.outOfTime)
+        report(isAdopted ? wanted.map(\.id) : added.map(\.id))
+        if !byItself { lift(.outOfTime) }
         goOn()
+    }
+
+    func stopNew(of book: MangaIdentifier, only chapters: Set<String>? = nil) {
+        drop { $0.byItself && $0.id.mangaIdentifier == book && chapters?.contains($0.id.chapterKey) != false }
+        startWhatCan()
     }
 
     func stop(_ chapters: [ChapterIdentifier]) {
@@ -91,16 +99,56 @@ actor OfflineKeeper {
     }
 
     func connectionChanged(to connection: Connection) {
+        isOnWiFi = connection == .wifi
+        defer { settleNew() }
         if connection != .wifi, Choices.savesOnWiFiOnly.value { hold(.onlyOnWiFi) } else { lift(.onlyOnWiFi) }
     }
 
-    func appIsInFront() { lift(.outOfTime) }
+    func appIsInFront() {
+        isBehind = false
+        lift(.outOfTime)
+        settleNew()
+    }
+
+    func appIsBehind() {
+        isBehind = true
+        settleNew()
+    }
+
+    func turnBegan() {
+        hasTurn = true
+        settleNew()
+    }
+
+    func turnEnded() {
+        hasTurn = false
+        settleNew()
+    }
+
+    func newOnesAreDone() async {
+        guard isSavingNew else { return }
+        await withCheckedContinuation { waitingForNew.append($0) }
+    }
+
+    private var mayStartNew: Bool { isOnWiFi && (hasTurn || !isBehind) }
+    private var isSavingNew: Bool { saving.values.contains { isNew($0.chapter) } }
+    private func isNew(_ chapter: ChapterIdentifier) -> Bool { list.jobs.contains { $0.id == chapter && $0.byItself } }
+
+    private func settleNew() {
+        guard list.jobs.contains(where: \.byItself) else { return }
+        if !mayStartNew {
+            for (source, now) in saving where isNew(now.chapter) { saving.removeValue(forKey: source)?.work?.cancel() }
+        }
+        report(list.jobs.filter { $0.byItself && !$0.failed }.map(\.id))
+        startWhatCan()
+    }
 
     func hold(_ reason: Hold) {
         guard holds.insert(reason).inserted, holds.count == 1 else { return }
         for source in Array(saving.keys) { saving.removeValue(forKey: source)?.work?.cancel() }
         time?.giveBack()
         report(list.jobs.map(\.id))
+        tellWaiting()
     }
 
     func lift(_ reason: Hold) {
@@ -121,7 +169,7 @@ actor OfflineKeeper {
 
     private func state(of job: OfflineJob) -> OfflineState {
         if let now = saving[job.id.sourceKey], now.chapter == job.id { return now.state }
-        return job.failed ? .failed : holds.isEmpty ? .waiting : .held
+        return job.failed ? .failed : holds.isEmpty && (mayStartNew || !job.byItself) ? .waiting : .held
     }
 
     private func states(_ jobs: [OfflineJob]) -> [String: OfflineState] {
@@ -139,24 +187,31 @@ actor OfflineKeeper {
     }
 
     private func startWhatCan() {
+        defer { tellWaiting() }
         guard mayStart, holds.isEmpty else { return }
-        for job in list.next(besides: Set(saving.keys)) { start(job) }
-        if saving.isEmpty {
+        for job in list.next(besides: Set(saving.keys), where: { mayStartNew || !$0.byItself }) { start(job) }
+        if saving.isEmpty || list.waiting == 0 {
             savedSinceIdle = 0
             time?.giveBack()
         }
     }
 
+    private func tellWaiting() {
+        guard !waitingForNew.isEmpty, !isSavingNew else { return }
+        waitingForNew.forEach { $0.resume() }
+        waitingForNew = []
+    }
+
     private func goOn() {
         startWhatCan()
-        if !saving.isEmpty { time?.ask { [weak self] in await self?.hold(.outOfTime) } }
+        if !saving.isEmpty, list.waiting > 0 { time?.ask { [weak self] in await self?.hold(.outOfTime) } }
     }
 
     private func start(_ job: OfflineJob) {
         var now = Saving(chapter: job.id)
         let ticket = now.ticket, saver = saver, desk = shelf.desks.appendingPathComponent(ticket.uuidString, isDirectory: true)
         now.work = Task { [weak self] in
-            await HonbakoSourceUrgency.$current.withValue(.background) {
+            await job.unseen {
                 let result: Result<URL, any Error>
                 do {
                     result = .success(try await saver.save(job, on: desk) { [weak self] page, count in
@@ -190,7 +245,7 @@ actor OfflineKeeper {
             AppLog.problem("Keeping \(job.id.chapterKey) failed: \(error)")
             list.fail(job.id)
         }
-        savedSinceIdle += 1
+        if !job.byItself { savedSinceIdle += 1 }
         file.save(list)
         report([job.id])
         startWhatCan()
@@ -204,5 +259,17 @@ actor OfflineKeeper {
         file.save(list)
         if !quietly { report(gone) }
         return gone
+    }
+}
+
+private extension OfflineJob {
+    func unseen(_ work: () async -> Void) async {
+        await HonbakoSourceUrgency.$current.withValue(.background) {
+            #if HONBAKO_APP && HONBAKO_JAVA_EXTENSIONS
+            await HonbakoCloudflareCheck.$mayInterrupt.withValue(!byItself) { await work() }
+            #else
+            await work()
+            #endif
+        }
     }
 }

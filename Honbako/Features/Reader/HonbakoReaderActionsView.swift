@@ -9,6 +9,7 @@ struct HonbakoReaderActionsView: View {
     @State private var removing: HonbakoRemovalLoss?
     @State private var repairing = false
     @State private var hearsOfChapters = false
+    @State private var savesNewChapters = false
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     let sourceAvailable: Bool
@@ -56,7 +57,8 @@ struct HonbakoReaderActionsView: View {
             if !chapterState.underway.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text(chapterState.underway.count == 1 ? String(localized: "Downloading Chapter")
+                        Text(chapterState.waitsForWiFi ? String(localized: "Waiting for Wi-Fi")
+                            : chapterState.underway.count == 1 ? String(localized: "Downloading Chapter")
                             : String(localized: "Downloading \(chapterState.underway.count) Chapters"))
                         Spacer()
                         Button("Cancel", action: cancelDownloads).buttonStyle(.borderless)
@@ -81,20 +83,13 @@ struct HonbakoReaderActionsView: View {
                 }
                 .accessibilityIdentifier("Honbako.Reader.DownloadFailed")
             }
-            Toggle(isOn: Binding(get: { hearsOfChapters }, set: turnNotifications)) {
-                Label {
-                    HStack {
-                        Text("Notifications")
-                        Spacer()
-                        if !pro.hasPro { Text("Pro").honbakoPaperInk() }
-                    }
-                } icon: { Image(systemName: "bell").foregroundStyle(.tint) }
-                .honbakoReaderTint()
+            if model.getsNewChapters {
+                proSwitch("Download New Chapters", symbol: "arrow.down.to.line", isOn: savesNewChapters, turn: turnNewChapters)
+                    .accessibilityIdentifier("Honbako.Reader.DownloadNew")
             }
-            .tint(Color(uiColor: .systemGreen))
-            .disabled(model.busy)
-            .accessibilityLabel("New Chapter Notifications")
-            .accessibilityIdentifier("Honbako.Reader.Notify")
+            proSwitch("Notifications", symbol: "bell", isOn: hearsOfChapters, turn: turnNotifications)
+                .accessibilityLabel("New Chapter Notifications")
+                .accessibilityIdentifier("Honbako.Reader.Notify")
             if model.notificationsDenied {
                 Button("Open Notification Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
@@ -105,6 +100,7 @@ struct HonbakoReaderActionsView: View {
         }
         .task { await model.refresh() }
         .onChange(of: isTold, initial: true) { _, told in hearsOfChapters = told }
+        .onChange(of: isSaved, initial: true) { _, saved in savesNewChapters = saved }
         .onReceive(NotificationCenter.default.publisher(for: .shelfChanged)) { _ in Task { await model.refresh() } }
         .onReceive(NotificationCenter.default.publisher(for: HonbakoProStore.entitlementChangedNotification)) { _ in Task { await model.refresh() } }
         .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await model.refresh() } } }
@@ -117,6 +113,31 @@ struct HonbakoReaderActionsView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: { $0.message }
+    }
+
+    private func proSwitch(_ title: LocalizedStringKey, symbol: String, isOn: Bool, turn: @escaping (Bool) -> Void) -> some View {
+        Toggle(isOn: Binding(get: { isOn }, set: turn)) {
+            Label {
+                HStack {
+                    Text(title)
+                    Spacer()
+                    if !pro.hasPro { Text("Pro").honbakoPaperInk() }
+                }
+            } icon: { Image(systemName: symbol).foregroundStyle(.tint) }
+            .honbakoReaderTint()
+        }
+        .tint(Color(uiColor: .systemGreen))
+        .disabled(model.busy)
+    }
+
+    private var isSaved: Bool { model.isInLibrary && pro.hasPro && model.savesNewChapters }
+
+    private func turnNewChapters(_ on: Bool) {
+        savesNewChapters = on
+        Task {
+            if model.isInLibrary, !pro.hasPro { requestPro(.offline) } else { await model.setSavesNewChapters(on) }
+            savesNewChapters = isSaved
+        }
     }
 
     private var isTold: Bool { model.isInLibrary && pro.hasPro && model.notificationsEnabled && model.notificationsAuthorized }
