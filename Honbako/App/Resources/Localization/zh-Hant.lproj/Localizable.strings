@@ -715,6 +715,10 @@
 "Honbako.Push.StillWaiting" = "仍有請求在等待。打開 Honbako 核准或拒絕。";
 "New Chapters" = "新章節";
 "New chapters in your library. Requires Honbako Pro." = "書架中的新章節。需要 Honbako Pro。";
+"Library · Medium and large" = "書庫 · 中型和大型";
+"Your books on a shelf, the one you read last first." = "你的書擺在書架上，最近讀的排在最前。";
+"No books yet." = "還沒有書。";
+"Books you add to your library stand here." = "加入書庫的書會擺在這裡。";
 "Reading Time" = "閱讀時間";
 "Minutes read today and over the last 7 days. Requires Honbako Pro." = "今天和過去 7 天的閱讀分鐘數。需要 Honbako Pro。";
 "Continue the book you last read." = "繼續閱讀上次讀的書。";
@@ -983,7 +987,7 @@
 "Included with Pro" = "Pro 包含";
 "Reading Time · Small and medium" = "閱讀時間 · 小型和中型";
 "New Chapters · Medium and large" = "新章節 · 中型和大型";
-"Reading Time counts your saved reading sessions. New Chapters updates when Honbako checks your library, so it can lag." = "「閱讀時間」統計已儲存的閱讀工作階段。「新章節」會在 Honbako 檢查書架時更新，因此可能有延遲。";
+"Reading Time counts your saved reading sessions. New Chapters updates when Honbako checks your library, so it can lag. Library shows the book you read last first. With Pro, books with new chapters come next." = "「閱讀時間」統計已儲存的閱讀工作階段。「新章節」會在 Honbako 檢查書架時更新，因此可能有延遲。「書庫」把你最近讀的書放在最前面。使用 Pro 時，有新章節的書排在其後。";
 "Agree to the extension terms before you add a repository or install an extension." = "加入存放庫或安裝擴充功能前，請先同意擴充功能條款。";
 "This link uses http. Honbako adds repositories only from https links." = "此連結使用 http。Honbako 只能透過 https 連結加入存放庫。";
 "This extension’s file isn’t offered over https, so it can’t be installed." = "此擴充功能的檔案未透過 https 提供，因此無法安裝。";
@@ -1050,7 +1054,7 @@
 "Get a notification when a book you follow has a new chapter." = "你關注的書有新章節時收到通知。";
 "Turn on notifications for the books you follow. When Honbako finds a new chapter, it tells you, and a tap opens that chapter." = "為你關注的書開啟通知。Honbako 發現新章節時會通知你，點一下即可打開該章節。";
 "Put today’s reading time and new chapters on your Home Screen." = "把今天的閱讀時間和新章節放到主畫面上。";
-"The Continue Reading widget is free. Pro adds Reading Time, which shows how long you read today, and New Chapters, which lists what came out for the books you follow." = "「繼續閱讀」小工具免費。Pro 增加「閱讀時間」，顯示你今天讀了多久；以及「新章節」，列出你關注的書的更新。";
+"The Continue Reading and Library widgets are free. Pro adds Reading Time, which shows how long you read today, New Chapters, which lists what came out for the books you follow, and new chapter counts on the Library shelf." = "「繼續閱讀」和「書庫」小工具免費。Pro 增加「閱讀時間」，顯示你今天讀了多久；「新章節」，列出你關注的書的更新；以及「書庫」書架上的新章節數量。";
 "Show the manga’s cover on the outside of iPhone Duo while you read." = "閱讀時在 iPhone Duo 的外側顯示漫畫封面。";
 "Open iPhone Duo to read and the outer display shows the cover of your manga, like holding the real book. Set it for the whole library or one manga at a time." = "打開 iPhone Duo 閱讀時，外螢幕會顯示漫畫封面，就像拿著一本真正的書。可以為整個書庫設定，也可以單獨為某部漫畫設定。";
 "Sources on the Main Screen" = "主畫面上的來源";
@@ -1239,3 +1243,17 @@
 "reader.text.speed" = "每分鐘詞數";
 "reader.text.play" = "播放";
 "reader.text.pause" = "暫停";
+"Your Library on the Home Screen" = "主畫面上的書庫";
+"A new widget stands your books on a shelf, the one you read last first. With Pro, books with new chapters come next." = "新的小工具把你的書擺在書架上，最近讀的排在最前。使用 Pro 時，有新章節的書排在其後。";
+"Turn Pages from Apple Watch" = "用 Apple Watch 翻頁";
+"Open a book on your iPhone and Honbako on your watch. Tap or slide on the watch to turn the page." = "在 iPhone 上打開一本書，在手錶上打開 Honbako。在手錶上點一下或滑動即可翻頁。";
+"Turn Pages from the Back" = "從背面翻頁";
+"With iPhone Duo open, swipe a finger across the outer display behind the book. Turn it on in Reading Options, under More." = "iPhone Duo 展開時，用手指在書背後的外側螢幕上滑動即可翻頁。在閱讀選項的「更多」中打開。";
+"Sentence by Sentence" = "逐句閱讀";
+"A novel can now show one sentence, or one word, at a time. Step with a tap, or press Play and set the speed." = "小說現在可以一次顯示一句或一個詞。點一下前進，或按播放並設定速度。";
+"Sharpen Pages" = "提高頁面清晰度";
+"Small or blurry pages can be drawn sharper on your device. Turn it on in Reading Options, under More." = "較小或模糊的頁面可以在裝置上繪製得更清晰。在閱讀選項的「更多」中打開。";
+"New Chapters Download Themselves" = "自動下載新章節";
+"Turn on Download New Chapters for a book, and up to 10 new chapters are saved over Wi-Fi as you read." = "為一本書打開「下載新章節」，最多 10 個新章節會隨著閱讀透過 Wi-Fi 儲存。";
+"Romaji for Every Japanese Book" = "每本日文書都有羅馬字";
+"Romaji on Page now works for your own files and your server’s books. It is larger, and easier to see on dark art." = "頁面羅馬字現在也適用於你自己的檔案和伺服器上的書。文字更大，在深色畫面上也更清楚。";

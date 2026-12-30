@@ -36,7 +36,7 @@ enum HonbakoProCatalog {
         var extras: [Entry] = [
             .init(id: "widgets", symbol: "widget.small", title: String(localized: "All Widgets"),
                   summary: String(localized: "Put today’s reading time and new chapters on your Home Screen."),
-                  story: String(localized: "The Continue Reading widget is free. Pro adds Reading Time, which shows how long you read today, and New Chapters, which lists what came out for the books you follow."), screenshot: "ShowcaseWidgets"),
+                  story: String(localized: "The Continue Reading and Library widgets are free. Pro adds Reading Time, which shows how long you read today, New Chapters, which lists what came out for the books you follow, and new chapter counts on the Library shelf."), screenshot: "ShowcaseWidgets"),
             .init(id: "coverDisplay", symbol: "book.closed", title: String(localized: "Duo Cover Display"),
                   summary: String(localized: "Show the manga’s cover on the outside of iPhone Duo while you read."),
                   story: String(localized: "Open iPhone Duo to read and the outer display shows the cover of your manga, like holding the real book. Set it for the whole library or one manga at a time."))

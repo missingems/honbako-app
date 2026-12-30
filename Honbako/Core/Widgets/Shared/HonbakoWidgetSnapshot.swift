@@ -7,6 +7,8 @@ struct HonbakoWidgetSnapshot: Codable, Equatable, Sendable {
     static let resumeKind = "Honbako.Resume"
     static let timeKind = "Honbako.ReadingTime"
     static let updatesKind = "Honbako.Updates"
+    static let shelfKind = "Honbako.Shelf"
+    static let shelfCount = 12
 
     var generatedAt: Date
     var proExpiresAt: Date?
@@ -14,6 +16,7 @@ struct HonbakoWidgetSnapshot: Codable, Equatable, Sendable {
     var updates: [Book]
     var readingDays: [ReadingDay]
     var libraryCheckedAt: Date?
+    var shelf: [Book]?
 
     struct Book: Codable, Equatable, Identifiable, Sendable {
         var sourceID: String
@@ -141,6 +144,11 @@ struct HonbakoWidgetSnapshot: Codable, Equatable, Sendable {
         var result = self
         result.updates = []
         result.readingDays = []
+        result.shelf = shelf?.map { book in
+            var book = book
+            book.updateCount = 0
+            return book
+        }
         return result
     }
 }

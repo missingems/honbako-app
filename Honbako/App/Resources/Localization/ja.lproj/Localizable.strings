@@ -715,6 +715,10 @@
 "Honbako.Push.StillWaiting" = "承認待ちのリクエストがあります。Honbakoを開いて、承認するか拒否してください。";
 "New Chapters" = "新着チャプター";
 "New chapters in your library. Requires Honbako Pro." = "本棚の新しいチャプター。Honbako Proが必要です。";
+"Library · Medium and large" = "ライブラリ · 中・大サイズ";
+"Your books on a shelf, the one you read last first." = "本棚に並ぶあなたの本。最後に読んだ本が先頭です。";
+"No books yet." = "まだ本がありません。";
+"Books you add to your library stand here." = "ライブラリに追加した本がここに並びます。";
 "Reading Time" = "読書時間";
 "Minutes read today and over the last 7 days. Requires Honbako Pro." = "今日と過去7日間の読書時間（分）。Honbako Proが必要です。";
 "Continue the book you last read." = "最後に読んだ本の続きを開きます。";
@@ -983,7 +987,7 @@
 "Included with Pro" = "Proに含まれます";
 "Reading Time · Small and medium" = "読書時間 · 小・中サイズ";
 "New Chapters · Medium and large" = "新着チャプター · 中・大サイズ";
-"Reading Time counts your saved reading sessions. New Chapters updates when Honbako checks your library, so it can lag." = "「読書時間」は保存された読書セッションを集計します。「新着チャプター」はHonbakoが本棚を確認したときに更新されるため、遅れることがあります。";
+"Reading Time counts your saved reading sessions. New Chapters updates when Honbako checks your library, so it can lag. Library shows the book you read last first. With Pro, books with new chapters come next." = "「読書時間」は保存された読書セッションを集計します。「新着チャプター」はHonbakoが本棚を確認したときに更新されるため、遅れることがあります。「ライブラリ」は最後に読んだ本を先頭に表示します。Proでは、新しい話がある本がその次に並びます。";
 "Agree to the extension terms before you add a repository or install an extension." = "リポジトリの追加や拡張機能のインストールの前に、拡張機能の規約に同意してください。";
 "This link uses http. Honbako adds repositories only from https links." = "このリンクはhttpです。Honbakoはhttpsのリンクからのみリポジトリを追加します。";
 "This extension’s file isn’t offered over https, so it can’t be installed." = "この拡張機能のファイルはhttpsで提供されていないため、インストールできません。";
@@ -1050,7 +1054,7 @@
 "Get a notification when a book you follow has a new chapter." = "フォローしている本に新しいチャプターが出たら通知します。";
 "Turn on notifications for the books you follow. When Honbako finds a new chapter, it tells you, and a tap opens that chapter." = "フォローしている本の通知をオンにできます。Honbakoが新しいチャプターを見つけるとお知らせし、タップするとそのチャプターが開きます。";
 "Put today’s reading time and new chapters on your Home Screen." = "今日の読書時間と新着チャプターをホーム画面に表示できます。";
-"The Continue Reading widget is free. Pro adds Reading Time, which shows how long you read today, and New Chapters, which lists what came out for the books you follow." = "「続きを読む」ウィジェットは無料です。Proでは、今日読んだ時間がわかる「読書時間」と、フォローしている本の新着を一覧できる「新着チャプター」が加わります。";
+"The Continue Reading and Library widgets are free. Pro adds Reading Time, which shows how long you read today, New Chapters, which lists what came out for the books you follow, and new chapter counts on the Library shelf." = "「続きを読む」と「ライブラリ」のウィジェットは無料です。Proでは、今日読んだ時間がわかる「読書時間」、フォローしている本の新着を一覧できる「新着チャプター」、「ライブラリ」の棚に表示される新しい話の数が加わります。";
 "Show the manga’s cover on the outside of iPhone Duo while you read." = "読んでいる間、iPhone Duoの外側にマンガの表紙を表示します。";
 "Open iPhone Duo to read and the outer display shows the cover of your manga, like holding the real book. Set it for the whole library or one manga at a time." = "iPhone Duoを開いて読むと、外側のディスプレイにマンガの表紙が表示され、本物の本を持っているようになります。ライブラリ全体にも、マンガごとにも設定できます。";
 "Sources on the Main Screen" = "メイン画面にソース";
@@ -1239,3 +1243,17 @@
 "reader.text.speed" = "1分あたりの語数";
 "reader.text.play" = "再生";
 "reader.text.pause" = "一時停止";
+"Your Library on the Home Screen" = "ホーム画面にライブラリ";
+"A new widget stands your books on a shelf, the one you read last first. With Pro, books with new chapters come next." = "新しいウィジェットで、本がホーム画面の棚に並びます。先頭は最後に読んだ本です。Proでは、新しい話がある本がその次に並びます。";
+"Turn Pages from Apple Watch" = "Apple Watchでページをめくる";
+"Open a book on your iPhone and Honbako on your watch. Tap or slide on the watch to turn the page." = "iPhoneで本を、Apple WatchでHonbakoを開きます。Watchをタップまたはスライドすると、ページがめくれます。";
+"Turn Pages from the Back" = "背面でページをめくる";
+"With iPhone Duo open, swipe a finger across the outer display behind the book. Turn it on in Reading Options, under More." = "iPhone Duoを開いたまま、本の裏側にある外側のディスプレイを指でスワイプします。読書オプションの「その他」でオンにできます。";
+"Sentence by Sentence" = "一文ずつ読む";
+"A novel can now show one sentence, or one word, at a time. Step with a tap, or press Play and set the speed." = "小説を一文ずつ、または一語ずつ表示できます。タップで進むか、再生を押して速さを選べます。";
+"Sharpen Pages" = "ページをくっきり表示";
+"Small or blurry pages can be drawn sharper on your device. Turn it on in Reading Options, under More." = "小さなページやぼやけたページを、デバイス上でくっきり描き直します。読書オプションの「その他」でオンにできます。";
+"New Chapters Download Themselves" = "新しい話を自動でダウンロード";
+"Turn on Download New Chapters for a book, and up to 10 new chapters are saved over Wi-Fi as you read." = "本ごとに「新着チャプターをダウンロード」をオンにすると、読み進めるのに合わせて最大10話がWi-Fiで保存されます。";
+"Romaji for Every Japanese Book" = "すべての日本語の本にローマ字";
+"Romaji on Page now works for your own files and your server’s books. It is larger, and easier to see on dark art." = "ページのローマ字表示が、自分のファイルやサーバの本でも使えるようになりました。文字が大きくなり、暗い絵の上でも見やすくなりました。";

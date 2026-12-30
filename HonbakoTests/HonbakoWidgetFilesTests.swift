@@ -98,6 +98,23 @@ struct HonbakoWidgetFilesTests {
         #expect(try FileManager.default.contentsOfDirectory(atPath: directory.appendingPathComponent("covers").path) == [volume.name])
     }
 
+    @Test("The shelf's covers are kept, also when nothing else names them, and only its own widget is told")
+    func shelfCovers() throws {
+        let directory = try folder()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let covers = try ["one", "two"].map { try #require(HonbakoWidgetFiles.Cover(book($0))) }
+        let images = Dictionary(uniqueKeysWithValues: covers.map { ($0.name, picture) })
+        let start = try HonbakoWidgetFiles.write(snapshot(resume: "one"), covers: [covers[0]], images: images, replacing: nil, in: directory)
+        var next = snapshot(resume: "one")
+        next.shelf = ["one", "two"].map { .init(sourceID: FilesSource.key, mangaID: $0, title: $0) }
+        let written = try HonbakoWidgetFiles.write(next, covers: covers, images: images, replacing: start.snapshot, in: directory)
+        #expect(written.snapshot.shelf?.map(\.coverFile) == covers.map(\.name))
+        #expect(written.changedKinds == [HonbakoWidgetSnapshot.shelfKind])
+        #expect(HonbakoWidgetFiles.missing(covers, in: directory).isEmpty)
+        let again = try HonbakoWidgetFiles.write(next, covers: covers, images: [:], replacing: written.snapshot, in: directory)
+        #expect(again.changedKinds.isEmpty && again.snapshot == written.snapshot)
+    }
+
     @Test("Only a book that stays on a widget and changes its cover counts as another cover")
     func changedCovers() throws {
         let directory = try folder()

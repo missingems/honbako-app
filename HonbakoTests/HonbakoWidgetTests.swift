@@ -53,7 +53,7 @@ struct HonbakoWidgetTests {
             try store.save()
             let (snapshot, covers) = try HonbakoWidgetPublisher.capture(context: store.context, now: .now, proExpiry: nil)
             #expect(snapshot.resume?.mangaID == "many")
-            #expect(covers.map(\.coverVolume?.key) == ["v2"])
+            #expect(covers.map(\.coverVolume?.key) == ["v2", nil], "The other book is on the shelf widget")
             store.context.delete(try #require(store.context.book(StoreContract.series(source, "many")).row))
             try store.context.fetch(BookmarkRow.everyRow()).filter { $0.mangaId == "many" }.forEach(store.context.delete)
             try store.save()
@@ -80,6 +80,52 @@ struct HonbakoWidgetTests {
             #expect(snapshot.resume?.chapter == "Ch. 2")
             #expect(covers.count == 1 && covers.first?.coverVolume == nil)
         }
+    }
+
+    @MainActor
+    @Test("The shelf starts with the book read last, then new chapters with Pro, then the rest by when they were read")
+    func shelfOrder() throws {
+        try withContractStore { store in
+            let source = "widget.shelf"
+            for (day, name) in ["oldest", "older", "last"].enumerated() {
+                let series = store.series(StoreContract.series(source, name), inLibrary: true)
+                let id = StoreContract.chapter(source, name, "c1")
+                let row = store.chapter(id, volume: 1, series: series)
+                store.history(id, progress: 4, date: Date(timeIntervalSince1970: 1_700_000_000 + Double(day * 86_400)), chapter: row)
+            }
+            _ = store.series(StoreContract.series(source, "unread"), inLibrary: true)
+            _ = store.series(StoreContract.series(source, "elsewhere"), inLibrary: false)
+            let oldest = try #require(store.context.book(StoreContract.series(source, "oldest")).row)
+            for number in 2...3 {
+                let row = store.chapter(StoreContract.chapter(source, "oldest", "c\(number)"), volume: Float(number), series: oldest)
+                let new = NewChapterRow(context: store.context)
+                (new.sourceId, new.mangaId, new.chapterId, new.chapter) = (source, "oldest", "c\(number)", row)
+                (new.date, new.viewed) = (.now, false)
+            }
+            try store.save()
+            let free = try HonbakoWidgetPublisher.capture(context: store.context, now: .now, proExpiry: nil)
+            #expect(free.0.shelf?.map(\.mangaID) == ["last", "older", "oldest", "unread"])
+            #expect(free.0.shelf?.allSatisfy { $0.updateCount == 0 } == true)
+            #expect(free.0.shelf?.first?.id == free.0.resume?.id)
+            #expect(Set(free.1.map(\.id.mangaKey)) == ["last", "older", "oldest", "unread"] && free.1.count == 4)
+            let pro = try HonbakoWidgetPublisher.capture(context: store.context, now: .now, proExpiry: .distantFuture)
+            #expect(pro.0.shelf?.map(\.mangaID) == ["last", "oldest", "older", "unread"])
+            #expect(pro.0.shelf?.map(\.updateCount) == [0, 2, 0, 0])
+            #expect(pro.0.updates.map(\.mangaID) == ["oldest"])
+        }
+    }
+
+    @Test("What the widgets had before there was a shelf still opens, and a lapsed Pro takes the counts off it")
+    func shelfSnapshots() throws {
+        var snapshot = HonbakoWidgetSnapshot.preview
+        let kept = snapshot.shelf?.map(\.id)
+        snapshot.proExpiresAt = nil
+        let locked = snapshot.removingLockedData(at: .now)
+        #expect(locked.shelf?.map(\.id) == kept && locked.shelf?.allSatisfy { $0.updateCount == 0 } == true)
+        var fields = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(snapshot)) as? [String: Any])
+        #expect(fields.removeValue(forKey: "shelf") != nil)
+        let legacy = try JSONDecoder().decode(HonbakoWidgetSnapshot.self, from: JSONSerialization.data(withJSONObject: fields))
+        #expect(legacy.shelf == nil && legacy.resume == snapshot.resume)
     }
 
     @Test("Pro widgets stay unlocked for three days past expiry, then hide history and updates")
@@ -180,7 +226,12 @@ struct HonbakoWidgetTests {
         let model = try #require(NSManagedObjectModel.mergedModel(from: [Bundle(for: LibraryDatabase.self)])?.copy() as? NSManagedObjectModel)
         for entity in model.entities { entity.properties = entity.properties.filter { !($0 is NSDerivedAttributeDescription) } }
         let coordinator = NSPersistentStoreCoordinator(managedObjectModel: model)
-        try coordinator.addPersistentStore(ofType: NSInMemoryStoreType, configurationName: nil, at: nil)
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("widget-capture-\(UUID().uuidString).sqlite")
+        let store = try coordinator.addPersistentStore(ofType: NSSQLiteStoreType, configurationName: nil, at: file)
+        defer {
+            try? coordinator.remove(store)
+            for ending in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: file.path + ending) }
+        }
         let context = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
         context.persistentStoreCoordinator = coordinator
         let manga = SeriesRow(context: context)

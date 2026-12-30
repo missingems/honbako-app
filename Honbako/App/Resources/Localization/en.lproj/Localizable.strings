@@ -657,7 +657,7 @@
 "Included with Pro" = "Included with Pro";
 "Reading Time · Small and medium" = "Reading Time · Small and medium";
 "New Chapters · Medium and large" = "New Chapters · Medium and large";
-"Reading Time counts your saved reading sessions. New Chapters updates when Honbako checks your library, so it can lag." = "Reading Time counts your saved reading sessions. New Chapters updates when Honbako checks your library, so it can lag.";
+"Reading Time counts your saved reading sessions. New Chapters updates when Honbako checks your library, so it can lag. Library shows the book you read last first. With Pro, books with new chapters come next." = "Reading Time counts your saved reading sessions. New Chapters updates when Honbako checks your library, so it can lag. Library shows the book you read last first. With Pro, books with new chapters come next.";
 "Agree to the extension terms before you add a repository or install an extension." = "Agree to the extension terms before you add a repository or install an extension.";
 "This link uses http. Honbako adds repositories only from https links." = "This link uses http. Honbako adds repositories only from https links.";
 "This extension’s file isn’t offered over https, so it can’t be installed." = "This extension’s file isn’t offered over https, so it can’t be installed.";
@@ -728,7 +728,7 @@
 "Get a notification when a book you follow has a new chapter." = "Get a notification when a book you follow has a new chapter.";
 "Turn on notifications for the books you follow. When Honbako finds a new chapter, it tells you, and a tap opens that chapter." = "Turn on notifications for the books you follow. When Honbako finds a new chapter, it tells you, and a tap opens that chapter.";
 "Put today’s reading time and new chapters on your Home Screen." = "Put today’s reading time and new chapters on your Home Screen.";
-"The Continue Reading widget is free. Pro adds Reading Time, which shows how long you read today, and New Chapters, which lists what came out for the books you follow." = "The Continue Reading widget is free. Pro adds Reading Time, which shows how long you read today, and New Chapters, which lists what came out for the books you follow.";
+"The Continue Reading and Library widgets are free. Pro adds Reading Time, which shows how long you read today, New Chapters, which lists what came out for the books you follow, and new chapter counts on the Library shelf." = "The Continue Reading and Library widgets are free. Pro adds Reading Time, which shows how long you read today, New Chapters, which lists what came out for the books you follow, and new chapter counts on the Library shelf.";
 "Show the manga’s cover on the outside of iPhone Duo while you read." = "Show the manga’s cover on the outside of iPhone Duo while you read.";
 "Open iPhone Duo to read and the outer display shows the cover of your manga, like holding the real book. Set it for the whole library or one manga at a time." = "Open iPhone Duo to read and the outer display shows the cover of your manga, like holding the real book. Set it for the whole library or one manga at a time.";
 "Sources on the Main Screen" = "Sources on the Main Screen";
@@ -1002,6 +1002,10 @@
 "New chapters appear after your library checks for updates." = "New chapters appear after your library checks for updates.";
 "New chapters in your library." = "New chapters in your library.";
 "New chapters in your library. Requires Honbako Pro." = "New chapters in your library. Requires Honbako Pro.";
+"Library · Medium and large" = "Library · Medium and large";
+"Your books on a shelf, the one you read last first." = "Your books on a shelf, the one you read last first.";
+"No books yet." = "No books yet.";
+"Books you add to your library stand here." = "Books you add to your library stand here.";
 "Next Page" = "Next Page";
 "Next page" = "Next page";
 "No %@" = "No %@";
@@ -1239,3 +1243,17 @@
 "reader.text.speed" = "Words per Minute";
 "reader.text.play" = "Play";
 "reader.text.pause" = "Pause";
+"Your Library on the Home Screen" = "Your Library on the Home Screen";
+"A new widget stands your books on a shelf, the one you read last first. With Pro, books with new chapters come next." = "A new widget stands your books on a shelf, the one you read last first. With Pro, books with new chapters come next.";
+"Turn Pages from Apple Watch" = "Turn Pages from Apple Watch";
+"Open a book on your iPhone and Honbako on your watch. Tap or slide on the watch to turn the page." = "Open a book on your iPhone and Honbako on your watch. Tap or slide on the watch to turn the page.";
+"Turn Pages from the Back" = "Turn Pages from the Back";
+"With iPhone Duo open, swipe a finger across the outer display behind the book. Turn it on in Reading Options, under More." = "With iPhone Duo open, swipe a finger across the outer display behind the book. Turn it on in Reading Options, under More.";
+"Sentence by Sentence" = "Sentence by Sentence";
+"A novel can now show one sentence, or one word, at a time. Step with a tap, or press Play and set the speed." = "A novel can now show one sentence, or one word, at a time. Step with a tap, or press Play and set the speed.";
+"Sharpen Pages" = "Sharpen Pages";
+"Small or blurry pages can be drawn sharper on your device. Turn it on in Reading Options, under More." = "Small or blurry pages can be drawn sharper on your device. Turn it on in Reading Options, under More.";
+"New Chapters Download Themselves" = "New Chapters Download Themselves";
+"Turn on Download New Chapters for a book, and up to 10 new chapters are saved over Wi-Fi as you read." = "Turn on Download New Chapters for a book, and up to 10 new chapters are saved over Wi-Fi as you read.";
+"Romaji for Every Japanese Book" = "Romaji for Every Japanese Book";
+"Romaji on Page now works for your own files and your server’s books. It is larger, and easier to see on dark art." = "Romaji on Page now works for your own files and your server’s books. It is larger, and easier to see on dark art.";

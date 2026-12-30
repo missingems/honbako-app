@@ -87,9 +87,18 @@ struct HonbakoChangelogTests {
         #expect(HonbakoChangelog.entry(for: "9.9.9") == nil && HonbakoChangelog.entry(for: nil) == nil)
     }
 
+    @Test("1.1.2 comes first, and turning pages from the back is only told on iPhone Duo")
+    func newest() throws {
+        let duo = HonbakoChangelog.all(duo: true)[0], other = HonbakoChangelog.all(duo: false)[0]
+        #expect(duo.version == "1.1.2" && other.version == "1.1.2")
+        #expect(duo.items.first?.id == "1.1.2.back" && Array(duo.items.dropFirst()) == other.items)
+        #expect(other.items.first?.id == "1.1.2.shelf" && !other.items.contains { $0.id == "1.1.2.back" })
+        for item in duo.items { #expect(UIImage(systemName: item.symbol) != nil, "\(item.symbol) is no symbol") }
+    }
+
     @Test("Each change becomes one page with the same words, and Pro changes offer Pro")
     func adapter() throws {
-        let entry = try #require(HonbakoChangelog.all(deviceExtensions: true).first)
+        let entry = try #require(HonbakoChangelog.entry(for: "1.0.2", in: HonbakoChangelog.all(deviceExtensions: true)))
         let items = entry.showcaseItems
         #expect(items.map(\.id) == entry.items.map(\.id))
         #expect(Set(items.map(\.id)).count == items.count)

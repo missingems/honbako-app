@@ -77,6 +77,36 @@ final class HonbakoWidgetDesignTests: XCTestCase {
     }
 }
 
+extension HonbakoWidgetDesignTests {
+    func testShelfInLightAndDark() throws {
+        let snapshot = HonbakoWidgetSnapshot.preview
+        var few = snapshot
+        few.shelf = Array((snapshot.shelf ?? []).prefix(3))
+        for dark in [false, true] {
+            let view = VStack(spacing: 16) {
+                HonbakoShelfWidgetView(snapshot: snapshot).widgetShape(356, 170)
+                HonbakoShelfWidgetView(snapshot: snapshot, large: true).widgetShape(356, 372)
+                HonbakoShelfWidgetView(snapshot: few).widgetShape(292, 141)
+                HonbakoShelfWidgetView(snapshot: .empty).widgetShape(356, 170)
+            }
+            .padding(24)
+            .background(Color(uiColor: .systemGroupedBackground))
+            .environment(\.colorScheme, dark ? .dark : .light)
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 3
+            let image = try XCTUnwrap(renderer.uiImage)
+            let attachment = XCTAttachment(image: image)
+            attachment.name = dark ? "shelf-dark" : "shelf-light"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            let request = VNRecognizeTextRequest()
+            try VNImageRequestHandler(cgImage: try XCTUnwrap(image.cgImage)).perform([request])
+            let text = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ").lowercased()
+            XCTAssertTrue(text.contains("library") && text.contains("no books yet"), text)
+        }
+    }
+}
+
 private extension View {
     func widgetShape(_ width: CGFloat, _ height: CGFloat) -> some View {
         padding(16).frame(width: width, height: height)

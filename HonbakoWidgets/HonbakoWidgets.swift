@@ -5,6 +5,7 @@ import WidgetKit
 struct HonbakoWidgets: WidgetBundle {
     var body: some Widget {
         HonbakoResumeWidget()
+        HonbakoShelfWidget()
         HonbakoReadingTimeWidget()
         HonbakoChapterUpdatesWidget()
     }

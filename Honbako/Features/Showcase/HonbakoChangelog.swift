@@ -27,7 +27,7 @@ struct HonbakoChangelog: Identifiable, Equatable {
         #endif
     }
 
-    static func all(deviceExtensions: Bool = hasDeviceExtensions) -> [HonbakoChangelog] {
+    static func all(deviceExtensions: Bool = hasDeviceExtensions, duo: Bool = HonbakoDeviceModel.isPhoneDuo) -> [HonbakoChangelog] {
         var items: [Item] = [
             .init(id: "1.0.2.chips", symbol: "square.stack.3d.up", title: String(localized: "Sources on the Main Screen"),
                   detail: String(localized: "Each source you add gets a chip under the title. Tap one to browse that source, and tap Library to come back to your shelf."),
@@ -53,7 +53,36 @@ struct HonbakoChangelog: Identifiable, Equatable {
                 title: String(localized: "Extensions on This Device"),
                 detail: String(localized: "Extensions can run on your iPhone. You agree to their terms first, 18+ extensions stay hidden until you turn them on, and Honbako limits what an extension can do.")))
         }
-        return [HonbakoChangelog(version: "1.0.2", items: items)].filter { !$0.items.isEmpty }
+        return [HonbakoChangelog(version: "1.1.2", items: version112(duo: duo)),
+                HonbakoChangelog(version: "1.0.2", items: items)].filter { !$0.items.isEmpty }
+    }
+
+    private static func version112(duo: Bool) -> [Item] {
+        var items: [Item] = [
+            .init(id: "1.1.2.shelf", symbol: "books.vertical", title: String(localized: "Your Library on the Home Screen"),
+                  detail: String(localized: "A new widget stands your books on a shelf, the one you read last first. With Pro, books with new chapters come next.")),
+            .init(id: "1.1.2.watch", symbol: "applewatch", title: String(localized: "Turn Pages from Apple Watch"),
+                  detail: String(localized: "Open a book on your iPhone and Honbako on your watch. Tap or slide on the watch to turn the page.")),
+            .init(id: "1.1.2.steps", symbol: "text.line.first.and.arrowtriangle.forward", title: String(localized: "Sentence by Sentence"),
+                  detail: String(localized: "A novel can now show one sentence, or one word, at a time. Step with a tap, or press Play and set the speed.")),
+            .init(id: "1.1.2.sharpen", symbol: "sparkles.rectangle.stack", title: String(localized: "Sharpen Pages"),
+                  detail: String(localized: "Small or blurry pages can be drawn sharper on your device. Turn it on in Reading Options, under More.")),
+            .init(id: "1.1.2.downloads", symbol: "arrow.down.circle", title: String(localized: "New Chapters Download Themselves"),
+                  detail: String(localized: "Turn on Download New Chapters for a book, and up to 10 new chapters are saved over Wi-Fi as you read."),
+                  needsPro: true)
+        ]
+        if duo {
+            items.insert(
+                .init(id: "1.1.2.back", symbol: "hand.draw", title: String(localized: "Turn Pages from the Back"),
+                      detail: String(localized: "With iPhone Duo open, swipe a finger across the outer display behind the book. Turn it on in Reading Options, under More.")), at: 0)
+        }
+        if HonbakoJapaneseTextRecognizer.readsColumns {
+            items.append(
+                .init(id: "1.1.2.romaji", symbol: "character.book.closed", title: String(localized: "Romaji for Every Japanese Book"),
+                      detail: String(localized: "Romaji on Page now works for your own files and your server’s books. It is larger, and easier to see on dark art."),
+                      needsPro: true))
+        }
+        return items
     }
 
     static func entry(for version: String?, in changelog: [HonbakoChangelog] = all()) -> HonbakoChangelog? {

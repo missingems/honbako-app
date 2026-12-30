@@ -58,7 +58,7 @@ enum HonbakoWidgetFiles {
             if let file {
                 coverFiles[cover.bookID] = file
             } else {
-                let oldFile = ([old.resume].compactMap { $0 } + old.updates).first { $0.id == cover.bookID }?.coverFile
+                let oldFile = ([old.resume].compactMap { $0 } + old.updates + (old.shelf ?? [])).first { $0.id == cover.bookID }?.coverFile
                 if let oldFile, let url = HonbakoWidgetSnapshot.coverURL(file: oldFile, directory: directory),
                    files.fileExists(atPath: url.path) { coverFiles[cover.bookID] = oldFile }
             }
@@ -69,6 +69,11 @@ enum HonbakoWidgetFiles {
             snapshot.resume = resume
         }
         for index in snapshot.updates.indices { snapshot.updates[index].coverFile = coverFiles[snapshot.updates[index].id] }
+        snapshot.shelf = snapshot.shelf?.map { book in
+            var book = book
+            book.coverFile = coverFiles[book.id]
+            return book
+        }
         snapshot = snapshot.removingLockedData(at: .now)
         var comparable = snapshot
         comparable.generatedAt = old.generatedAt
@@ -79,11 +84,12 @@ enum HonbakoWidgetFiles {
         if accessChanged || old.updates != snapshot.updates || old.libraryCheckedAt != snapshot.libraryCheckedAt {
             changedKinds.insert(HonbakoWidgetSnapshot.updatesKind)
         }
+        if old.shelf != snapshot.shelf { changedKinds.insert(HonbakoWidgetSnapshot.shelfKind) }
         if comparable != old {
             try JSONEncoder().encode(snapshot).write(to: directory.appendingPathComponent(HonbakoWidgetSnapshot.fileName),
                 options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         }
-        let retained = Set(([snapshot.resume?.coverFile] + snapshot.updates.map(\.coverFile)).compactMap { $0 })
+        let retained = Set(([snapshot.resume?.coverFile] + (snapshot.updates + (snapshot.shelf ?? [])).map(\.coverFile)).compactMap { $0 })
         for file in (try? files.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
             where !retained.contains(file.lastPathComponent) {
             try? files.removeItem(at: file)

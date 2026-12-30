@@ -899,6 +899,10 @@
 "New Chapters" = "Nouveaux chapitres";
 "Reading Time" = "Temps de lecture";
 "New chapters in your library. Requires Honbako Pro." = "Nouveaux chapitres de votre bibliothèque. Nécessite Honbako Pro.";
+"Library · Medium and large" = "Bibliothèque · Moyen et grand";
+"Your books on a shelf, the one you read last first." = "Vos livres sur une étagère, le dernier lu en premier.";
+"No books yet." = "Pas encore de livres.";
+"Books you add to your library stand here." = "Les livres ajoutés à votre bibliothèque apparaissent ici.";
 "Minutes read today and over the last 7 days. Requires Honbako Pro." = "Minutes lues aujourd’hui et sur les 7 derniers jours. Nécessite Honbako Pro.";
 "Continue the book you last read." = "Reprenez le dernier livre que vous lisiez.";
 "Fix Missing Pages" = "Réparer les pages manquantes";
@@ -980,7 +984,7 @@
 "Included with Pro" = "Inclus avec Pro";
 "Reading Time · Small and medium" = "Temps de lecture · Petit et moyen";
 "New Chapters · Medium and large" = "Nouveaux chapitres · Moyen et grand";
-"Reading Time counts your saved reading sessions. New Chapters updates when Honbako checks your library, so it can lag." = "Temps de lecture compte vos sessions de lecture enregistrées. Nouveaux chapitres se met à jour quand Honbako vérifie votre bibliothèque, il peut donc être en retard.";
+"Reading Time counts your saved reading sessions. New Chapters updates when Honbako checks your library, so it can lag. Library shows the book you read last first. With Pro, books with new chapters come next." = "Temps de lecture compte vos sessions de lecture enregistrées. Nouveaux chapitres se met à jour quand Honbako vérifie votre bibliothèque, il peut donc être en retard. Bibliothèque montre d’abord le dernier livre lu. Avec Pro, les livres qui ont de nouveaux chapitres viennent ensuite.";
 "Agree to the extension terms before you add a repository or install an extension." = "Acceptez les conditions des extensions avant d’ajouter un dépôt ou d’installer une extension.";
 "This link uses http. Honbako adds repositories only from https links." = "Ce lien utilise http. Honbako n’ajoute des dépôts qu’à partir de liens https.";
 "This extension’s file isn’t offered over https, so it can’t be installed." = "Le fichier de cette extension n’est pas proposé en https : elle ne peut pas être installée.";
@@ -1047,7 +1051,7 @@
 "Get a notification when a book you follow has a new chapter." = "Recevez une notification quand un livre que vous suivez a un nouveau chapitre.";
 "Turn on notifications for the books you follow. When Honbako finds a new chapter, it tells you, and a tap opens that chapter." = "Activez les notifications pour les livres que vous suivez. Quand Honbako trouve un nouveau chapitre, il vous prévient, et un toucher ouvre ce chapitre.";
 "Put today’s reading time and new chapters on your Home Screen." = "Affichez le temps de lecture du jour et les nouveaux chapitres sur votre écran d’accueil.";
-"The Continue Reading widget is free. Pro adds Reading Time, which shows how long you read today, and New Chapters, which lists what came out for the books you follow." = "Le widget Continuer la lecture est gratuit. Pro ajoute Temps de lecture, qui indique combien de temps vous avez lu aujourd’hui, et Nouveaux chapitres, qui liste les sorties des livres que vous suivez.";
+"The Continue Reading and Library widgets are free. Pro adds Reading Time, which shows how long you read today, New Chapters, which lists what came out for the books you follow, and new chapter counts on the Library shelf." = "Les widgets Continuer la lecture et Bibliothèque sont gratuits. Pro ajoute Temps de lecture, qui indique combien de temps vous avez lu aujourd’hui, Nouveaux chapitres, qui liste les sorties des livres que vous suivez, et le nombre de nouveaux chapitres sur l’étagère Bibliothèque.";
 "Show the manga’s cover on the outside of iPhone Duo while you read." = "Affichez la couverture du manga à l’extérieur de l’iPhone Duo pendant votre lecture.";
 "Open iPhone Duo to read and the outer display shows the cover of your manga, like holding the real book. Set it for the whole library or one manga at a time." = "Ouvrez l’iPhone Duo pour lire et l’écran extérieur affiche la couverture de votre manga, comme si vous teniez le vrai livre. Réglez-le pour toute la bibliothèque ou manga par manga.";
 "Sources on the Main Screen" = "Les sources sur l’écran principal";
@@ -1239,3 +1243,17 @@
 "reader.text.speed" = "Mots par minute";
 "reader.text.play" = "Lecture";
 "reader.text.pause" = "Pause";
+"Your Library on the Home Screen" = "Votre bibliothèque sur l’écran d’accueil";
+"A new widget stands your books on a shelf, the one you read last first. With Pro, books with new chapters come next." = "Un nouveau widget range vos livres sur une étagère, le dernier lu en premier. Avec Pro, les livres qui ont de nouveaux chapitres viennent ensuite.";
+"Turn Pages from Apple Watch" = "Tourner les pages depuis l’Apple Watch";
+"Open a book on your iPhone and Honbako on your watch. Tap or slide on the watch to turn the page." = "Ouvrez un livre sur votre iPhone et Honbako sur votre montre. Touchez ou faites glisser sur la montre pour tourner la page.";
+"Turn Pages from the Back" = "Tourner les pages par l’arrière";
+"With iPhone Duo open, swipe a finger across the outer display behind the book. Turn it on in Reading Options, under More." = "Quand l’iPhone Duo est ouvert, faites glisser un doigt sur l’écran extérieur, derrière le livre. Activez-le dans les options de lecture, sous Plus.";
+"Sentence by Sentence" = "Phrase par phrase";
+"A novel can now show one sentence, or one word, at a time. Step with a tap, or press Play and set the speed." = "Un roman peut maintenant s’afficher phrase par phrase ou mot par mot. Avancez d’un toucher, ou appuyez sur Lecture et réglez la vitesse.";
+"Sharpen Pages" = "Pages plus nettes";
+"Small or blurry pages can be drawn sharper on your device. Turn it on in Reading Options, under More." = "Les pages petites ou floues peuvent être redessinées plus nettes sur votre appareil. Activez-le dans les options de lecture, sous Plus.";
+"New Chapters Download Themselves" = "Les nouveaux chapitres se téléchargent seuls";
+"Turn on Download New Chapters for a book, and up to 10 new chapters are saved over Wi-Fi as you read." = "Activez Télécharger les nouveaux chapitres pour un livre, et jusqu’à 10 nouveaux chapitres sont enregistrés en Wi-Fi à mesure que vous lisez.";
+"Romaji for Every Japanese Book" = "Le romaji pour tous les livres japonais";
+"Romaji on Page now works for your own files and your server’s books. It is larger, and easier to see on dark art." = "Le romaji sur la page fonctionne maintenant avec vos fichiers et les livres de votre serveur. Il est plus grand et plus lisible sur les dessins sombres.";

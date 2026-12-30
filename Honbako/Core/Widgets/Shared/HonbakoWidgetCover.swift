@@ -1,4 +1,5 @@
 #if HONBAKO_APP || HONBAKO_WIDGET_EXTENSION
+import ImageIO
 import SwiftUI
 import UIKit
 import WidgetKit
@@ -6,13 +7,14 @@ import WidgetKit
 struct HonbakoWidgetCover: View {
     let book: HonbakoWidgetSnapshot.Book?
     @Environment(\.widgetRenderingMode) private var renderingMode
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         GeometryReader { geometry in
             Group {
                 if let url = HonbakoWidgetSnapshot.coverURL(file: book?.coverFile),
-                   let image = UIImage(contentsOfFile: url.path) {
-                    Image(uiImage: image)
+                   let image = Self.image(at: url, height: geometry.size.height * displayScale) {
+                    Image(decorative: image, scale: displayScale)
                         .resizable()
                         .widgetAccentedRenderingMode(.fullColor)
                         .scaledToFill()
@@ -27,6 +29,14 @@ struct HonbakoWidgetCover: View {
         .clipShape(.rect(cornerRadius: 4))
         .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.5) }
         .accessibilityHidden(true)
+    }
+
+    private static func image(at url: URL, height: CGFloat) -> CGImage? {
+        guard height > 0, let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, [
+            kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: Int(height.rounded(.up))
+        ] as CFDictionary)
     }
 
     private func plain(width: CGFloat) -> some View {

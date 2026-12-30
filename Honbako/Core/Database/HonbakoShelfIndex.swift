@@ -255,7 +255,7 @@ struct HonbakoShelfBookmark {
         return try context.fetch(request).first.map(Self.init)
     }
 
-    fileprivate static func newest(context: NSManagedObjectContext) throws -> [MangaIdentifier: Self] {
+    static func lastRead(context: NSManagedObjectContext) throws -> [MangaIdentifier: Date] {
         let latest = NSExpressionDescription()
         latest.name = "latest"
         latest.expression = NSExpression(forFunction: "max:", arguments: [NSExpression(forKeyPath: "dateRead")])
@@ -265,7 +265,15 @@ struct HonbakoShelfBookmark {
         dates.includesPendingChanges = false
         dates.propertiesToGroupBy = ["sourceId", "mangaId"]
         dates.propertiesToFetch = ["sourceId", "mangaId", latest]
-        let newest = Set(try context.fetch(dates).compactMap { $0["latest"] as? Date })
+        return try context.fetch(dates).reduce(into: [:]) { found, row in
+            guard let source = row["sourceId"] as? String, let manga = row["mangaId"] as? String,
+                  let date = row["latest"] as? Date else { return }
+            found[MangaIdentifier(sourceKey: source, mangaKey: manga)] = date
+        }
+    }
+
+    fileprivate static func newest(context: NSManagedObjectContext) throws -> [MangaIdentifier: Self] {
+        let newest = Set(try lastRead(context: context).values)
         guard !newest.isEmpty else { return [:] }
 
         let row = NSExpressionDescription()

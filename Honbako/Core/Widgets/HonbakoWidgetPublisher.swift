@@ -106,9 +106,9 @@ final class HonbakoWidgetPublisher {
             pendingKinds.formUnion(written.changedKinds)
             if !hasToldAll, !Self.isAway {
                 hasToldAll = true
-                pendingKinds = [HonbakoWidgetSnapshot.resumeKind, HonbakoWidgetSnapshot.updatesKind, HonbakoWidgetSnapshot.timeKind]
+                pendingKinds = [HonbakoWidgetSnapshot.resumeKind, HonbakoWidgetSnapshot.shelfKind, HonbakoWidgetSnapshot.updatesKind, HonbakoWidgetSnapshot.timeKind]
             }
-            let isLate = Self.isAway && (written.changedKinds.contains(HonbakoWidgetSnapshot.resumeKind) || written.coversChanged)
+            let isLate = Self.isAway && (!written.changedKinds.isDisjoint(with: [HonbakoWidgetSnapshot.resumeKind, HonbakoWidgetSnapshot.shelfKind]) || written.coversChanged)
             if forceReload || isLate || written.accessChanged || now.timeIntervalSince(lastTimelineReload) >= 60 {
                 lastTimelineReload = now
                 for kind in pendingKinds { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
@@ -134,7 +134,7 @@ final class HonbakoWidgetPublisher {
             resume?.totalPages = history.total > 0 ? Int(history.total) : nil
             coverBooks.append(shelfBook(of: manga, context: context))
         }
-        var updates: [HonbakoWidgetSnapshot.Book] = []
+        var fresh: [HonbakoWidgetSnapshot.Book] = []
         var days: [HonbakoWidgetSnapshot.ReadingDay] = []
         if HonbakoWidgetSnapshot.hasPro(expiresAt: proExpiry, at: now) {
             let updateRequest = NewChapterRow.fetchRequest()
@@ -149,20 +149,19 @@ final class HonbakoWidgetPublisher {
                           scanlatorFilter: manga.scanlatorFilter ?? []) else { continue }
                 let id = manga.sourceId + "\u{0}" + manga.id
                 if let index = indices[id] {
-                    updates[index].updateCount += 1
+                    fresh[index].updateCount += 1
                     if chapter.sourceOrder > oldest[id, default: .min] {
                         oldest[id] = chapter.sourceOrder
-                        updates[index].chapterKey = chapter.id
-                        updates[index].chapter = label(of: chapter, in: manga)
+                        fresh[index].chapterKey = chapter.id
+                        fresh[index].chapter = label(of: chapter, in: manga)
                     }
-                } else if updates.count < 6 {
-                    indices[id] = updates.count
+                } else {
+                    indices[id] = fresh.count
                     oldest[id] = chapter.sourceOrder
                     var item = widgetBook(manga: manga, chapter: chapter)
                     item.updateCount = 1
                     item.chapterKey = chapter.id
-                    updates.append(item)
-                    if !coverBooks.contains(where: { $0.id == manga.identifier }) { coverBooks.append(shelfBook(of: manga, context: context)) }
+                    fresh.append(item)
                 }
             }
             let request = SittingRow.fetchRequest()
@@ -175,9 +174,33 @@ final class HonbakoWidgetPublisher {
             days = HonbakoWidgetSnapshot.readingDays(sessions: sessions, now: now)
         }
         let library = context.shelf
+        let updates = Array(fresh.prefix(6))
+        let shelf = try shelf(library, fresh: fresh, context: context)
+        for book in updates + shelf where !coverBooks.contains(where: { $0.id == book.identifier }) {
+            if let manga = context.book(book.identifier).row { coverBooks.append(shelfBook(of: manga, context: context)) }
+        }
         let checked = library.map(\.lastUpdatedChapters).max()
         return (.init(generatedAt: now, proExpiresAt: proExpiry, resume: resume,
-                      updates: updates, readingDays: days, libraryCheckedAt: checked), coverBooks)
+                      updates: updates, readingDays: days, libraryCheckedAt: checked, shelf: shelf), coverBooks)
+    }
+
+    nonisolated private static func shelf(_ library: [ShelfRow], fresh: [HonbakoWidgetSnapshot.Book],
+                                          context: NSManagedObjectContext) throws -> [HonbakoWidgetSnapshot.Book] {
+        let read = try HonbakoShelfBookmark.lastRead(context: context).filter { $0.value > .distantPast }
+        let books = library.compactMap { row in row.manga.map { (manga: $0, id: $0.identifier, added: row.dateAdded) } }
+            .sorted { left, right in
+                let (leftRead, rightRead) = (read[left.id] ?? .distantPast, read[right.id] ?? .distantPast)
+                if leftRead != rightRead { return leftRead > rightRead }
+                return left.added == right.added ? left.id.mangaKey < right.id.mangaKey : left.added > right.added
+            }
+        let news = Dictionary(fresh.enumerated().map { ($0.element.identifier, (place: $0.offset, count: $0.element.updateCount)) },
+                              uniquingKeysWith: { first, _ in first })
+        let last = books.prefix(1).filter { read[$0.id] != nil }
+        let others = books.dropFirst(last.count)
+        let new = others.filter { news[$0.id] != nil }.sorted { news[$0.id]?.place ?? 0 < news[$1.id]?.place ?? 0 }
+        return (last + new + others.filter { news[$0.id] == nil }).prefix(HonbakoWidgetSnapshot.shelfCount).map { book in
+            .init(sourceID: book.id.sourceKey, mangaID: book.id.mangaKey, title: book.manga.title, updateCount: news[book.id]?.count ?? 0)
+        }
     }
 
     nonisolated private static func shelfBook(of manga: SeriesRow, context: NSManagedObjectContext) -> HonbakoBook {
@@ -200,4 +223,8 @@ final class HonbakoWidgetPublisher {
         guard let number = chapter.chapter else { return chapter.title }
         return String(localized: "Chapter \(String(format: "%g", number.doubleValue))")
     }
+}
+
+private extension HonbakoWidgetSnapshot.Book {
+    var identifier: MangaIdentifier { .init(sourceKey: sourceID, mangaKey: mangaID) }
 }
