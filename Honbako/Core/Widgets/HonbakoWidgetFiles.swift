@@ -13,11 +13,13 @@ enum HonbakoWidgetFiles {
 
         init?(_ book: HonbakoBook) {
             guard let cover = book.coverURL else { return nil }
-            bookID = book.id.sourceKey + "\u{0}" + book.id.mangaKey
+            bookID = Self.id(of: book)
             let series = bookID + "\u{0}" + cover.absoluteString, size = "\u{0}\(Int(coverSize.width))x\(Int(coverSize.height))"
             name = Self.file(series + (book.coverVolume.map { "\u{0}own\u{0}" + $0.key } ?? "") + size)
             standIn = book.coverVolume == nil ? nil : Self.file(series + size)
         }
+
+        static func id(of book: HonbakoBook) -> String { book.id.sourceKey + "\u{0}" + book.id.mangaKey }
 
         private static func file(_ identity: String) -> String {
             SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined() + ".jpg"
@@ -41,11 +43,12 @@ enum HonbakoWidgetFiles {
     }
 
     static func write(_ captured: HonbakoWidgetSnapshot, covers: [Cover], images: [String: UIImage],
-                      replacing previous: HonbakoWidgetSnapshot?, in directory: URL) throws -> Written {
+                      bindings: [String: HonbakoWidgetSnapshot.Binding] = [:], replacing previous: HonbakoWidgetSnapshot?, in directory: URL) throws -> Written {
         let files = FileManager.default
         let old = previous ?? HonbakoWidgetSnapshot.read(from: directory)
         let folder = coverFolder(in: directory)
         try files.createDirectory(at: folder, withIntermediateDirectories: true)
+        let oldBooks = [old.resume].compactMap { $0 } + old.updates + (old.shelf ?? [])
         var coverFiles: [String: String] = [:]
         for cover in covers {
             let file = try cover.names.first { name in
@@ -58,20 +61,34 @@ enum HonbakoWidgetFiles {
             if let file {
                 coverFiles[cover.bookID] = file
             } else {
-                let oldFile = ([old.resume].compactMap { $0 } + old.updates + (old.shelf ?? [])).first { $0.id == cover.bookID }?.coverFile
+                let oldFile = oldBooks.first { $0.id == cover.bookID }?.coverFile
                 if let oldFile, let url = HonbakoWidgetSnapshot.coverURL(file: oldFile, directory: directory),
                    files.fileExists(atPath: url.path) { coverFiles[cover.bookID] = oldFile }
             }
         }
+        func binding(of id: String) -> HonbakoWidgetSnapshot.Binding? {
+            guard var binding = bindings[id] else { return nil }
+            if isDrawn(binding, in: directory) { return binding }
+            if let oldBinding = oldBooks.first(where: { $0.id == id })?.binding, isDrawn(oldBinding, in: directory) { return oldBinding }
+            binding.body = nil
+            return binding
+        }
         var snapshot = captured
         if var resume = snapshot.resume {
             resume.coverFile = coverFiles[resume.id]
+            resume.binding = binding(of: resume.id)
             snapshot.resume = resume
         }
-        for index in snapshot.updates.indices { snapshot.updates[index].coverFile = coverFiles[snapshot.updates[index].id] }
+        snapshot.updates = snapshot.updates.map { book in
+            var book = book
+            book.coverFile = coverFiles[book.id]
+            book.binding = binding(of: book.id)
+            return book
+        }
         snapshot.shelf = snapshot.shelf?.map { book in
             var book = book
             book.coverFile = coverFiles[book.id]
+            book.binding = binding(of: book.id)
             return book
         }
         snapshot = snapshot.removingLockedData(at: .now)
@@ -94,13 +111,27 @@ enum HonbakoWidgetFiles {
             where !retained.contains(file.lastPathComponent) {
             try? files.removeItem(at: file)
         }
+        let bodies = Set((([snapshot.resume].compactMap { $0 } + snapshot.updates + (snapshot.shelf ?? [])).map(\.binding) + [.ordinary])
+            .compactMap { $0?.body }.flatMap { body in [false, true].map { HonbakoWidgetSnapshot.Binding.file(body, dark: $0) } })
+        for file in (try? files.contentsOfDirectory(at: directory.appendingPathComponent("bindings", isDirectory: true), includingPropertiesForKeys: nil)) ?? []
+            where !bodies.contains(file.lastPathComponent) {
+            try? files.removeItem(at: file)
+        }
         let oldCovers = Dictionary(old.updates.map { ($0.id, $0.coverFile) }, uniquingKeysWith: { first, _ in first })
         let coversChanged = snapshot.updates.contains { book in oldCovers[book.id].map { $0 != book.coverFile } ?? false }
         return Written(snapshot: comparable != old ? snapshot : old, changedKinds: changedKinds, accessChanged: accessChanged,
                        coversChanged: coversChanged)
     }
 
-    private static func jpeg(of image: UIImage) -> Data? {
+    private static func isDrawn(_ binding: HonbakoWidgetSnapshot.Binding, in directory: URL) -> Bool {
+        guard let body = binding.body else { return false }
+        return [false, true].allSatisfy { dark in
+            HonbakoWidgetSnapshot.bodyURL(file: HonbakoWidgetSnapshot.Binding.file(body, dark: dark), directory: directory)
+                .map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+        }
+    }
+
+    static func jpeg(of image: UIImage) -> Data? {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let scaled = UIGraphicsImageRenderer(size: coverSize, format: format).image { _ in

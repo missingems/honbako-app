@@ -1,5 +1,6 @@
 #if HONBAKO_APP || HONBAKO_WIDGET_EXTENSION
 import Foundation
+import UIKit
 
 struct HonbakoWidgetSnapshot: Codable, Equatable, Sendable {
     static let groupID = "group.com.missingems.honbaku.widgets"
@@ -28,6 +29,7 @@ struct HonbakoWidgetSnapshot: Codable, Equatable, Sendable {
         var coverFile: String?
         var updateCount = 0
         var chapterKey: String?
+        var binding: Binding?
         var id: String { sourceID + "\u{0}" + mangaID }
         var resumeURL: URL? { HonbakoWidgetSnapshot.resumeURL(source: sourceID, manga: mangaID) }
         var chapterURL: URL? {
@@ -37,6 +39,29 @@ struct HonbakoWidgetSnapshot: Codable, Equatable, Sendable {
             guard let page, let totalPages, totalPages > 0 else { return nil }
             return min(1, max(0, Double(page) / Double(totalPages)))
         }
+    }
+
+    struct Binding: Codable, Equatable, Hashable, Sendable {
+        var isHardback = false
+        var spineOnRight = false
+        var body: String?
+
+        static let ordinary = Self(body: "paperback-160-left")
+
+        static let tile = CGSize(width: 112, height: 168)
+        static let clothShare: CGFloat = 0.107
+        static func margin(_ height: CGFloat) -> UIEdgeInsets {
+            let side = max(24, (height * 0.12).rounded(.up))
+            return UIEdgeInsets(top: 10, left: side, bottom: max(20, (height * 0.09).rounded(.up)), right: side)
+        }
+
+        var print: CGRect {
+            let share = isHardback ? Self.clothShare : 0, tile = Self.tile
+            return CGRect(x: spineOnRight ? 0 : tile.width * share, y: tile.height * share,
+                          width: tile.width * (1 - share), height: tile.height * (1 - share))
+        }
+
+        static func file(_ body: String, dark: Bool) -> String { body + (dark ? "-dark.png" : "-light.png") }
     }
 
     struct ReadingDay: Codable, Equatable, Sendable {
@@ -61,10 +86,10 @@ struct HonbakoWidgetSnapshot: Codable, Equatable, Sendable {
 
     func hasPro(at date: Date) -> Bool { Self.hasPro(expiresAt: proExpiresAt, at: date) }
 
-    func timelineDates(now: Date, calendar: Calendar = .current) -> [Date] {
+    func timelineDates(now: Date, midnights: Bool = true, calendar: Calendar = .current) -> [Date] {
         var dates = [now]
         let today = calendar.startOfDay(for: now)
-        for day in 1...7 {
+        for day in 1...7 where midnights {
             if let midnight = calendar.date(byAdding: .day, value: day, to: today) { dates.append(midnight) }
         }
         if let lock = proLockDate, lock > now { dates.append(lock) }
@@ -137,6 +162,12 @@ struct HonbakoWidgetSnapshot: Codable, Equatable, Sendable {
         guard let directory, let file, file.hasSuffix(".jpg"),
               !file.contains("/"), !file.contains("\\"), !file.contains("..") else { return nil }
         return directory.appendingPathComponent("covers", isDirectory: true).appendingPathComponent(file)
+    }
+
+    static func bodyURL(file: String?, directory: URL? = containerURL) -> URL? {
+        guard let directory, let file, file.hasSuffix(".png"),
+              !file.contains("/"), !file.contains("\\"), !file.contains("..") else { return nil }
+        return directory.appendingPathComponent("bindings", isDirectory: true).appendingPathComponent(file)
     }
 
     func removingLockedData(at date: Date) -> Self {

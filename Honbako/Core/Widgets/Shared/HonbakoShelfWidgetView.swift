@@ -1,4 +1,5 @@
 #if HONBAKO_APP || HONBAKO_WIDGET_EXTENSION
+import Accelerate
 import SwiftUI
 import WidgetKit
 
@@ -7,7 +8,7 @@ struct HonbakoShelfWidgetView: View {
     var large = false
 
     private static let across = 4
-    private static let board: CGFloat = 5
+    private static let gap: CGFloat = 8
 
     private var rows: Int { large ? 3 : 1 }
     private var books: [HonbakoWidgetSnapshot.Book] { Array((snapshot.shelf ?? []).prefix(rows * Self.across)) }
@@ -24,8 +25,8 @@ struct HonbakoShelfWidgetView: View {
             .accessibilityElement(children: .combine)
             .widgetURL(URL(string: "honbako://widget/library"))
         } else {
-            VStack(alignment: .leading, spacing: large ? 12 : 8) {
-                HonbakoWidgetName(name: "Library")
+            VStack(alignment: .leading, spacing: Self.gap) {
+                if !large { HonbakoWidgetName(name: "Library", style: .primary) }
                 ForEach(0..<rows, id: \.self) { shelf($0) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -34,29 +35,23 @@ struct HonbakoShelfWidgetView: View {
     }
 
     private func shelf(_ row: Int) -> some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .bottom, spacing: 0) {
-                ForEach(0..<Self.across, id: \.self) { column in
-                    if column > 0 { Spacer(minLength: 8) }
-                    let place = row * Self.across + column
-                    if books.indices.contains(place) {
-                        standing(books[place])
-                    } else {
-                        Color.clear.aspectRatio(2 / 3, contentMode: .fit).accessibilityHidden(true)
-                    }
+        HStack(spacing: 0) {
+            ForEach(0..<Self.across, id: \.self) { column in
+                if column > 0 { Spacer(minLength: Self.gap) }
+                let place = row * Self.across + column
+                if books.indices.contains(place) {
+                    link(to: books[place])
+                } else {
+                    Color.clear.aspectRatio(2 / 3, contentMode: .fit).accessibilityHidden(true)
                 }
             }
-            .padding(.horizontal, large ? 10 : 6)
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            HonbakoWidgetBoard().frame(height: Self.board)
         }
+        .frame(maxHeight: .infinity)
     }
 
-    private func standing(_ book: HonbakoWidgetSnapshot.Book) -> some View {
+    private func link(to book: HonbakoWidgetSnapshot.Book) -> some View {
         Link(destination: book.resumeURL ?? URL(string: "honbako://widget/library")!) {
             HonbakoWidgetCover(book: book)
-                .compositingGroup()
-                .shadow(color: .black.opacity(0.22), radius: 2, x: 1, y: 1)
                 .overlay(alignment: .bottomTrailing) {
                     if book.updateCount > 0 { HonbakoWidgetCount(count: book.updateCount) }
                 }
@@ -76,22 +71,47 @@ struct HonbakoShelfWidgetView: View {
     }
 }
 
-private struct HonbakoWidgetBoard: View {
-    @Environment(\.widgetRenderingMode) private var renderingMode
+struct HonbakoShelfBackdrop: View {
+    let snapshot: HonbakoWidgetSnapshot
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        if renderingMode == .fullColor {
-            RoundedRectangle(cornerRadius: 1.5)
-                .fill(LinearGradient(colors: [Self.light, Self.dark], startPoint: .top, endPoint: .bottom))
-                .shadow(color: .black.opacity(0.18), radius: 2, y: 2)
-                .accessibilityHidden(true)
-        } else {
-            RoundedRectangle(cornerRadius: 1.5).fill(Color.primary.opacity(0.35)).accessibilityHidden(true)
+        ZStack {
+            Color(uiColor: .systemBackground)
+            if let blur = Self.blur(of: snapshot.shelf ?? []) {
+                Color.clear.overlay { Image(decorative: blur, scale: 1).resizable().interpolation(.high) }
+                    .overlay(Color(uiColor: .systemBackground).opacity(colorScheme == .dark ? 0.64 : 0.6))
+            }
         }
+        .accessibilityHidden(true)
     }
 
-    private static let light = Color(red: 0.70, green: 0.56, blue: 0.40)
-    private static let dark = Color(red: 0.47, green: 0.36, blue: 0.24)
+    private static func blur(of books: [HonbakoWidgetSnapshot.Book]) -> CGImage? {
+        let covers = books.prefix(4).compactMap { book in
+            HonbakoWidgetSnapshot.coverURL(file: book.coverFile).flatMap { HonbakoWidgetCover.image(at: $0, height: 48) }
+        }
+        return blur(of: covers)
+    }
+
+    static func blur(of covers: [CGImage]) -> CGImage? {
+        let side = 96
+        guard !covers.isEmpty, let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue), let pixels = context.data else { return nil }
+        let width = CGFloat(side) / CGFloat(covers.count)
+        for (index, cover) in covers.enumerated() {
+            context.draw(cover, in: CGRect(x: CGFloat(index) * width, y: 0, width: width, height: CGFloat(side)))
+        }
+        guard let spare = malloc(side * side * 4) else { return nil }
+        defer { free(spare) }
+        var image = vImage_Buffer(data: pixels, height: vImagePixelCount(side), width: vImagePixelCount(side), rowBytes: side * 4)
+        var other = vImage_Buffer(data: spare, height: image.height, width: image.width, rowBytes: side * 4)
+        let box: UInt32 = 41, edges = vImage_Flags(kvImageEdgeExtend)
+        for _ in 0..<2 {
+            vImageBoxConvolve_ARGB8888(&image, &other, nil, 0, 0, box, box, nil, edges)
+            vImageBoxConvolve_ARGB8888(&other, &image, nil, 0, 0, box, box, nil, edges)
+        }
+        return context.makeImage()
+    }
 }
 
 private struct HonbakoWidgetCount: View {

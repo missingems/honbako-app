@@ -66,6 +66,66 @@ struct HonbakoWidgetFilesTests {
         #expect(later.changedKinds == [HonbakoWidgetSnapshot.resumeKind])
     }
 
+    @Test("A book keeps the binding it had until its new one is drawn, and drawings nothing shows are cleared away")
+    func bindings() throws {
+        typealias Binding = HonbakoWidgetSnapshot.Binding
+        let directory = try folder()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        func draw(_ body: String) throws {
+            for dark in [false, true] {
+                let url = try #require(HonbakoWidgetSnapshot.bodyURL(file: Binding.file(body, dark: dark), directory: directory))
+                try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try Data([1]).write(to: url)
+            }
+        }
+        func isKept(_ body: String) -> Bool {
+            HonbakoWidgetSnapshot.bodyURL(file: Binding.file(body, dark: true), directory: directory).map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+        }
+        let id = HonbakoWidgetFiles.Cover.id(of: book("one"))
+        let thin = Binding(spineOnRight: true, body: "paperback-40-right"), thick = Binding(spineOnRight: true, body: "paperback-400-right")
+        let ordinary = try #require(Binding.ordinary.body)
+        func write(_ binding: Binding, _ previous: HonbakoWidgetSnapshot?) throws -> HonbakoWidgetFiles.Written {
+            try HonbakoWidgetFiles.write(snapshot(resume: "one"), covers: [], images: [:], bindings: [id: binding], replacing: previous, in: directory)
+        }
+        var written = try write(thin, nil)
+        #expect(written.snapshot.resume?.binding == Binding(spineOnRight: true), "Not drawn yet")
+        try draw("paperback-40-right")
+        try draw(ordinary)
+        written = try write(thin, written.snapshot)
+        #expect(written.snapshot.resume?.binding == thin)
+        #expect(written.changedKinds == [HonbakoWidgetSnapshot.resumeKind])
+        written = try write(thick, written.snapshot)
+        #expect(written.snapshot.resume?.binding == thin)
+        #expect(written.changedKinds.isEmpty)
+        try draw("paperback-400-right")
+        written = try write(thick, written.snapshot)
+        #expect(written.snapshot.resume?.binding == thick)
+        #expect(!isKept("paperback-40-right") && isKept("paperback-400-right") && isKept(ordinary))
+    }
+
+    @Test("A snapshot from before the books were bound still reads")
+    func olderSnapshot() throws {
+        let old = #"{"sourceID":"s","mangaID":"m","title":"T","updateCount":0}"#
+        #expect(try JSONDecoder().decode(HonbakoWidgetSnapshot.Book.self, from: Data(old.utf8)).binding == nil)
+    }
+
+    @Test("A novel in the reader's own files is drawn as a hardback, a comic as a paperback, each once")
+    @MainActor func draws() async throws {
+        let directory = try folder()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let novel = HonbakoBook(manga: .init(sourceKey: FilesSource.key, key: "novel", title: "novel"), formats: [.epub])
+        let comic = HonbakoBook(manga: .init(sourceKey: FilesSource.key, key: "comic", title: "comic"), formats: [.cbz])
+        let maker = HonbakoWidgetBindings()
+        var bound = await maker.bindings(of: [novel, comic], images: [:], in: directory, mayDraw: false)
+        let hardback = try #require(bound[HonbakoWidgetFiles.Cover.id(of: novel)]), paperback = try #require(bound[HonbakoWidgetFiles.Cover.id(of: comic)])
+        #expect(hardback.isHardback && !paperback.isHardback)
+        func files() -> [String] { ((try? FileManager.default.contentsOfDirectory(atPath: directory.appendingPathComponent("bindings").path)) ?? []).sorted() }
+        #expect(files().isEmpty, "Nothing is drawn off the screen")
+        bound = await maker.bindings(of: [novel, comic], images: [:], in: directory, mayDraw: true)
+        let bodies = Set([hardback.body, paperback.body, HonbakoWidgetSnapshot.Binding.ordinary.body].compactMap { $0 })
+        #expect(files() == bodies.flatMap { ["\($0)-dark.png", "\($0)-light.png"] }.sorted())
+    }
+
     @Test("Writing the same content again changes nothing")
     func unchanged() throws {
         let directory = try folder()

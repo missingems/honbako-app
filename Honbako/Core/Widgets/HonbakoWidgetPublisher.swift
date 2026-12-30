@@ -18,6 +18,7 @@ final class HonbakoWidgetPublisher {
     private var hasToldAll = false
     private var published: HonbakoWidgetSnapshot?
     private let covers = HonbakoWidgetCovers()
+    private let bindings = HonbakoWidgetBindings()
     private static let coverWait: Duration = .milliseconds(500)
 
     func opened(_ book: HonbakoBook) { covers.open(book) }
@@ -97,9 +98,10 @@ final class HonbakoWidgetPublisher {
                 guard let name = HonbakoWidgetFiles.Cover(book)?.name, missing.contains(name), images[name] == nil else { continue }
                 images[name] = HonbakoCoverArtworkLoader.shared.cachedCover(for: book)
             }
+            let bound = await bindings.bindings(of: books, images: images, in: directory, mayDraw: !Self.isAway)
             let previous = published
             let written = try await Task.detached(priority: .utility) { [images] in
-                try HonbakoWidgetFiles.write(snapshot, covers: named, images: images, replacing: previous, in: directory)
+                try HonbakoWidgetFiles.write(snapshot, covers: named, images: images, bindings: bound, replacing: previous, in: directory)
             }.value
             covers.wrote(Set(named.flatMap(\.names)).intersection(images.keys), for: named)
             published = written.snapshot
@@ -204,14 +206,13 @@ final class HonbakoWidgetPublisher {
     }
 
     nonisolated private static func shelfBook(of manga: SeriesRow, context: NSManagedObjectContext) -> HonbakoBook {
-        let volumes = manga.chapters?.count ?? 0
-        guard HonbakoSeriesVolumes.opensVolumes(sourceKey: manga.sourceId, volumeCount: volumes, itemsAreChapters: nil) else {
-            return HonbakoBook(manga: manga.book())
-        }
-        let kept = try? HonbakoShelfChapters.read(of: [manga.identifier], context: context)[manga.identifier]
+        let volumes = manga.chapters?.count ?? 0, opensVolumes = HonbakoSeriesVolumes.opensVolumes(sourceKey: manga.sourceId, volumeCount: volumes, itemsAreChapters: nil)
+        let kept = opensVolumes || manga.sourceId == FilesSource.key ? try? HonbakoShelfChapters.read(of: [manga.identifier], context: context)[manga.identifier] : nil
+        let formats = HonbakoBookFormat.formats(sourceKey: manga.sourceId, fileNames: kept?.files ?? [])
+        guard opensVolumes else { return HonbakoBook(manga: manga.book(), formats: formats) }
         let read = try? HonbakoShelfBookmark.newest(of: manga.identifier, context: context)
-        return HonbakoBook(manga: manga.book(), volumeCount: volumes,
-                           itemsAreChapters: kept?.areChapters(sourceKey: manga.sourceId), lastReadChapter: read?.chapter)
+        return HonbakoBook(manga: manga.book(), volumeCount: volumes, itemsAreChapters: kept?.areChapters(sourceKey: manga.sourceId),
+                           formats: formats, lastReadChapter: read?.chapter)
     }
 
     nonisolated private static func widgetBook(manga: SeriesRow, chapter: ChapterRow?) -> HonbakoWidgetSnapshot.Book {

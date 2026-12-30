@@ -3,7 +3,7 @@ import WidgetKit
 
 struct HonbakoShelfWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: HonbakoWidgetSnapshot.shelfKind, provider: HonbakoWidgetProvider()) { entry in
+        StaticConfiguration(kind: HonbakoWidgetSnapshot.shelfKind, provider: HonbakoWidgetProvider(showsDays: false)) { entry in
             HonbakoShelfWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("Library")
@@ -17,6 +17,6 @@ struct HonbakoShelfWidgetEntryView: View {
     @Environment(\.widgetFamily) private var family
     var body: some View {
         HonbakoShelfWidgetView(snapshot: entry.snapshot, large: family == .systemLarge)
-            .containerBackground(.background, for: .widget)
+            .containerBackground(for: .widget) { HonbakoShelfBackdrop(snapshot: entry.snapshot) }
     }
 }

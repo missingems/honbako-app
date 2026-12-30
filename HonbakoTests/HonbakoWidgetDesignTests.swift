@@ -105,6 +105,35 @@ extension HonbakoWidgetDesignTests {
             XCTAssertTrue(text.contains("library") && text.contains("no books yet"), text)
         }
     }
+
+    func testTheBackdropBlursTheCoversWithoutBands() throws {
+        let covers = try [UIColor.red, .blue].map { color in
+            try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 32, height: 48)).image { context in
+                color.setFill()
+                context.fill(CGRect(x: 0, y: 0, width: 32, height: 48))
+            }.cgImage)
+        }
+        let blur = try XCTUnwrap(HonbakoShelfBackdrop.blur(of: covers))
+        let data = try XCTUnwrap(blur.dataProvider?.data as Data?)
+        let row = blur.bytesPerRow * (blur.height / 2)
+        let reds = (0..<blur.width).map { Int(data[row + $0 * 4 + 1]) }, blues = (0..<blur.width).map { Int(data[row + $0 * 4 + 3]) }
+        for channel in [reds, blues] { XCTAssertLessThan(zip(channel, channel.dropFirst()).map { abs($0 - $1) }.max() ?? 0, 12) }
+        XCTAssertGreaterThan(reds[0], blues[0])
+        XCTAssertGreaterThan(blues[blur.width - 1], reds[blur.width - 1])
+        XCTAssertNil(HonbakoShelfBackdrop.blur(of: []))
+    }
+
+    func testAHardbacksPrintStandsBesideItsClothOnTheSameLine() {
+        let tile = HonbakoWidgetSnapshot.Binding.tile
+        let paperback = HonbakoWidgetSnapshot.Binding().print
+        XCTAssertEqual(paperback, CGRect(origin: .zero, size: tile))
+        for onRight in [false, true] {
+            let print = HonbakoWidgetSnapshot.Binding(isHardback: true, spineOnRight: onRight).print
+            XCTAssertEqual(print.maxY, tile.height, accuracy: 0.001)
+            XCTAssertEqual(onRight ? print.minX : print.maxX, onRight ? 0 : tile.width, accuracy: 0.001)
+            XCTAssertEqual(print.width / print.height, tile.width / tile.height, accuracy: 0.001)
+        }
+    }
 }
 
 private extension View {

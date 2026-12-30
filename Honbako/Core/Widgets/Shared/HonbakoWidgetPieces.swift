@@ -4,9 +4,10 @@ import WidgetKit
 
 struct HonbakoWidgetName: View {
     let name: LocalizedStringKey
+    var style = HonbakoPalette.accent
 
     var body: some View {
-        Text(name).font(.caption.weight(.semibold)).foregroundStyle(HonbakoPalette.accent).lineLimit(1)
+        Text(name).font(.caption.weight(.semibold)).foregroundStyle(style).lineLimit(1)
             .widgetAccentable()
     }
 }

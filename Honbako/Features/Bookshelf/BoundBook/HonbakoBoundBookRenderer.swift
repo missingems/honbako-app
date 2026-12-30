@@ -100,7 +100,8 @@ final class HonbakoBoundBookRenderer: @unchecked Sendable {
             commands.addCompletedHandler { _ in continuation.resume() }
             commands.commit()
         }
-        guard let canvas = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+        guard commands.status == .completed,
+              let canvas = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
                                      space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue),
               let bytes = canvas.data else { return nil }
         result.getBytes(bytes, bytesPerRow: canvas.bytesPerRow, from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)

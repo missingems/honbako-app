@@ -170,6 +170,7 @@ struct HonbakoWidgetTests {
         #expect(snapshot.timelineDates(now: now).contains(now.addingTimeInterval(2 * 86400)))
         snapshot.proExpiresAt = now.addingTimeInterval(-4 * 86400)
         #expect(snapshot.timelineDates(now: now).count == 8)
+        #expect(snapshot.timelineDates(now: now, midnights: false) == [now], "A shelf looks the same every day")
     }
 
     @Test("A cached claim keeps widget access through the grace window only")
