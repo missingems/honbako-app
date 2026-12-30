@@ -523,8 +523,9 @@ struct HonbakoSourceListTests {
         let claims = try #require(Bundle.main.object(forInfoDictionaryKey: "CFBundleDocumentTypes") as? [[String: Any]])
         let types = claims.flatMap { $0["LSItemContentTypes"] as? [String] ?? [] }
         #expect(types.contains("vnd.comicbook-zip"))
-        let borrowed: Set = ["public.cbz-archive", "cx.c3.cbz-archive", "com.yacreader.yacreader.cbz"]
+        let borrowed: Set = ["public.cbz-archive", "cx.c3.cbz-archive", "com.yacreader.yacreader.cbz", "com.apple.ibooks.epub"]
         #expect(borrowed.isSubset(of: types))
+        #expect(types.contains("org.idpf.epub-folder"), "An EPUB can be a folder, as Books keeps one in iCloud Drive")
         for type in types where !borrowed.contains(type) || UTType(type) != nil {
             let known = try #require(UTType(type), "\(type) is not declared")
             let ending = try #require(known.preferredFilenameExtension)

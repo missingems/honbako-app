@@ -4,6 +4,8 @@ struct TextSheet: @unchecked Sendable {
     let index: Int
     let text: NSAttributedString
     let range: NSRange
+
+    var numeral: String { (index + 1).formatted(.number.grouping(.never)) }
 }
 
 struct SheetCutter {

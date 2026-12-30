@@ -43,23 +43,111 @@ struct HonbakoPagedTextContractTests {
         let count = try #require(rig.holding.lists.last?.count)
         try #require(count > 2)
 
-        let first = try #require(rig.reader.scrubberPreview(1, forHover: false))
-        let second = try #require(rig.reader.scrubberPreview(2, forHover: false))
-        let hover = try #require(rig.reader.scrubberPreview(1, forHover: true))
+        let first = try #require(await rig.reader.scrubberPreview(1, forHover: false))
+        let second = try #require(await rig.reader.scrubberPreview(2, forHover: false))
+        let hover = try #require(await rig.reader.scrubberPreview(1, forHover: true))
         #expect(abs(first.size.width * first.scale - 240) < 1)
         #expect(abs(hover.size.width * hover.scale - 720) < 1)
         #expect(first.pngData() != second.pngData())
-        #expect(rig.reader.scrubberPreview(0, forHover: false) == nil)
-        #expect(rig.reader.scrubberPreview(count + 1, forHover: false) == nil)
+        #expect(await rig.reader.scrubberPreview(0, forHover: false) == nil)
+        #expect(await rig.reader.scrubberPreview(count + 1, forHover: false) == nil)
 
-        #expect(rig.reader.scrubberPreview(1, forHover: false) === first, "A page is printed once per layout")
+        #expect(await rig.reader.scrubberPreview(1, forHover: false) === first, "A page is printed once per layout")
         rig.close()
 
         let georgia = PagedTextRig(layout: "single", font: "Georgia")
         defer { georgia.close() }
         await georgia.reader.loadChapter(georgia.chapter, startPage: 0)
-        let reprinted = try #require(georgia.reader.scrubberPreview(1, forHover: false))
+        let reprinted = try #require(await georgia.reader.scrubberPreview(1, forHover: false))
         #expect(reprinted.pngData() != first.pngData())
+    }
+
+    @Test("Small prints are eight bits a colour, and only so many are kept")
+    func scrubberMemory() async throws {
+        let rig = PagedTextRig(layout: "single")
+        defer { rig.close() }
+        await rig.reader.loadChapter(rig.chapter, startPage: 0)
+        let count = try #require(rig.holding.lists.last?.count)
+        try #require(count > 14)
+        for place in 1...count { _ = await rig.reader.scrubberPreview(place, forHover: true) }
+        let kept = (1...count).compactMap { rig.reader.cachedScrubberPreview($0, forHover: true) }
+        let last = try #require(kept.last)
+        #expect(last.cgImage?.bitsPerPixel == 32)
+        #expect(kept.map(TextPagePrints.cost(of:)).reduce(0, +) <= 32 << 20)
+        #expect(kept.count < count)
+        let cancelled = Task { await rig.reader.scrubberPreview(1, forHover: true) }
+        cancelled.cancel()
+        #expect(await cancelled.value == nil || rig.reader.cachedScrubberPreview(1, forHover: true) != nil)
+    }
+
+    @Test("Scrubbing turns the leaves to the page that was chosen", arguments: ["single", "double"], [12, 3])
+    func scrubTurns(layout: String, place: Int) async throws {
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let rig = PagedTextRig(layout: layout, scene: scene)
+        defer { rig.close() }
+        await rig.reader.loadChapter(rig.chapter, startPage: 0)
+        try #require((rig.holding.lists.last?.count ?? 0) >= 12)
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
+        let pager = try #require(try rig.pager() as? HonbakoPageCurlViewController)
+        let strip = rig.reader.strip
+        let order = try #require(strip.order?())
+        #expect(order.pairs.first == (layout == "double" ? [1, 2] : [1]))
+        #expect(order.pairs.flatMap { $0 } == Array(1...order.count))
+        for wanted in [place, 1] {
+            let glide = Task { await strip.glides?(wanted) }
+            let begins = ContinuousClock.now.advanced(by: .seconds(4))
+            while !pager.isTurning, ContinuousClock.now < begins { try await Task.sleep(for: .milliseconds(5)) }
+            #expect(pager.isTurning, "The book turns its leaves")
+            #expect(!rig.reader.isStill && rig.reader.strip.isInView?(wanted) == false)
+            #expect(await glide.value == true)
+            #expect(rig.reader.isStill && rig.reader.strip.isInView?(wanted) == true)
+            let shown = try #require(pager.viewControllers?.first)
+            let sides = (shown as? ReaderBookSpreadViewController)?.leaves ?? [shown]
+            #expect(sides.allSatisfy { ($0 as? TextLeafViewController)?.isPassed == false }, "It ends on a page to read")
+        }
+    }
+
+    @Test("A turn to a scrubbed page that is cut short still ends there", arguments: ["stop", "cancel", "resize", "close"])
+    func scrubCutShort(by cut: String) async throws {
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let rig = PagedTextRig(layout: "double", scene: scene)
+        defer { rig.close() }
+        await rig.reader.loadChapter(rig.chapter, startPage: 0)
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
+        let pager = try #require(try rig.pager() as? HonbakoPageCurlViewController)
+        let glide = Task { await rig.reader.glide(toPage: 11) }
+        let begins = ContinuousClock.now.advanced(by: .seconds(4))
+        while !pager.isTurning, ContinuousClock.now < begins { try await Task.sleep(for: .milliseconds(5)) }
+        try await Task.sleep(for: .milliseconds(120))
+        switch cut {
+        case "stop": rig.reader.stopMoving()
+        case "cancel": glide.cancel()
+        case "resize": rig.resize(to: CGSize(width: 860, height: 560))
+        default: rig.reader.abandonOpening()
+        }
+        let came = await glide.value
+        #expect(came == (cut != "close"))
+        #expect(rig.reader.isStill)
+        guard cut != "close", cut != "resize" else { return }
+        #expect(rig.reader.strip.isInView?(11) == true)
+        #expect(spread(in: pager) == [10, 11])
+    }
+
+    @Test("An opening book has the pages before its place to turn, nearest first")
+    func pagesPassed() async throws {
+        let rig = PagedTextRig(layout: "double")
+        defer { rig.close() }
+        await rig.reader.loadChapter(rig.chapter, startPage: 0)
+        #expect(rig.reader.pagesPassed(limit: 20)?.isEmpty == true)
+        rig.reader.go(toPage: 9)
+        let waits = ContinuousClock.now.advanced(by: .seconds(8))
+        while rig.reader.awaitsPassedPages, ContinuousClock.now < waits { try await Task.sleep(for: .milliseconds(10)) }
+        let passed = try #require(rig.reader.pagesPassed(limit: 20))
+        #expect(passed.count == 8)
+        #expect(Set(passed.compactMap { $0.pngData() }).count == 8, "Each is its own page")
+        #expect(rig.reader.pagesPassed(limit: 3)?.count == 3)
+        let one = try #require(passed.first)
+        #expect(abs(one.size.width / one.size.height - 450.0 / 600) < 0.01, "It has the shape of a leaf")
     }
 
     @Test("Keys quicker than a page can slide turn a page each and never cut one short")
@@ -135,9 +223,32 @@ struct HonbakoPagedTextContractTests {
         #expect(swipes().allSatisfy { !$0.isEnabled })
     }
 
+    @Test("Every word cut for a page is shown on it, in Japanese too", arguments: [
+        "星を待つ駅で、誰かが本を読んでいる。", "She waited at the station, reading. ", "駅で she waited, 星を reading 読んでいる。"
+    ])
+    func wholePages(words: String) throws {
+        let style = TypeStyle(), text = String(repeating: words, count: 60)
+        for height in stride(from: CGFloat(300), through: 700, by: 7) {
+            let page = CGSize(width: 330, height: height), column = style.column(on: page)
+            let sheets = Typesetter(style: style, ink: .label).sheets(of: text, on: page)
+            for sheet in sheets.prefix(2) {
+                let leaf = TextSheetView(sheet, isLeftHand: true)
+                let margins = UIEdgeInsets(top: style.headMargin, left: style.sideMargin, bottom: style.headMargin, right: style.sideMargin)
+                leaf.lay(in: CGRect(origin: .zero, size: page), insets: margins)
+                leaf.layoutIfNeeded()
+                let shown = try #require(leaf.words)
+                let layout = shown.layoutManager
+                let seen = layout.characterRange(forGlyphRange: layout.glyphRange(for: shown.textContainer), actualGlyphRange: nil)
+                #expect(seen.length == sheet.text.length, "\(sheet.text.length - seen.length) letters lost at a height of \(height)")
+                let foot = layout.usedRect(for: shown.textContainer).maxY
+                #expect(foot <= column.height + style.leading + 2, "It ends \(foot - column.height) below at a height of \(height)")
+            }
+        }
+    }
+
     @Test("A text page leaves the shade under the bars to the reader, so its print has no edge of one")
     func noShadeOfItsOwn() {
-        let text = TextSheetView(TextSheet(index: 0, text: NSAttributedString(), range: NSRange()), isLeftHand: true).words
+        let text = TextSheetView(TextSheet(index: 0, text: NSAttributedString(), range: NSRange()), isLeftHand: true).words!
         if #available(iOS 26.0, *) {
             for effect in [text.topEdgeEffect, text.bottomEdgeEffect, text.leftEdgeEffect, text.rightEdgeEffect] {
                 #expect(effect.isHidden)
@@ -400,6 +511,11 @@ private final class PagedTextRig {
     func pager() throws -> UIPageViewController {
         let pagers = reader.children.compactMap { $0 as? UIPageViewController }
         return try #require(pagers.first)
+    }
+
+    func resize(to size: CGSize) {
+        window.frame.size = size
+        window.layoutIfNeeded()
     }
 
     func close() {

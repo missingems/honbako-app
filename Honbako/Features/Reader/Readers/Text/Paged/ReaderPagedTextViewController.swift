@@ -16,7 +16,8 @@ final class ReaderPagedTextViewController: BaseObservingViewController, PartedSc
     private var text: String?
     private(set) var contents: [ReaderTextLayout.ContentsEntry] = []
     private var leaves: [TextSheet] = []
-    private let previews = NSCache<NSString, UIImage>()
+    private var pairs: [[Int]] = []
+    private let prints = TextPagePrints()
     private var firstVisible = 0
     private var pendingStart: (page: Int, position: Double?)?
     private var previous: HonbakoKit.Chapter?
@@ -44,7 +45,11 @@ final class ReaderPagedTextViewController: BaseObservingViewController, PartedSc
     init(source: HonbakoKit.Source?, manga: HonbakoKit.Manga) {
         pageList = ChapterPages(source: source, manga: manga)
         super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(letGoOfPrints),
+                                               name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
     }
+
+    @objc private func letGoOfPrints() { prints.forgetPassed() }
 
     static func makePager(reduceMotion: Bool) -> UIPageViewController {
         guard !reduceMotion else { return UIPageViewController(transitionStyle: .scroll, navigationOrientation: .horizontal) }
@@ -149,6 +154,7 @@ final class ReaderPagedTextViewController: BaseObservingViewController, PartedSc
 
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
+        stopMoving()
         slide.stop()
         resizing = true
         coordinator.animate(alongsideTransition: nil) { [weak self] _ in
@@ -166,6 +172,8 @@ final class ReaderPagedTextViewController: BaseObservingViewController, PartedSc
 
     func abandonOpening() {
         generation += 1
+        dropGlide()
+        prints.forgetPassed()
         opening?.cancel()
         preparation?.cancel()
         pagination?.cancel()
@@ -193,12 +201,15 @@ final class ReaderPagedTextViewController: BaseObservingViewController, PartedSc
             return
         }
 
+        dropGlide()
+        prints.forget()
         self.chapter = chapter
         hasPaginated = false
         text = nil
         contents = []
         pendingStart = nil
         leaves = []
+        pairs = []
         readingAnchor = nil
         visiblePages = nil
         pageControllers.removeAll()
@@ -332,6 +343,7 @@ final class ReaderPagedTextViewController: BaseObservingViewController, PartedSc
 
     private func apply(_ pages: [TextSheet], for request: PaginationRequest) {
         guard let chapter else { return }
+        stopMoving()
         themePending = false
         pagination = nil
         pendingPagination = nil
@@ -342,8 +354,10 @@ final class ReaderPagedTextViewController: BaseObservingViewController, PartedSc
         geometry = request.layout
         doublePages = request.spreads
         leaves = pages
+        let abreast = doublePages ? 2 : 1
+        pairs = stride(from: 1, through: leaves.count, by: abreast).map { Array($0..<min($0 + abreast, leaves.count + 1)) }
         pageControllers.removeAll()
-        previews.removeAllObjects()
+        prints.forget()
         hasPaginated = true
         applyTheme()
         let source = pageList.source?.key ?? pageList.manga.sourceKey
@@ -379,45 +393,54 @@ final class ReaderPagedTextViewController: BaseObservingViewController, PartedSc
         return UIEdgeInsets(top: safe.top > 20 ? safe.top : 0, left: safe.left, bottom: 0, right: safe.right)
     }
 
-    func scrubberPreview(_ position: Int, forHover: Bool) -> UIImage? {
+    func scrubberPreview(_ position: Int, forHover: Bool) async -> UIImage? {
         guard leaves.indices.contains(position - 1), let geometry else { return nil }
-        let key = Self.previewKey(position, forHover: forHover)
-        if let cached = previews.object(forKey: key) { return cached }
-        var image: UIImage?
-        traitCollection.performAsCurrent {
-            image = Self.preview(of: leaves[position - 1], pageSize: geometry.pageSize,
-                                 column: shownStyle.column(on: geometry.pageSize),
-                                 background: ReadingPaper.shownGround, pixelWidth: forHover ? 720 : 240)
-        }
-        if let image { previews.setObject(image, forKey: key) }
-        return image
-    }
-
-    func cachedScrubberPreview(_ position: Int, forHover: Bool) -> UIImage? {
-        previews.object(forKey: Self.previewKey(position, forHover: forHover))
-    }
-
-    private static func previewKey(_ position: Int, forHover: Bool) -> NSString { "\(position)|\(forHover)" as NSString }
-
-    static func preview(of page: TextSheet, pageSize: CGSize, column: CGSize, background: UIColor,
-                        pixelWidth: CGFloat) -> UIImage? {
-        guard pageSize.width > 0, pageSize.height > 0 else { return nil }
+        let page = geometry.pageSize, column = shownStyle.column(on: page)
+        guard page.width > 0, page.height > 0 else { return nil }
+        let across = (page.width - column.width) / 2, down = (page.height - column.height) / 2
+        let drawing = drawing(of: position - 1, size: page, insets: UIEdgeInsets(top: down, left: across, bottom: down, right: across),
+                              number: nil)
         let aspect: CGFloat = 2 / 3
-        let sheet = pageSize.width / pageSize.height > aspect
-            ? CGSize(width: pageSize.width, height: pageSize.width / aspect)
-            : CGSize(width: pageSize.height * aspect, height: pageSize.height)
-        let origin = CGPoint(x: (sheet.width - pageSize.width) / 2, y: (sheet.height - pageSize.height) / 2)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = pixelWidth / sheet.width
-        format.opaque = true
-        return UIGraphicsImageRenderer(size: sheet, format: format).image { context in
-            background.setFill()
-            context.fill(CGRect(origin: .zero, size: sheet))
-            let place = CGRect(origin: origin, size: pageSize)
-                .insetBy(dx: (pageSize.width - column.width) / 2, dy: (pageSize.height - column.height) / 2)
-            page.text.draw(with: place, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], context: nil)
+        let sheet = page.width / page.height > aspect
+            ? CGSize(width: page.width, height: page.width / aspect)
+            : CGSize(width: page.height * aspect, height: page.height)
+        let ground = ReadingPaper.shownGround
+        return await prints.print(position, large: forHover) {
+            drawing.print(on: ground, sheet: sheet, pixels: forHover ? 720 : 240)
         }
     }
+
+    func cachedScrubberPreview(_ position: Int, forHover: Bool) -> UIImage? { prints.kept(position, large: forHover) }
+
+    private func drawing(of page: Int, size: CGSize, insets: UIEdgeInsets, number: NSTextAlignment?) -> TextSheetDrawing {
+        TextSheetDrawing(sheet: leaves[page], size: size, insets: insets, number: number,
+                         numberInk: ReadingPaper.shownInk.withAlphaComponent(0.45), tint: view.tintColor, traits: traitCollection)
+    }
+
+    private func pagesBefore(limit: Int) -> [Int] {
+        Array(stride(from: firstVisible - 1, through: max(0, firstVisible - limit), by: -1))
+    }
+
+    private func printPassedPages() {
+        guard hasPaginated, let geometry, let visiblePages else { return }
+        let limit = HonbakoLastSpreadStore.earlierPageLimit, opens = host?.isOpeningBook == true
+        let shown = ((visiblePages.lowerBound - 1)...(visiblePages.upperBound - 1)).reversed()
+        let half = CGSize(width: view.bounds.width / (doublePages ? 2 : 1), height: view.bounds.height)
+        guard half.width > 0, half.height > 0 else { return }
+        let ground = ReadingPaper.shownGround, pixels = TextPagePrints.passedPixels * min(1, half.width / half.height)
+        prints.pass(pagesBefore(limit: limit) + shown, near: (firstVisible - limit - 4)...(firstVisible + limit), soon: opens,
+                    isStill: { [weak self] in self?.isStill ?? true }, draws: { [weak self] page in
+            guard let self, leaves.indices.contains(page) else { return nil }
+            let place: TextLeafViewController.Place = page.isMultiple(of: 2) ? .left : .right
+            let insets = doublePages ? TextLeafViewController.insets(place, width: half.width, geometry: geometry) : geometry.textInsets
+            let drawing = drawing(of: page, size: half, insets: insets, number: place == .left ? .left : .right)
+            return { drawing.print(on: ground, sheet: half, pixels: pixels) }
+        })
+    }
+
+    func pagesPassed(limit: Int) -> [UIImage]? { prints.passed(pagesBefore(limit: limit)) }
+
+    var awaitsPassedPages: Bool { honbakoLaysOutPages || prints.isPassing }
 
     func move(toPage page: Int, animated: Bool) {
         guard !leaves.isEmpty else { return }
@@ -434,6 +457,7 @@ final class ReaderPagedTextViewController: BaseObservingViewController, PartedSc
     }
 
     private func moveAdjacent(forward: Bool) {
+        stopMoving()
         (pager as? HonbakoPageCurlViewController)?.finishSettlingTurnEarly()
         guard (pager as? HonbakoPageCurlViewController)?.isTurning != true,
               let current = pager.viewControllers?.first, let target = adjacent(to: current, forward: forward) else { return }
@@ -441,6 +465,100 @@ final class ReaderPagedTextViewController: BaseObservingViewController, PartedSc
     }
 
     func go(toPage page: Int) { move(toPage: page - 1, animated: false) }
+
+    private struct Glide {
+        let number: Int
+        let page: Int
+        let ended: (Bool) -> Void
+    }
+    private var glide: Glide?
+    private var glides = 0
+
+    var isStill: Bool {
+        glide == nil && !slide.isMoving && (pager as? HonbakoPageCurlViewController)?.isTurning != true
+    }
+
+    func glide(toPage place: Int) async -> Bool {
+        stopMoving()
+        guard hasPaginated, leaves.indices.contains(place - 1) else { return false }
+        (pager as? HonbakoPageCurlViewController)?.finishSettlingTurnEarly()
+        guard animatesTurns, view.window != nil, visiblePages?.contains(place) == false else {
+            go(toPage: place)
+            return visiblePages?.contains(place) == true
+        }
+        glides += 1
+        let number = glides
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { waiting in
+                glide = Glide(number: number, page: place - 1) { waiting.resume(returning: $0) }
+                beginGlide(number, to: place - 1)
+            }
+        } onCancel: {
+            Task { @MainActor [weak self] in
+                guard self?.glide?.number == number else { return }
+                self?.stopMoving()
+            }
+        }
+    }
+
+    private func beginGlide(_ number: Int, to page: Int) {
+        guard let target = numbered(at: page) else { return stopMoving() }
+        let forward = page > firstVisible
+        visibleRevision += 1
+        guard let curl = pager as? HonbakoPageCurlViewController else {
+            host?.take(.turning)
+            slide.turn(pager, to: target, direction: forward ? .forward : .reverse) { [weak self] in
+                self?.glideEnded(number, arrived: true, at: target)
+            }
+            return
+        }
+        let steps = (passedLeaves(to: page) + [target]).map {
+            HonbakoPageCurlViewController.JourneyStep(controllers: [$0], direction: forward ? .forward : .reverse)
+        }
+        curl.animateJourney(through: steps, began: { [weak self] in self?.host?.take(.turning) }, didCompleteStep: { _, _ in },
+                            completion: { [weak self] arrived in self?.glideEnded(number, arrived: arrived, at: target) })
+    }
+
+    private static let leavesPassedAtEachEnd = 3
+
+    private func passedLeaves(to page: Int) -> [UIViewController] {
+        guard let geometry else { return [] }
+        let abreast = doublePages ? 2 : 1, from = firstVisible / abreast, to = page / abreast
+        let between = Array(stride(from: from + (to > from ? 1 : -1), to: to, by: to > from ? 1 : -1))
+        let each = Self.leavesPassedAtEachEnd
+        return (between.count > 2 * each ? Array(between.prefix(each) + between.suffix(each)) : between).map { leaf in
+            func passed(_ slot: Int, _ place: TextLeafViewController.Place, _ count: Int = 1) -> TextLeafViewController {
+                TextLeafViewController(slot: slot, sheets: Array(leaves[slot..<min(slot + count, leaves.count)]), place: place,
+                                       geometry: geometry, isPassed: true)
+            }
+            guard doublePages else { return passed(leaf, .alone) }
+            guard opensAsBook else { return passed(2 * leaf, .facing, 2) }
+            return ReaderBookSpreadViewController(leaves: [passed(2 * leaf, .left), passed(2 * leaf + 1, .right)])
+        }
+    }
+
+    private func glideEnded(_ number: Int, arrived: Bool, at target: UIViewController) {
+        guard let glide, glide.number == number else { return }
+        guard arrived else { return stopMoving() }
+        self.glide = nil
+        landed(on: target)
+        glide.ended(true)
+    }
+
+    func stopMoving() {
+        guard let glide else { return }
+        self.glide = nil
+        move(toPage: glide.page, animated: false)
+        glide.ended(true)
+    }
+
+    private func dropGlide() {
+        guard let glide else { return }
+        self.glide = nil
+        (pager as? HonbakoPageCurlViewController)?.cancelCurrentTurn()
+        slide.stop()
+        glide.ended(false)
+    }
 
     private func numbered(at index: Int) -> UIViewController? {
         guard leaves.indices.contains(index), let geometry else { return nil }
@@ -530,6 +648,7 @@ final class ReaderPagedTextViewController: BaseObservingViewController, PartedSc
     }
 
     private func show(_ controller: UIViewController, forward: Bool, animated: Bool) {
+        stopMoving()
         var controller = controller
         if opensAsBook, !(controller is ReaderBookSpreadViewController), let slot = bookSlot(of: controller) {
             guard let spread = bookSpread(at: slot) else { return }
@@ -571,9 +690,12 @@ final class ReaderPagedTextViewController: BaseObservingViewController, PartedSc
     var isBook: Bool { true }
 
     var strip: PageStrip {
-        PageStrip(isInView: visiblePages.map { visible in { visible.contains($0) } }) { place, large, onlyWhatIsThere in
-            onlyWhatIsThere ? self.cachedScrubberPreview(place, forHover: large) : self.scrubberPreview(place, forHover: large)
-        }
+        PageStrip(order: hasPaginated && !leaves.isEmpty
+                    ? { .init(count: self.leaves.count, current: self.firstVisible + 1, pairs: self.pairs) } : nil,
+                  isInView: { self.glide == nil && self.visiblePages?.contains($0) == true },
+                  glides: { await self.glide(toPage: $0) },
+                  draws: { await self.scrubberPreview($0, forHover: $1) },
+                  drawn: { self.cachedScrubberPreview($0, forHover: $1) })
     }
 
     private func report(_ range: ClosedRange<Int>) {
@@ -582,6 +704,7 @@ final class ReaderPagedTextViewController: BaseObservingViewController, PartedSc
         if leaves.indices.contains(range.lowerBound) { readingAnchor = leaves[range.lowerBound].range.location }
         let maximum = max(1, leaves.count - 1)
         host?.take(.showing(range.upperBound + 1...range.upperBound + 1, height: Double(range.upperBound) / Double(maximum)))
+        printPassedPages()
     }
 
     private func prepareChapter(from boundary: ChapterTransitionViewController) {

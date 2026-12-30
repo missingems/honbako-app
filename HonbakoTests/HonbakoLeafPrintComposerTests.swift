@@ -68,6 +68,43 @@ struct HonbakoLeafPrintComposerTests {
         try await expectMatch(leaf.view, edge: side == "left" ? .right : .left)
     }
 
+    @Test("A page of a text book prints away from the main thread as it is shown, and passed as it is read",
+          arguments: ["left", "right", "alone"], ["light", "dark"])
+    func bookPage(place: String, style: String) async throws {
+        let place: TextLeafViewController.Place = place == "left" ? .left : place == "right" ? .right : .alone
+        let words = """
+        # A heading
+
+        Some *leaning* and **heavy** words, with [a link](https://example.com) and `a machine`, that go on for a few lines.
+
+        > Words of somebody else, set further in than the others are.
+
+        1. One thing
+        2. And another
+
+        星を待つ駅で、誰かが本を読んでいる。
+        """
+        let traits = UITraitCollection(userInterfaceStyle: style == "dark" ? .dark : .light)
+        let type = TypeStyle(), size = leafSize
+        let geometry = ReaderTextPageGeometry(size: size, safeAreaInsets: .zero, usesDoublePages: false, style: type)
+        let sheets = Typesetter(style: type, ink: UIColor.label.resolvedColor(with: traits)).sheets(of: words, on: geometry.pageSize)
+        let sheet = try #require(sheets.first)
+        var prints: [UIImage] = []
+        for isPassed in [false, true] {
+            let leaf = TextLeafViewController(slot: 0, sheets: [sheet], place: place, geometry: geometry, isPassed: isPassed)
+            leaf.overrideUserInterfaceStyle = traits.userInterfaceStyle
+            let host = try host(leaf)
+            defer { host.close() }
+            try await settle(leaf.view)
+            let edge: ReaderBookSpineView.BindingEdge = place == .left ? .right : place == .right ? .left : .none
+            if !isPassed { try await expectMatch(leaf.view, edge: edge) }
+            let clip = ReaderBookSpineView.pagePath(in: leaf.view.bounds, bindingEdge: edge)
+            let recipe = try #require(HonbakoLeafPrintComposer.recipe(of: leaf.view, clip: clip, scale: 2))
+            prints.append(await Task.detached { HonbakoLeafPrintComposer.render(recipe) }.value)
+        }
+        #expect(prints[0].pngData() == prints[1].pngData())
+    }
+
     @Test("A text page, in any theme, gives no recipe and keeps its rendered print",
           arguments: ["sepia-light", "sepia-dark", "default-dark"])
     func textPage(theme: String) async throws {
@@ -398,4 +435,3 @@ struct HonbakoLeafPrintComposerTests {
         }
     }
 }
-

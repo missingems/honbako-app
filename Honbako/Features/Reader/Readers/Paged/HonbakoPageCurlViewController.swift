@@ -647,6 +647,12 @@ final class HonbakoPageCurlViewController: UIPageViewController, UIGestureRecogn
                 images.append(image)
             }
             if let label = view as? UILabel { hasher.combine(label.text) }
+            if let page = view as? TextSheetView, page.sheet.text.length > 0 {
+                hasher.combine(page.sheet.range)
+                for look in [NSAttributedString.Key.font, .foregroundColor, .paragraphStyle] {
+                    hasher.combine(page.sheet.text.attribute(look, at: 0, effectiveRange: nil) as? NSObject)
+                }
+            }
             guard !view.isHidden else { continue }
             pending.append(contentsOf: view.subviews.map { ($0, false) })
         }

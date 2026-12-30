@@ -53,6 +53,8 @@ protocol PageScreen: UIViewController {
     var statusBarStyle: UIStatusBarStyle { get }
     var coachedPage: ChapterPage? { get }
     var strip: PageStrip { get }
+    func pagesPassed(limit: Int) -> [UIImage]?
+    var awaitsPassedPages: Bool { get }
 
     func configureJapaneseLearning(enabled: Bool, onSelect: HonbakoJapaneseSelectionHandler?)
     func setJapaneseLearningActive(_ active: Bool)
@@ -83,7 +85,8 @@ struct PageStrip {
     var isInView: ((_ place: Int) -> Bool)?
     var prepares: ((_ place: Int) async -> Bool)?
     var glides: ((_ place: Int) async -> Bool)?
-    var draws: ((_ place: Int, _ large: Bool, _ onlyWhatIsThere: Bool) -> UIImage?)?
+    var draws: ((_ place: Int, _ large: Bool) async -> UIImage?)?
+    var drawn: ((_ place: Int, _ large: Bool) -> UIImage?)?
 }
 
 typealias HonbakoJapaneseSelectionHandler = @MainActor (HonbakoJapaneseRegion, Int?, CGRect) -> Void
@@ -104,6 +107,8 @@ extension PageScreen {
     var statusBarStyle: UIStatusBarStyle { .default }
     var coachedPage: ChapterPage? { nil }
     var strip: PageStrip { PageStrip() }
+    func pagesPassed(limit _: Int) -> [UIImage]? { nil }
+    var awaitsPassedPages: Bool { false }
 
     func configureJapaneseLearning(enabled _: Bool, onSelect _: HonbakoJapaneseSelectionHandler?) {}
     func setJapaneseLearningActive(_: Bool) {}

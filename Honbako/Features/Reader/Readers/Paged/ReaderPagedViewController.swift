@@ -559,6 +559,9 @@ final class ReaderPagedViewController: BaseObservingViewController, PageScreen {
                   glides: { await self.honbakoAnimate(toDisplayPage: $0) })
     }
 
+    func pagesPassed(limit: Int) -> [UIImage]? { honbakoPagesBeforeSpread(limit: limit) }
+    var awaitsPassedPages: Bool { honbakoEarlierPagesPending }
+
     var zoomTarget: UIView? { selectedImage?.zoomView }
     var isZoomedIn: Bool {
         visibleImages.contains { leaf in

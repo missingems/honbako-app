@@ -319,15 +319,18 @@ extension ReaderViewController {
 
     private func filmstripImage(_ place: Int, forHover large: Bool) async -> UIImage? {
         guard let strip = reader?.strip, let page = stripPage(place, on: strip) else { return nil }
-        if let draws = strip.draws { return draws(place, large, false) }
         let key = chapter.key
+        if let draws = strip.draws {
+            let image = await draws(place, large)
+            return chapter.key == key && !Task.isCancelled ? image : nil
+        }
         let image = await controls.thumbnails?.image(for: page, position: place, source: source, forHover: large)
         return chapter.key == key && !Task.isCancelled ? image : nil
     }
 
     private func cachedFilmstripImage(_ place: Int, forHover large: Bool) -> UIImage? {
         guard let strip = reader?.strip, let page = stripPage(place, on: strip) else { return nil }
-        if let draws = strip.draws { return draws(place, large, true) }
+        if let drawn = strip.drawn { return drawn(place, large) }
         return controls.thumbnails?.cachedImage(for: page, position: place, forHover: large)
     }
 

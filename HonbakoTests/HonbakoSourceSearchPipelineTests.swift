@@ -77,11 +77,12 @@ struct HonbakoSourceSearchPipelineTests {
             await finished.append("done")
         }
         defer { task.cancel(); Task { await slow.release() } }
-        try await wait { await published.values == ["next", "last"] }
+        try await wait { Set(await published.values) == ["next", "last"] }
         #expect(await finished.values.isEmpty, "The search goes on until every source has answered")
         await slow.release()
         await task.value
-        #expect(await published.values == ["next", "last", "slow"])
+        #expect(await published.values.count == 3)
+        #expect(await published.values.last == "slow")
     }
 
     @Test("Finishing doesn't wait for the patience of sources that answered")

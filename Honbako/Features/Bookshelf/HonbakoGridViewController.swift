@@ -470,9 +470,9 @@ final class HonbakoGridViewController: UIViewController {
             }
             repeat {
                 guard await waitForRoomToPresent(while: stillOpening) else { return }
-                let paged = reader.book
+                let screen = reader.reader
                 let waitEnds = CACurrentMediaTime() + Self.earlierPagesWait
-                while paged?.honbakoEarlierPagesPending == true, CACurrentMediaTime() < waitEnds, !Task.isCancelled {
+                while screen?.awaitsPassedPages == true, CACurrentMediaTime() < waitEnds, !Task.isCancelled {
                     try? await Task.sleep(for: .milliseconds(10))
                 }
                 guard stillOpening() else { return }
@@ -483,7 +483,7 @@ final class HonbakoGridViewController: UIViewController {
                 #else
                 spreads.prepare(reader.reader?.view)
                 #endif
-                earlier = paged?.honbakoPagesBeforeSpread(limit: HonbakoLastSpreadStore.earlierPageLimit)
+                earlier = screen?.pagesPassed(limit: HonbakoLastSpreadStore.earlierPageLimit)
                 paired = reader.reader?.pairsPages ?? false
                 print = spreads.preparedImage
                 #if DEBUG
@@ -568,8 +568,7 @@ final class HonbakoGridViewController: UIViewController {
                 guard !Task.isCancelled else { return nil }
             }
         }
-        let paged = reader as? ReaderPagedViewController
-        while paged?.honbakoEarlierPagesPending == true, CACurrentMediaTime() < ends {
+        while reader.awaitsPassedPages, CACurrentMediaTime() < ends {
             try? await Task.sleep(for: .milliseconds(10))
             guard !Task.isCancelled else { return nil }
         }
@@ -579,7 +578,7 @@ final class HonbakoGridViewController: UIViewController {
         guard let print = spreads.preparedImage,
               HonbakoReaderLoadingViewController.printFits(print, screen: screen) else { return nil }
         return .init(print: print,
-                     earlierPages: paged?.honbakoPagesBeforeSpread(limit: HonbakoLastSpreadStore.earlierPageLimit),
+                     earlierPages: reader.pagesPassed(limit: HonbakoLastSpreadStore.earlierPageLimit),
                      paired: reader.pairsPages, rightToLeft: rightToLeft)
     }
 
@@ -871,7 +870,7 @@ final class HonbakoGridViewController: UIViewController {
         transition.lastSpreadKey = HonbakoLastSpreadStore.key(for: book.manga)
         transition.isText = book.formats.contains(.epub)
         transition.earlierPages = { [weak reader] in
-            reader?.book?.honbakoPagesBeforeSpread(limit: HonbakoLastSpreadStore.earlierPageLimit)
+            reader?.reader?.pagesPassed(limit: HonbakoLastSpreadStore.earlierPageLimit)
         }
         transition.place = { [weak reader] in reader?.honbakoPlace }
         transition.showsWholePages = { [weak reader] in reader?.honbakoShowsWholePages }

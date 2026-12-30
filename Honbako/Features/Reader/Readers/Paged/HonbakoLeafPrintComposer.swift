@@ -33,6 +33,8 @@ enum HonbakoLeafPrintComposer {
                 return [pad + "image \(image.width)x\(image.height) " + at(rect, t)]
             case let .gradient(_, rect, t):
                 return [pad + "gradient " + at(rect, t)]
+            case let .sheet(sheet, t):
+                return [pad + "sheet \(sheet.sheet.index) " + at(CGRect(origin: .zero, size: sheet.size), t)]
             case let .shape(shape, t):
                 return [pad + "shape " + at(shape.path.boundingBoxOfPath, t)]
             case let .group(clips, opacity, children):
@@ -73,6 +75,7 @@ enum HonbakoLeafPrintComposer {
         case tiles(CGImage, CGSize, CGRect, CGAffineTransform)
         case gradient(Gradient, CGRect, CGAffineTransform)
         case shape(Shape, CGAffineTransform)
+        case sheet(TextSheetDrawing, CGAffineTransform)
         case group(clips: [Clip], opacity: CGFloat,
                    children: [Operation])
     }
@@ -187,6 +190,7 @@ enum HonbakoLeafPrintComposer {
 
     @MainActor
     private static func contents(of layer: CALayer, transform: CGAffineTransform, isRoot: Bool) -> [Operation]? {
+        if let page = layer.delegate as? TextSheetView { return [.sheet(page.drawing, transform)] }
         if drawsItself(layer) {
             #if DEBUG
             debugDeclined = "\(type(of: layer)) of \(layer.delegate.map { "\(type(of: $0))" } ?? "no view")"
@@ -393,6 +397,11 @@ enum HonbakoLeafPrintComposer {
                     context.drawLinearGradient(made, start: start, end: end,
                                                options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
                 }
+            case let .sheet(sheet, transform):
+                context.concatenate(transform)
+                UIGraphicsPushContext(context)
+                sheet.draw()
+                UIGraphicsPopContext()
             case let .shape(shape, transform):
                 context.concatenate(transform)
                 if let fill = shape.fill {
