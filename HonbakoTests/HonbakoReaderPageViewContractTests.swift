@@ -563,12 +563,13 @@ struct HonbakoReaderPageViewContractTests {
         #expect(view.subviews[2] === view.imageView)
 
         let imageChildren = view.imageView.subviews
-        #expect(imageChildren.count == 5)
-        #expect(type(of: imageChildren[0]) == UIImageView.self && imageChildren[0].isHidden)
+        #expect(imageChildren.count == 6)
+        #expect(imageChildren[0] === view.honbakoSharperPage && imageChildren[0].isHidden)
         #expect(type(of: imageChildren[1]) == UIImageView.self && imageChildren[1].isHidden)
-        #expect(imageChildren[2] is ReaderPaperTextureView)
-        #expect(imageChildren[3] is HonbakoInlineJapaneseOverlayView)
-        #expect(imageChildren[4] is HonbakoPageCoachingOverlayView)
+        #expect(type(of: imageChildren[2]) == UIImageView.self && imageChildren[2].isHidden)
+        #expect(imageChildren[3] is ReaderPaperTextureView)
+        #expect(imageChildren[4] is HonbakoInlineJapaneseOverlayView)
+        #expect(imageChildren[5] is HonbakoPageCoachingOverlayView)
 
         view.setPageImage(PageViewFixture.image(size: CGSize(width: 10, height: 10)))
         let index = try #require(view.subviews.firstIndex { $0 === rig.status })

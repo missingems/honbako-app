@@ -131,6 +131,7 @@ struct ReaderSettingsView: View {
             Group {
                 if reader != .text {
                     Section {
+                        if reader == .paged { ReaderSharpenRow() }
                         SettingRow(setting: ReaderSettingRows.trimMargins)
                         SettingRow(setting: ReaderSettingRows.shrinkLargePages)
                     }

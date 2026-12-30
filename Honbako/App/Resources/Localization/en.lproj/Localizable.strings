@@ -64,6 +64,8 @@
 "reader.mode.webtoon" = "Webtoon";
 "reader.mode.scrollWithGaps" = "Webtoon with Gaps";
 "reader.skipOtherVersions" = "Skip Repeated Chapters";
+"reader.sharpenPages" = "Sharpen Pages";
+"reader.sharpenPages.downloading" = "Downloading…";
 "reader.shrinkLargeImages" = "Shrink Large Pages";
 "reader.trimMargins" = "Trim Margins";
 "reader.rotation" = "Rotation";

@@ -121,6 +121,22 @@ struct ReaderSideMarginRows: View {
     }
 }
 
+struct ReaderSharpenRow: View {
+    @AppStorage(HonbakoSharperPictures.setting) private var isOn = false
+    @ObservedObject private var model = HonbakoSharpeningModel.shared
+
+    var body: some View {
+        Toggle(isOn: Binding { isOn } set: {
+            ReaderPreferences.save(["sharpenPages": $0])
+            if $0 { model.fetch() }
+        }) {
+            Text(NSLocalizedString("reader.sharpenPages"))
+            if isOn, model.isDownloading { Text(NSLocalizedString("reader.sharpenPages.downloading")).honbakoPaperInk() }
+        }
+        .accessibilityIdentifier("Honbako.Reader.SharpenPages")
+    }
+}
+
 struct ReaderDuplicatesRow: View {
     @AppStorage("Reader.skipDuplicateChapters") private var skips = true
 

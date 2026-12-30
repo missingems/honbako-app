@@ -27,6 +27,7 @@ enum HonbakoDefaults {
             "Reader.liveText": false,
             "Reader.cropBorders": false,
             "Reader.downsampleImages": false,
+            "Reader.sharpenPages": false,
             "Reader.splitWideImages": false,
             "Reader.reverseSplitOrder": false,
             "Reader.skipDuplicateChapters": true,

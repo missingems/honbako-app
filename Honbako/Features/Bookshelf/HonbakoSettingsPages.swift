@@ -31,7 +31,10 @@ struct HonbakoReadingSettingsView: View {
                     if HonbakoDeviceModel.isPhoneDuo {
                         Toggle("Show Manga Cover", isOn: Binding(get: { showMangaCover && pro.hasPro }, set: { enabled in
                             if enabled && !pro.hasPro { requestedPro = .coverDisplay }
-                            else { showMangaCover = enabled }
+                            else {
+                                showMangaCover = enabled
+                                if enabled { HonbakoSharpeningModel.shared.fetch() }
+                            }
                         }))
                             .accessibilityIdentifier("Honbako.Settings.ShowMangaCover")
                     }

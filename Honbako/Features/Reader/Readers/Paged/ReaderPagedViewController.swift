@@ -72,6 +72,7 @@ final class ReaderPagedViewController: BaseObservingViewController, PageScreen {
     }
 
     override func buildScreen() {
+        HonbakoSharperPictures.shared.isStill = { [weak self] in self?.isStill ?? true }
         view.backgroundColor = HonbakoPaperSurface.backgroundColor
         view.addSubview(canvasEdges)
         view.addSubview(bookSpine)

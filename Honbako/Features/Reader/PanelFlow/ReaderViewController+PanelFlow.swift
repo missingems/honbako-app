@@ -296,9 +296,11 @@ extension ReaderViewController {
         let file = target.page.honbakoSourceFile
         let page = target.page
         Task { [weak self] in
-            let crisp = await Task.detached(priority: .userInitiated) {
-                HonbakoPanelImages.crispPanel(extent, of: HonbakoPanelImages.sourceImage(file: file, shown: shown),
-                                              targetPixels: pixels)
+            let sharpens = HonbakoSharperPictures.isOn && HonbakoSharperPictures.hasPower
+            let crisp = await Task.detached(priority: .userInitiated) { () -> (image: CGImage, unitRect: CGRect)? in
+                let source = HonbakoPanelImages.sourceImage(file: file, shown: shown)
+                if sharpens, let sharper = await HonbakoPanelImages.sharperPanel(extent, of: source, targetPixels: pixels) { return sharper }
+                return HonbakoPanelImages.crispPanel(extent, of: source, targetPixels: pixels)
             }.value
             guard let self, let crisp, controls.panelGeneration == generation, controls.panelZoom === target.zoom,
                   controls.panelCursor == cursor, page.imageView.image?.cgImage === shown else { return }

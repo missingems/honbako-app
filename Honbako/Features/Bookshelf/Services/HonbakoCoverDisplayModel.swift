@@ -31,13 +31,20 @@ final class HonbakoCoverDisplayModel: ObservableObject {
     private var imageTask: Task<Void, Never>?
     private let writesDiagnostics: Bool
     private let loadCover: Loader
+    private let sharpen: Sharpener
 
     typealias Loader = @MainActor (HonbakoBook, HonbakoKit.Source?) async -> UIImage?
+    typealias Sharpener = @MainActor (UIImage, String) async -> UIImage?
 
     init(writesDiagnostics: Bool = HonbakoProStore.personalFeaturesEnabled,
-         loadCover: @escaping Loader = { await HonbakoCoverArtworkLoader.shared.loadDisplayCover(for: $0, source: $1) }) {
+         loadCover: @escaping Loader = { await HonbakoCoverArtworkLoader.shared.loadDisplayCover(for: $0, source: $1) },
+         sharpen: @escaping Sharpener = {
+             try? await Task.sleep(for: .seconds(2))
+             return await HonbakoSharperPictures.shared.cover($0, key: $1)
+         }) {
         self.writesDiagnostics = writesDiagnostics
         self.loadCover = loadCover
+        self.sharpen = sharpen
     }
 
     func prepare(_ book: HonbakoBook, source: HonbakoKit.Source?) {
@@ -52,12 +59,15 @@ final class HonbakoCoverDisplayModel: ObservableObject {
         status.imageState = image == nil ? "loading" : "ready"
         record("coverRequested")
         imageTask = Task { [weak self] in
-            guard let load = self?.loadCover else { return }
+            guard let load = self?.loadCover, let sharpen = self?.sharpen else { return }
             let loaded = await load(book, source)
             guard !Task.isCancelled, let self else { return }
             if let loaded { image = loaded }
             status.imageState = image == nil ? "unavailable" : "ready"
             record("coverResolved")
+            guard let loaded, let sharper = await sharpen(loaded, "\(book.id)|\(volume ?? "")"), !Task.isCancelled else { return }
+            image = sharper
+            record("coverSharpened")
         }
     }
 

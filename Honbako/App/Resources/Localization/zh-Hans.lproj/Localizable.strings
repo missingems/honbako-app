@@ -64,6 +64,8 @@
 "reader.mode.webtoon" = "条漫";
 "reader.mode.scrollWithGaps" = "条漫（页间留白）";
 "reader.skipOtherVersions" = "跳过重复的章节";
+"reader.sharpenPages" = "提高页面清晰度";
+"reader.sharpenPages.downloading" = "正在下载…";
 "reader.shrinkLargeImages" = "缩小过大的页面";
 "reader.trimMargins" = "裁去边缘";
 "reader.rotation" = "屏幕方向";

@@ -64,6 +64,8 @@
 "reader.mode.webtoon" = "ウェブトゥーン";
 "reader.mode.scrollWithGaps" = "ウェブトゥーン（間隔あり）";
 "reader.skipOtherVersions" = "重複する話を飛ばす";
+"reader.sharpenPages" = "ページをくっきり表示";
+"reader.sharpenPages.downloading" = "ダウンロード中…";
 "reader.shrinkLargeImages" = "大きいページを縮小";
 "reader.trimMargins" = "余白を切り取る";
 "reader.rotation" = "画面の向き";

@@ -191,4 +191,30 @@ struct HonbakoCoverDisplayTests {
                                   reading: volumes[0], of: volumes), source: nil)
         #expect(model.image == nil && model.title == "Other")
     }
+
+    @MainActor
+    @Test("The outer display shows the cover at once, then a sharper one, and never one of the volume before", .timeLimit(.minutes(1)))
+    func sharpensTheCover() async throws {
+        let plain = ["v1": UIImage(), "v2": UIImage()], sharp = UIImage()
+        let gate = HonbakoCoverBatchCompletion()
+        let model = HonbakoCoverDisplayModel(writesDiagnostics: false) { book, _ in
+            plain[book.coverVolume?.key ?? ""]
+        } sharpen: { cover, _ in
+            guard cover === plain["v1"] else { return nil }
+            await gate.wait()
+            return sharp
+        }
+        let manga = HonbakoKit.Manga(sourceKey: FilesSource.key, key: "sharp-\(UUID().uuidString)", title: "One")
+        let volumes = (1...2).map { HonbakoKit.Chapter(key: "v\($0)", volumeNumber: Float($0)) }
+        model.prepare(HonbakoBook(manga: manga, reading: volumes[0], of: volumes), source: nil)
+        while model.image == nil { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(model.image === plain["v1"])
+        model.prepare(HonbakoBook(manga: manga, reading: volumes[1], of: volumes), source: nil)
+        while model.image !== plain["v2"] { try await Task.sleep(for: .milliseconds(10)) }
+        gate.finish()
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(model.image === plain["v2"])
+        model.prepare(HonbakoBook(manga: manga, reading: volumes[0], of: volumes), source: nil)
+        while model.image !== sharp { try await Task.sleep(for: .milliseconds(10)) }
+    }
 }

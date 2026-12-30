@@ -7,6 +7,7 @@ final class ReaderBookWideLeafViewController: BaseObservingViewController {
     let side: Side
     let zoomView = ZoomableScrollView(frame: .zero)
     let imageView = GIFImageView()
+    let honbakoSharperPage = HonbakoSharperPageView()
     var honbakoPageSizing: ReaderPageSizing? = .fit {
         didSet { zoomView.pageSizingOverride = honbakoPageSizing }
     }
@@ -81,6 +82,9 @@ final class ReaderBookWideLeafViewController: BaseObservingViewController {
         honbakoLoadingView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.insertSubview(honbakoLoadingView, belowSubview: zoomView)
         view.insertSubview(honbakoEdgeBackground, aboveSubview: honbakoLoadingView)
+        honbakoSharperPage.onChange = { [weak self] in self?.canonicalController.host?.take(.looksDifferent) }
+        honbakoSharperPage.onSetting = { [weak self] in self?.view.setNeedsLayout() }
+        imageView.addSubview(honbakoSharperPage)
         imageView.addSubview(texture)
         imageView.addSubview(honbakoJapaneseOverlay)
         imageView.addSubview(honbakoPageCoachingOverlay)
@@ -169,6 +173,8 @@ final class ReaderBookWideLeafViewController: BaseObservingViewController {
             honbakoJapaneseOverlay.updateImageFrame(ReaderPageSizingGeometry.aspectFitFrame(imageSize: image.size, in: imageView.bounds))
             honbakoPageCoachingOverlay.updateImageFrame(ReaderPageSizingGeometry.aspectFitFrame(imageSize: image.size, in: imageView.bounds))
         }
+        honbakoSharperPage.follow(referenceGIFData == nil ? imageView.image : nil, key: canonicalController.pageView?.honbakoPanelKey,
+                                  in: imageView.bounds, scale: traitCollection.displayScale)
         honbakoEdgeBackground.frame = view.bounds
         honbakoEdgeBackground.layout(imageFrame: frame)
         let visible = frame.intersection(view.bounds)

@@ -169,31 +169,27 @@ enum HonbakoPanelImages {
 
     nonisolated static func crispPanel(_ panel: CGRect, of source: CGImage,
                                        targetPixels: CGSize) -> (image: CGImage, unitRect: CGRect)? {
+        guard let cut = cut(panel, out: source, targetPixels: targetPixels) else { return nil }
+        let larger = cut.scale > 1.05 ? HonbakoPictureSharpener.plain(cut.image, by: cut.scale) : nil
+        return (larger ?? copied(cut.image)).map { ($0, cut.unitRect) }
+    }
+
+    nonisolated static func sharperPanel(_ panel: CGRect, of source: CGImage,
+                                         targetPixels: CGSize) async -> (image: CGImage, unitRect: CGRect)? {
+        guard let cut = cut(panel, out: source, targetPixels: targetPixels), cut.scale >= HonbakoPictureSharpener.leastScale,
+              let whole = copied(cut.image) else { return nil }
+        return await HonbakoPictureSharpener.shared.sharpened(whole, by: min(cut.scale, HonbakoPictureSharpener.mostScale))
+            .map { ($0, cut.unitRect) }
+    }
+
+    private nonisolated static func cut(_ panel: CGRect, out source: CGImage,
+                                        targetPixels: CGSize) -> (image: CGImage, unitRect: CGRect, scale: CGFloat)? {
         let width = CGFloat(source.width), height = CGFloat(source.height)
         let crop = CGRect(x: panel.minX * width, y: panel.minY * height,
                           width: panel.width * width, height: panel.height * height).integral
             .intersection(CGRect(x: 0, y: 0, width: width, height: height))
         guard crop.width >= 4, crop.height >= 4, let cropped = source.cropping(to: crop) else { return nil }
         let unitRect = CGRect(x: crop.minX / width, y: crop.minY / height, width: crop.width / width, height: crop.height / height)
-        let scale = min(targetPixels.width / crop.width, targetPixels.height / crop.height)
-        guard scale > 1.05 else { return copied(cropped).map { ($0, unitRect) } }
-        let start = ContinuousClock.now
-        let input = CIImage(cgImage: cropped)
-        let lanczos = CIFilter.lanczosScaleTransform()
-        lanczos.inputImage = input
-        lanczos.scale = Float(min(scale, 4))
-        lanczos.aspectRatio = 1
-        let sharpen = CIFilter.sharpenLuminance()
-        sharpen.inputImage = lanczos.outputImage
-        sharpen.sharpness = 0.35
-        sharpen.radius = Float(min(scale, 4)) * 0.8
-        guard let output = sharpen.outputImage else { return copied(cropped).map { ($0, unitRect) } }
-        let extent = CGRect(origin: .zero, size: CGSize(width: (crop.width * CGFloat(lanczos.scale)).rounded(.down),
-                                                         height: (crop.height * CGFloat(lanczos.scale)).rounded(.down)))
-        let result = context.createCGImage(output, from: extent, format: .RGBA8,
-                                           colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
-        let elapsed = ContinuousClock.now - start
-        log.info("upscaled \(Int(crop.width))x\(Int(crop.height)) by \(String(format: "%.2f", scale)) in \(elapsed.formatted(.units(allowed: [.milliseconds])))")
-        return result.map { ($0, unitRect) }
+        return (cropped, unitRect, min(targetPixels.width / crop.width, targetPixels.height / crop.height))
     }
 }

@@ -52,6 +52,7 @@ class ReaderPageView: UIView {
         guard let source = honbakoSource, imageView.image === source.image else { return nil }
         return source.url
     }
+    let honbakoSharperPage = HonbakoSharperPageView()
     private let crispPanelView = UIImageView()
     private var crispPanel: CGRect?
     private let focusView = UIImageView()
@@ -89,6 +90,9 @@ class ReaderPageView: UIView {
         imageView.translatesAutoresizingMaskIntoConstraints = false
         (imageView.contentMode, imageView.isUserInteractionEnabled) = (.scaleAspectFit, true)
 
+        imageView.addSubview(honbakoSharperPage)
+        honbakoSharperPage.onChange = { [weak self] in self?.onReferenceContentChanged?() }
+        honbakoSharperPage.onSetting = { [weak self] in self?.setNeedsLayout() }
         imageView.addSubview(paperTexture)
         crispPanelView.contentMode = .scaleToFill
         crispPanelView.isHidden = true
@@ -121,6 +125,7 @@ class ReaderPageView: UIView {
     func setPage(_ page: ChapterPage, sourceId: String? = nil, skipProcessing: Bool = false, forceReload: Bool = false) async -> Bool {
         if forceReload {
             loader.forget()
+            honbakoSharperPage.forget()
             setPageImage(nil)
         }
         let generation = loadGeneration
@@ -198,6 +203,7 @@ class ReaderPageView: UIView {
         stopGIF()
         gifData = nil
         imageView.image = nil
+        followSharperPage(in: .zero)
         honbakoImageLoadFailed = false
         loadingView.hide()
         edgeBackground.update(image: nil)
@@ -252,6 +258,7 @@ class ReaderPageView: UIView {
         honbakoSource = nil
         self.gifData = image == nil ? nil : gifData
         imageView.image = image
+        if image == nil || gifData != nil { followSharperPage(in: .zero) }
         edgeBackground.update(image: image)
         updateJapaneseOverlay()
         updateCoaching()
@@ -394,6 +401,7 @@ class ReaderPageView: UIView {
             paperTexture.update(imageSize: image.size, in: imageView.bounds, contentMode: imageView.contentMode)
             japaneseOverlay.updateImageFrame(fit)
             coachingOverlay.updateImageFrame(fit)
+            followSharperPage(in: fit)
             layoutCrispPanel(in: fit)
             layoutFocus(in: fit)
             let contentFrame = imageView.convert(fit, to: self)
@@ -557,6 +565,10 @@ class ReaderPageView: UIView {
             self.focusView.isHidden = true
             self.focusView.image = nil
         }
+    }
+
+    private func followSharperPage(in fit: CGRect) {
+        honbakoSharperPage.follow(gifData == nil ? imageView.image : nil, key: honbakoPanelKey, in: fit, scale: displayScale)
     }
 
     private func layoutFocus(in fit: CGRect) {
