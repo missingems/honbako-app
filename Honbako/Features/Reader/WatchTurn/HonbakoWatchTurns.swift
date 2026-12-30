@@ -169,7 +169,7 @@ final class HonbakoWatchTurns {
 
     private func startClock() {
         guard clock == nil else { return }
-        let clock = CADisplayLink(target: self, selector: #selector(tick(_:)))
+        let clock = CADisplayLink.following(reader?.viewIfLoaded, target: self, selector: #selector(tick(_:)))
         let fastest = Float(reader?.viewIfLoaded?.window?.windowScene?.screen.maximumFramesPerSecond ?? 60)
         clock.preferredFrameRateRange = CAFrameRateRange(minimum: min(60, fastest), maximum: fastest, preferred: fastest)
         clock.add(to: .main, forMode: .common)

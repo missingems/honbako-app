@@ -38,16 +38,17 @@ final class HonbakoCoverCamera: @unchecked Sendable {
         }
     }
 
-    static func lowestFormatIndex(_ formats: [(width: Int32, height: Int32, highestFrameRate: Float64)]) -> Int? {
+    static func lowestFormatIndex(_ formats: [(width: Int32, height: Int32, highestFrameRate: Float64, isBinned: Bool)]) -> Int? {
         formats.indices.min { left, right in
             let a = formats[left], b = formats[right]
             let rateA = min(a.highestFrameRate, frameRate), rateB = min(b.highestFrameRate, frameRate)
             guard rateA == rateB else { return rateA > rateB }
-            return Int64(a.width) * Int64(a.height) < Int64(b.width) * Int64(b.height)
+            let sizeA = Int64(a.width) * Int64(a.height), sizeB = Int64(b.width) * Int64(b.height)
+            return sizeA == sizeB ? a.isBinned && !b.isBinned : sizeA < sizeB
         }
     }
 
-    nonisolated static let frameRate: Double = 120
+    nonisolated static let frameRate: Double = 15
 
     func setRunning(_ running: Bool) async -> String {
         guard !Task.isCancelled else { return "stopped" }
@@ -106,6 +107,7 @@ final class HonbakoCoverCamera: @unchecked Sendable {
         session.beginConfiguration()
         defer { session.commitConfiguration() }
         session.automaticallyConfiguresApplicationAudioSession = false
+        session.automaticallyConfiguresCaptureDeviceForWideColor = false
         if session.canSetSessionPreset(.low) { session.sessionPreset = .low }
         let output = Self.makeOutput()
         guard session.canAddInput(input), session.canAddOutput(output) else { return false }
@@ -129,7 +131,7 @@ final class HonbakoCoverCamera: @unchecked Sendable {
         let candidates = formats.map { format in
             let size = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
             let highest = format.videoSupportedFrameRateRanges.map(\.maxFrameRate).max() ?? 0
-            return (width: size.width, height: size.height, highestFrameRate: highest)
+            return (width: size.width, height: size.height, highestFrameRate: highest, isBinned: format.isVideoBinned)
         }
         guard let index = lowestFormatIndex(candidates) else { return }
         let format = formats[index]
@@ -141,6 +143,9 @@ final class HonbakoCoverCamera: @unchecked Sendable {
         }
         defer { device.unlockForConfiguration() }
         device.activeFormat = format
+        device.automaticallyAdjustsVideoHDREnabled = false
+        if format.isVideoHDRSupported, device.isVideoHDREnabled { device.isVideoHDREnabled = false }
+        if device.isGeometricDistortionCorrectionSupported { device.isGeometricDistortionCorrectionEnabled = false }
         if let range = format.videoSupportedFrameRateRanges.max(by: { $0.maxFrameRate < $1.maxFrameRate }),
            let rate = Self.coverFrameRate(supported: range.minFrameRate...range.maxFrameRate) {
             let duration = CMTime(value: 1, timescale: CMTimeScale(rate))
