@@ -12,7 +12,7 @@ struct HonbakoLibraryShelvesView: View {
     var editing: HonbakoShelfEditing?
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: HonbakoVolumeGridLayout.rowSpacing) {
+        LazyVGrid(columns: columns, alignment: .leading, spacing: HonbakoVolumeGridLayout.rowSpacing) {
             if !shelves.reading.isEmpty {
                 HonbakoLibrarySectionView(books: shelves.reading,
                     openingBookID: openingBookID, openBook: openBook,

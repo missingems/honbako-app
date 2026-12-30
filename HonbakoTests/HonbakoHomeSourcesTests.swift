@@ -1025,11 +1025,18 @@ struct HonbakoHomeSourcesTests {
         #expect(width(long, offered: 1000) < 300)
     }
 
-    @Test("The chip row stops before an active fold and keeps its width otherwise")
-    func chipRowAvoidsFold() {
-        #expect(HonbakoHomeChipsBar.foldLimit(width: 951, folds: []) == nil)
-        #expect(HonbakoHomeChipsBar.foldLimit(width: 951, folds: [460...491]) == 460)
-        #expect(HonbakoHomeChipsBar.foldLimit(width: 951, folds: [1000...1030]) == nil, "A fold outside the row")
-        #expect(HonbakoHomeChipsBar.foldLimit(width: 951, folds: [40...70]) == nil, "No room before the fold; the row scrolls")
+    @Test("No chip stands in the hinge: the row goes on over the right page's books")
+    func chipRowAvoidsFold() throws {
+        #expect(HonbakoHomeChipsBar.hinge(width: 867, folds: []) == nil)
+        #expect(HonbakoHomeChipsBar.hinge(width: 867, folds: [1000...1030]) == nil, "A fold outside the row")
+        #expect(HonbakoHomeChipsBar.hinge(width: 867, folds: [40...70]) == nil, "No page before the fold")
+        let hinge = try #require(HonbakoHomeChipsBar.hinge(width: 867, folds: [455.5...495.5]))
+        let books = HonbakoVolumeGridLayout(width: 867, hasFold: true, fold: 455.5...495.5).columns
+        #expect(hinge.lowerBound == 455.5)
+        #expect(abs(hinge.upperBound - (HonbakoVolumeGridLayout.margin + books.prefix(3).reduce(0) { $0 + $1.width + $1.spacing })) < 0.01,
+                "The pills after the hinge start over that page's first cover")
+        #expect(HonbakoPillRow.places(of: [100, 100, 100], spacing: 8, hinge: nil) == [0, 108, 216])
+        #expect(HonbakoPillRow.places(of: [100, 100, 100, 50], spacing: 8, hinge: 250...400) == [0, 108, 400, 508])
+        #expect(HonbakoPillRow.places(of: [100, 142, 50], spacing: 8, hinge: 250...400) == [0, 108, 400], "Up to the hinge, not into it")
     }
 }

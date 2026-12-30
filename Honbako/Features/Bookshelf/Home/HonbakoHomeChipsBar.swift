@@ -4,7 +4,7 @@ struct HonbakoHomeChipsBar: View, Equatable {
     let chips: [HonbakoHomeChip]
     let selectionID: String
     let select: (HonbakoHomeChip) -> Void
-    @State private var foldLimit: CGFloat?
+    @State private var hinge: ClosedRange<CGFloat>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .subheadline) private var longestTitle: CGFloat = 200
 
@@ -16,12 +16,12 @@ struct HonbakoHomeChipsBar: View, Equatable {
         ScrollViewReader { scroll in
             ScrollView(.horizontal) {
                 HonbakoGlassGroup {
-                    HStack(spacing: 8) {
+                    HonbakoPillRow(spacing: 8, hinge: hinge.map { $0.lowerBound - Self.margin...$0.upperBound - Self.margin }) {
                         ForEach(chips) { chip in
                             pill(chip).id(chip.id)
                         }
                     }
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, Self.margin)
                     .padding(.vertical, 6)
                 }
             }
@@ -31,10 +31,10 @@ struct HonbakoHomeChipsBar: View, Equatable {
             .onChange(of: selectionID) {
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { scroll.scrollTo(selectionID) }
             }
+            .onChange(of: hinge) { scroll.scrollTo(selectionID) }
         }
-        .frame(maxWidth: foldLimit, alignment: .leading)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .onGeometryChange(for: CGFloat?.self) { Self.foldLimit(in: $0) } action: { foldLimit = $0 }
+        .onGeometryChange(for: ClosedRange<CGFloat>?.self) { Self.hinge(in: $0) } action: { hinge = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(chips.contains { $0.tagName != nil } ? Text("Library, Tags and Sources") : Text("Library and Sources"))
         .accessibilityIdentifier("Honbako.Home.Chips")
@@ -123,17 +123,53 @@ struct HonbakoHomeChipsBar: View, Equatable {
         }
     }
 
-    static func foldLimit(in geometry: GeometryProxy) -> CGFloat? {
+    private static let margin = HonbakoVolumeGridLayout.margin
+
+    nonisolated static func hinge(in geometry: GeometryProxy) -> ClosedRange<CGFloat>? {
         guard #available(iOS 27.1, *) else { return nil }
         let folds = geometry.reservedRegions(kind: .division, options: [], layoutDirectionBehavior: .mirrors)
             .filter { $0.isActive && $0.frame.width > 0 }
-        return foldLimit(width: geometry.size.width, folds: folds.map { $0.frame.minX...$0.frame.maxX })
+        return hinge(width: geometry.size.width, folds: folds.map { $0.frame.minX...$0.frame.maxX })
     }
 
-    static func foldLimit(width: CGFloat, folds: [ClosedRange<CGFloat>], minimum: CGFloat = 160) -> CGFloat? {
-        guard let fold = folds.filter({ $0.lowerBound < width && $0.upperBound > 0 }).map(\.lowerBound).min(),
-              fold >= minimum else { return nil }
+    nonisolated static func hinge(width: CGFloat, folds: [ClosedRange<CGFloat>], minimum: CGFloat = 160) -> ClosedRange<CGFloat>? {
+        guard let fold = folds.min(by: { $0.lowerBound < $1.lowerBound }),
+              fold.lowerBound >= minimum, width - fold.upperBound >= minimum else { return nil }
+        let columns = HonbakoVolumeGridLayout(width: width, hasFold: true, fold: fold).columns
+        var place = HonbakoVolumeGridLayout.margin
+        for column in columns {
+            if place >= fold.upperBound { return fold.lowerBound...place }
+            place += column.width + column.spacing
+        }
         return fold
+    }
+}
+
+struct HonbakoPillRow: Layout {
+    let spacing: CGFloat
+    var hinge: ClosedRange<CGFloat>?
+
+    static func places(of widths: [CGFloat], spacing: CGFloat, hinge: ClosedRange<CGFloat>?) -> [CGFloat] {
+        var next: CGFloat = 0
+        return widths.map { width in
+            if let hinge, next < hinge.upperBound, next + width > hinge.lowerBound { next = hinge.upperBound }
+            defer { next += width + spacing }
+            return next
+        }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let places = Self.places(of: sizes.map(\.width), spacing: spacing, hinge: hinge)
+        return CGSize(width: (places.last ?? 0) + (sizes.last?.width ?? 0), height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let places = Self.places(of: sizes.map(\.width), spacing: spacing, hinge: hinge)
+        for (index, subview) in subviews.enumerated() {
+            subview.place(at: CGPoint(x: bounds.minX + places[index], y: bounds.midY), anchor: .leading, proposal: .unspecified)
+        }
     }
 }
 

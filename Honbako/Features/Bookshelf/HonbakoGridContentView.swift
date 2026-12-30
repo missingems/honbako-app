@@ -80,6 +80,9 @@ struct HonbakoGridContentView: View, Equatable {
                 .onChange(of: scrollToTop) {
                     withAnimation(.easeInOut(duration: 0.3)) { scroll.scrollTo(Self.topID, anchor: .top) }
                 }
+                .onChange(of: layout.isSplit) {
+                    if let book = insertion.firstShown(of: shown, inSource: false) { scroll.scrollTo(book.id, anchor: .top) }
+                }
                 .contentMargins(.bottom, 32, for: .scrollContent)
                 .scrollBounceBehavior(.always, axes: .vertical)
                 .scrollDismissesKeyboard(.interactively)

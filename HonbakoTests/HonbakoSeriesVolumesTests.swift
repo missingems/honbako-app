@@ -189,6 +189,35 @@ import UIKit
         #expect(layout.columns[3].spacing == 60 + margin * 2)
     }
 
+    @Test("Half folded, iPhone Duo's covers are one size on both pages, whatever the buttons take from one")
+    func foldOneSize() {
+        let fold: ClosedRange<CGFloat> = 455.5...495.5
+        let layout = HonbakoVolumeGridLayout(width: 867, hasFold: true, fold: fold)
+        let flat = HonbakoVolumeGridLayout(width: 867, hasFold: true)
+        #expect(layout.isSplit && !flat.isSplit)
+        #expect(layout.columns.count == 5 && flat.columns.count == 6)
+        #expect(Set(layout.columns.map(\.width)).count == 1)
+        #expect(abs(layout.columns[0].width - flat.columns[0].width) < 6)
+        let margin = HonbakoVolumeGridLayout.margin
+        var x = margin, places: [ClosedRange<CGFloat>] = []
+        for column in layout.columns {
+            places.append(x...(x + column.width))
+            x += column.width + column.spacing
+        }
+        #expect(places.allSatisfy { $0.upperBound <= fold.lowerBound - margin + 0.01 || $0.lowerBound >= fold.upperBound + margin - 0.01 })
+        #expect(abs((places[3].lowerBound - fold.upperBound) - (867 - places[4].upperBound)) < 0.01)
+    }
+
+    @Test("Pages of nearly one width keep as many books each; one book a page keeps to the narrower")
+    func foldNearlyEven() {
+        let layout = HonbakoVolumeGridLayout(width: 1180, hasFold: true, fold: 570...610)
+        #expect(layout.columns.count == 8)
+        #expect(Set(layout.columns.map(\.width)).count == 1)
+        let large = HonbakoVolumeGridLayout(width: 867, accessibilitySize: true, hasFold: true, fold: 455.5...495.5)
+        #expect(large.columns.count == 2 && large.columns[0].width == large.columns[1].width)
+        #expect(large.columns[1].width <= 867 - 495.5 - HonbakoVolumeGridLayout.margin * 2 + 0.01)
+    }
+
     @Test("A local volume's cover is its first page, with every page counted")
     func localArchiveCover() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)

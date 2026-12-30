@@ -121,6 +121,7 @@ struct HonbakoVolumeGridLayout: Equatable {
     static let minimumCell: CGFloat = 138
     static let accessibilityMinimumCell: CGFloat = 276
     let columns: [Column]
+    let isSplit: Bool
     let labelsWrap: Bool
 
     init(width: CGFloat, accessibilitySize: Bool = false, hasFold: Bool = false, fold: ClosedRange<CGFloat>? = nil) {
@@ -131,12 +132,17 @@ struct HonbakoVolumeGridLayout: Equatable {
             : max(2, Int((content + Self.gutter) / (Self.minimumCell + Self.gutter)))
         if hasFold || fold != nil, count.isMultiple(of: 2) == false { count += 1 }
         if let fold, fold.lowerBound > Self.margin * 2, fold.upperBound < width - Self.margin * 2 {
-            let perSide = count / 2
-            let left = Self.even(width: fold.lowerBound - Self.margin * 2, count: perSide)
-            let right = Self.even(width: width - fold.upperBound - Self.margin * 2, count: perSide)
-            let hinge = Column(width: left.last?.width ?? 0, spacing: fold.upperBound - fold.lowerBound + Self.margin * 2)
-            columns = left.dropLast() + [hinge] + right
+            let left = fold.lowerBound - Self.margin * 2, right = width - fold.upperBound - Self.margin * 2
+            let hinge = fold.upperBound - fold.lowerBound + Self.margin * 2
+            let sides = Self.sides(left: left, right: right, perSide: count / 2)
+            func page(_ count: Int, after: CGFloat) -> [Column] {
+                (0..<count).map { Column(width: sides.cell, spacing: $0 == count - 1 ? after : Self.gutter) }
+            }
+            let leftRoom = left - Self.span(sides.left, sides.cell), rightRoom = right - Self.span(sides.right, sides.cell)
+            isSplit = true
+            columns = page(sides.left, after: leftRoom + hinge + rightRoom / 2) + page(sides.right, after: 0)
         } else {
+            isSplit = false
             columns = Self.even(width: content, count: count)
         }
     }
@@ -146,9 +152,22 @@ struct HonbakoVolumeGridLayout: Equatable {
         return columns.count * max(1, Int((height / row).rounded(.up)))
     }
 
+    private static func sides(left: CGFloat, right: CGFloat, perSide: Int) -> (left: Int, right: Int, cell: CGFloat) {
+        let wide = cell(width: max(left, right), count: perSide), narrow = cell(width: min(left, right), count: perSide)
+        guard perSide > 1, narrow < wide * 0.92 else { return (perSide, perSide, narrow) }
+        let fewer = max(1, Int((min(left, right) + gutter) / (wide + gutter)))
+        return left < right ? (fewer, perSide, wide) : (perSide, fewer, wide)
+    }
+
+    private static func span(_ count: Int, _ cell: CGFloat) -> CGFloat { cell * CGFloat(count) + gutter * CGFloat(count - 1) }
+
+    private static func cell(width: CGFloat, count: Int) -> CGFloat {
+        max(1, (width - gutter * CGFloat(count - 1)) / CGFloat(count))
+    }
+
     private static func even(width: CGFloat, count: Int) -> [Column] {
         let count = max(1, count)
-        let cell = max(1, (width - gutter * CGFloat(count - 1)) / CGFloat(count))
+        let cell = cell(width: width, count: count)
         return (0..<count).map { Column(width: cell, spacing: $0 == count - 1 ? 0 : gutter) }
     }
 }

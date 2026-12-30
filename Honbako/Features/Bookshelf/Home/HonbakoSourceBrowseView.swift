@@ -126,32 +126,37 @@ struct HonbakoSourceBrowseView: View {
             let openingBookID = opening.bookID ?? opening.liftedSeriesID
             let _ = lookahead.show(model.books, columns: layout.columns.count, screenful: screenful,
                                    isOnTop: isOnTop && opening.isAtRest)
-            ScrollView {
-                VStack(spacing: 0) {
-                    LazyVStack(spacing: 0) {
-                        LazyVGrid(columns: layout.gridItems, spacing: HonbakoVolumeGridLayout.rowSpacing) {
-                            ForEach(model.books) { book in
-                                HonbakoSourceBrowseTile(book: book, openingBookID: openingBookID, insertion: insertion,
-                                                        isInLibrary: savedIDs.contains(book.id), source: model.source, add: add,
-                                                        openBook: openBook, appeared: { book in
-                                    guard let place = lookahead.appeared(book.id) else { return }
-                                    model.reached(place, screenful: lookahead.screenful)
-                                })
-                                .equatable()
+            ScrollViewReader { scroll in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        LazyVStack(spacing: 0) {
+                            LazyVGrid(columns: layout.gridItems, alignment: .leading, spacing: HonbakoVolumeGridLayout.rowSpacing) {
+                                ForEach(model.books) { book in
+                                    HonbakoSourceBrowseTile(book: book, openingBookID: openingBookID, insertion: insertion,
+                                                            isInLibrary: savedIDs.contains(book.id), source: model.source, add: add,
+                                                            openBook: openBook, appeared: { book in
+                                        guard let place = lookahead.appeared(book.id) else { return }
+                                        model.reached(place, screenful: lookahead.screenful)
+                                    })
+                                    .equatable()
+                                }
                             }
+                            .padding(.horizontal, HonbakoVolumeGridLayout.margin)
+                            footer.padding(.top, 16)
                         }
-                        .padding(.horizontal, HonbakoVolumeGridLayout.margin)
-                        footer.padding(.top, 16)
+                        .padding(.top, HonbakoVolumeGridLayout.topMargin)
                     }
-                    .padding(.top, HonbakoVolumeGridLayout.topMargin)
                 }
-            }
-            .honbakoGoesUnderHeader()
-            .contentMargins(.bottom, 32, for: .scrollContent)
-            .refreshable {
-                HonbakoCoverArtworkLoader.shared.lookAgain(at: Array(model.books.prefix(24)))
-                await HonbakoSeriesUpdateCache.shared.forget(sourceKey: model.source.key)
-                await model.load()
+                .honbakoGoesUnderHeader()
+                .onChange(of: layout.isSplit) {
+                    if let book = insertion.firstShown(of: model.books, inSource: true) { scroll.scrollTo(book.id, anchor: .top) }
+                }
+                .contentMargins(.bottom, 32, for: .scrollContent)
+                .refreshable {
+                    HonbakoCoverArtworkLoader.shared.lookAgain(at: Array(model.books.prefix(24)))
+                    await HonbakoSeriesUpdateCache.shared.forget(sourceKey: model.source.key)
+                    await model.load()
+                }
             }
         }
         .accessibilityIdentifier("Honbako.Source.Grid")

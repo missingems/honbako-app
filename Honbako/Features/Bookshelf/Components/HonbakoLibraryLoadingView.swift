@@ -22,7 +22,7 @@ struct HonbakoLibraryLoadingView: View {
         if shown > 0 {
             TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
                 let phase = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.8) / 1.8
-                LazyVGrid(columns: columns, spacing: HonbakoVolumeGridLayout.rowSpacing) {
+                LazyVGrid(columns: columns, alignment: .leading, spacing: HonbakoVolumeGridLayout.rowSpacing) {
                     cards(shown, phase: phase)
                 }
             }

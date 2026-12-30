@@ -31,6 +31,37 @@ final class HonbakoLibraryInsertionState: ObservableObject {
         return frame
     }
 
+    private var placesHeld: [Bool: String] = [:]
+
+    func firstShown(of books: [HonbakoBook], inSource: Bool) -> HonbakoBook? {
+        let tiles = inSource ? browseAnchors ?? [:] : anchors
+        func line(of book: HonbakoBook) -> CGFloat? { tiles[book.presentationID]?.view.flatMap(Self.line) }
+        guard let first = books.first, line(of: first) == nil,
+              let next = books.first(where: { line(of: $0) != nil }), let row = line(of: next) else {
+            placesHeld[inSource] = nil
+            return nil
+        }
+        let held = books.first { $0.presentationID == placesHeld[inSource] }.flatMap { book in
+            line(of: book).map { abs($0 - row) < 2 ? book : nil } ?? nil
+        }
+        placesHeld[inSource] = (held ?? next).presentationID
+        return held ?? next
+    }
+
+    private static func line(of view: UIView) -> CGFloat? {
+        guard view.window != nil else { return nil }
+        var ancestor = view.superview
+        while let candidate = ancestor {
+            if let scroll = candidate as? UIScrollView {
+                let rect = view.convert(view.bounds, to: scroll)
+                let viewport = scroll.bounds.inset(by: scroll.adjustedContentInset)
+                return rect.width > 1 && rect.midY >= viewport.minY && rect.minY < viewport.maxY ? rect.maxY : nil
+            }
+            ancestor = candidate.superview
+        }
+        return nil
+    }
+
     enum ReturnReveal: Equatable { case visible, revealed, unavailable }
 
     @discardableResult
