@@ -522,6 +522,50 @@ struct HonbakoWatchTurnReaderTests {
         try await wait { line.told.last == .closed }
     }
 
+    @Test("A finger on the back takes the opened comic's page along, holds it still, and turns it", arguments: [HonbakoKit.Viewer.leftToRight, .rightToLeft])
+    func fromTheBack(viewer: HonbakoKit.Viewer) async throws {
+        let kept = UserDefaults.standard.object(forKey: HonbakoBackSwipes.setting)
+        UserDefaults.standard.set(true, forKey: HonbakoBackSwipes.setting)
+        let (reader, close) = try await openComic(viewer, CGSize(width: 1000, height: 700))
+        let turns = HonbakoWatchTurns()
+        let backs = HonbakoBackSwipes(turns: turns)
+        defer {
+            turns.left(reader)
+            close()
+            UserDefaults.standard.set(kept, forKey: HonbakoBackSwipes.setting)
+        }
+        turns.shows(reader)
+        try await Task.sleep(for: .milliseconds(900))
+        let start = reader.pageInFocus
+        let forward: CGFloat = viewer == .rightToLeft ? 1 : -1
+        func swipe(_ finger: Int, to end: CGFloat) async throws {
+            for step in 0...15 {
+                backs.touch(finger, at: CGPoint(x: end * CGFloat(step) / 15, y: 0), width: 466, time: CACurrentMediaTime())
+                try await Task.sleep(for: .milliseconds(16))
+            }
+        }
+        #expect(reader.honbakoPagesForWatch != nil)
+        try await swipe(1, to: 120 * forward)
+        try await Task.sleep(for: .milliseconds(1200))
+        #expect(reader.honbakoPagesForWatch == nil, "Still held, no other hand may take it")
+        #expect(reader.pageInFocus == start)
+        backs.lift(1, time: CACurrentMediaTime())
+        try await wait { reader.pageInFocus > start }
+        try await Task.sleep(for: .milliseconds(900))
+        let next = reader.pageInFocus
+        try await swipe(2, to: -120 * forward)
+        backs.lift(2, time: CACurrentMediaTime())
+        try await wait { reader.pageInFocus == start }
+        #expect(next <= start + 2)
+
+        UserDefaults.standard.set(false, forKey: HonbakoBackSwipes.setting)
+        try await Task.sleep(for: .milliseconds(900))
+        try await swipe(3, to: 120 * forward)
+        backs.lift(3, time: CACurrentMediaTime())
+        try await Task.sleep(for: .milliseconds(900))
+        #expect(reader.pageInFocus == start)
+    }
+
     @Test("What the system refuses is tried again, and what the watch can't take waits until it can")
     func refused() async throws {
         let link = HonbakoWatchLink(), line = Line()

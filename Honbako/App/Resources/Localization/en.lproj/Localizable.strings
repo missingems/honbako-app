@@ -72,6 +72,9 @@
 "reader.hideControls" = "Hide Controls on Swipe";
 "reader.animatedTurns" = "Animate Page Turns";
 "reader.watchTurns" = "Turn Pages with Apple Watch";
+"reader.backSwipes" = "Turn Pages from the Back";
+"reader.backSwipes.how" = "Swipe a finger across the outer display behind the book. The cover has to be showing there.";
+"reader.backSwipes.offer" = "Swipe a finger across the outer display behind the book to turn the page. Resting fingers do nothing.";
 "reader.pagePairs" = "Page Pairs";
 "reader.pagePairs.info" = "If a picture across two pages is split, choose the other, or double-tap the page with two fingers.";
 "reader.splitWidePages" = "Wide Pages";

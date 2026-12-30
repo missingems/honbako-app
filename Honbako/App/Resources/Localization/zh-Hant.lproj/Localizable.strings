@@ -72,6 +72,9 @@
 "reader.hideControls" = "滑動時隱藏控制項";
 "reader.animatedTurns" = "翻頁動畫";
 "reader.watchTurns" = "用 Apple Watch 翻頁";
+"reader.backSwipes" = "從背面翻頁";
+"reader.backSwipes.how" = "用手指在書背後的外螢幕上滑動。外螢幕上需要顯示封面。";
+"reader.backSwipes.offer" = "用手指在書背後的外螢幕上滑動，即可翻頁。手指只是放在上面時不會翻頁。";
 "reader.pagePairs" = "跨頁組合";
 "reader.pagePairs.info" = "如果跨頁畫面被分開，請選擇另一種，或用兩指點兩下頁面。";
 "reader.splitWidePages" = "寬頁";

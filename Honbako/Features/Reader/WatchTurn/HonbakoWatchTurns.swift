@@ -58,6 +58,9 @@ final class HonbakoWatchTurns {
         }
     }
 
+    var takesHand: Bool { reader != nil && UIApplication.shared.applicationState == .active }
+    var readerOrientation: UIInterfaceOrientation { reader?.viewIfLoaded?.window?.windowScene?.effectiveGeometry.interfaceOrientation ?? .unknown }
+
     func shows(_ reader: any HonbakoWatchReader) {
         let isNew = self.reader !== reader
         if isNew { letGo() }

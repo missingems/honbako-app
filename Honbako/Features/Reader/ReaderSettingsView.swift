@@ -141,6 +141,9 @@ struct ReaderSettingsView: View {
                     if HonbakoWatchTurns.isOffered { SettingRow(setting: ReaderSettingRows.watchTurns) }
                     if reader != .paged { SettingRow(setting: ReaderSettingRows.hidesControls) }
                 }
+                if HonbakoBackSwipes.isOffered {
+                    Section { SettingRow(setting: ReaderSettingRows.backSwipes) } footer: { Text(NSLocalizedString("reader.backSwipes.how")).honbakoPaperInk() }
+                }
                 Section {
                     if reader == .scroll {
                         SettingRow(setting: ReaderSettingRows.scrollsIntoNext)

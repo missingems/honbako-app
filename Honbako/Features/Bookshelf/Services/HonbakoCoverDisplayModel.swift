@@ -27,6 +27,7 @@ final class HonbakoCoverDisplayModel: ObservableObject {
     @Published private(set) var title = ""
     @Published private(set) var pose = HonbakoCoverDisplayPose(orientation: .portrait)
     private(set) var status = Status()
+    var cameUp: (() -> Void)?
     private var shown: (book: MangaIdentifier, volume: String?)?
     private var imageTask: Task<Void, Never>?
     private let writesDiagnostics: Bool
@@ -123,6 +124,7 @@ final class HonbakoCoverDisplayModel: ObservableObject {
             status.displayHeight = Double(size.height)
         }
         record(connected ? "sceneConnected" : "sceneDisconnected")
+        if connected { cameUp?() }
     }
 
     func recordUnsupportedSystem() {

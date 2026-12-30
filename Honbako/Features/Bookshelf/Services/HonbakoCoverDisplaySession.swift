@@ -22,6 +22,10 @@ final class HonbakoCoverDisplaySession {
     private var cameraRecoveries = HonbakoCoverCameraRecoveryBudget()
     private var recoveryTask: Task<Void, Never>?
 
+    var showsCover: Bool { model.status.sceneConnected && hingeOpen }
+
+    init(cameUp: @escaping @MainActor () -> Void = {}) { model.cameUp = cameUp }
+
     func start(on owner: UIViewController, book: HonbakoBook, source: HonbakoKit.Source?) {
         guard #available(iOS 27.0, *) else { model.recordUnsupportedSystem(); return }
         self.book = book

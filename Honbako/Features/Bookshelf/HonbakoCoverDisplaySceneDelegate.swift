@@ -4,6 +4,7 @@ import UIKit
 final class HonbakoCoverDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     private var model: HonbakoCoverDisplayModel?
+    private var switching: (any NSObjectProtocol)?
     private var lastSize: CGSize?
     private var lastOrientation: UIInterfaceOrientation?
 
@@ -11,17 +12,34 @@ final class HonbakoCoverDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate
         guard #available(iOS 27.0, *), let scene = scene as? UIWindowScene,
               let model = options.sceneAccessoryUserInfo as? HonbakoCoverDisplayModel else { return }
         self.model = model
-        let window = UIWindow(windowScene: scene)
+        let window = HonbakoCoverDisplayWindow(windowScene: scene)
         window.rootViewController = HonbakoCoverDisplayHostingController(rootView: HonbakoCoverDisplayView(model: model))
-        window.isUserInteractionEnabled = false
         HonbakoAppearance.apply(to: window)
+        let back = HonbakoBackSwipeView(frame: window.bounds)
+        back.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        back.pose = { [weak model] in model?.pose ?? .init(orientation: .portrait) }
+        window.rootViewController?.view.addSubview(back)
+        window.isUserInteractionEnabled = HonbakoBackSwipes.isOn
+        switching = NotificationCenter.default.addObserver(forName: .init(HonbakoBackSwipes.setting), object: nil, queue: .main) { [weak window] _ in
+            MainActor.assumeIsolated {
+                window?.isUserInteractionEnabled = HonbakoBackSwipes.isOn
+                if HonbakoBackSwipes.isOn {
+                    UserDefaults.standard.set(true, forKey: HonbakoBackSwipeOffer.made)
+                } else {
+                    HonbakoBackSwipes.shared.letGo()
+                }
+            }
+        }
         updateGeometry(of: scene)
         window.isHidden = false
         self.window = window
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {
+        HonbakoBackSwipes.shared.letGo()
         model?.setSceneConnected(false, role: scene.session.role.rawValue)
+        if let switching { NotificationCenter.default.removeObserver(switching) }
+        switching = nil
         window = nil
         model = nil
         lastSize = nil
@@ -49,4 +67,3 @@ final class HonbakoCoverDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate
         model?.setSceneConnected(true, role: scene.session.role.rawValue, size: size)
     }
 }
-

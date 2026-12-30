@@ -72,6 +72,9 @@
 "reader.hideControls" = "スワイプで操作を隠す";
 "reader.animatedTurns" = "ページめくりの動き";
 "reader.watchTurns" = "Apple Watchでページをめくる";
+"reader.backSwipes" = "背面でページをめくる";
+"reader.backSwipes.how" = "本の裏側にある外側のディスプレイを指でスワイプします。そこに表紙が表示されている必要があります。";
+"reader.backSwipes.offer" = "本の裏側にある外側のディスプレイを指でスワイプすると、ページがめくれます。指を置いているだけでは何も起こりません。";
 "reader.pagePairs" = "見開きの組み合わせ";
 "reader.pagePairs.info" = "見開きの絵が分かれるときは、もう一方を選んでください。ページを2本指でダブルタップしても変わります。";
 "reader.splitWidePages" = "横長のページ";

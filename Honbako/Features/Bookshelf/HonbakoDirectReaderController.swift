@@ -6,6 +6,7 @@ final class HonbakoDirectReaderController: UINavigationController {
     var readerViewController: ReaderViewController? { content as? ReaderViewController }
     var bookTransition: HonbakoBookTransition?
     private var coverDisplaySession: HonbakoCoverDisplaySession?
+    var offeringBackSwipes: Task<Void, Never>?
 
     init(content: UIViewController) {
         self.content = content
@@ -69,6 +70,7 @@ final class HonbakoDirectReaderController: UINavigationController {
     }
 
     private func finishDismissal() {
+        offeringBackSwipes?.cancel()
         coverDisplaySession?.stop()
         coverDisplaySession = nil
         bookTransition?.uninstall()
@@ -81,10 +83,15 @@ final class HonbakoDirectReaderController: UINavigationController {
 
     func bookInHandChanged() {
         guard presentingViewController != nil, let reader = readerViewController else { return }
-        let session = coverDisplaySession ?? HonbakoCoverDisplaySession()
+        let session = coverDisplaySession ?? HonbakoCoverDisplaySession { [weak self] in
+            self?.offerBackSwipes { [weak self] in self?.coverDisplaySession?.showsCover ?? false }
+        }
         coverDisplaySession = session
         let book = reader.bookInHand
         session.start(on: self, book: book, source: reader.source)
         HonbakoWidgetPublisher.shared.opened(book)
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "HonbakoDebugOffersBackSwipes") { offerBackSwipes { true } }
+        #endif
     }
 }
