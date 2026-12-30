@@ -183,6 +183,7 @@ extension ReaderViewController {
 
     @discardableResult private func clearPanelState(endingFit: Bool, animated: Bool) -> TimeInterval {
         let zoom = controls.panelZoom
+        controls.panelSharpening?.cancel()
         controls.panelCursor = nil
         controls.panelZoom = nil
         controls.panelPageKey = nil
@@ -251,6 +252,7 @@ extension ReaderViewController {
     private func show(_ cursor: HonbakoPanelCursor, of layout: HonbakoPanelLayout, on target: (zoom: ZoomableScrollView, page: ReaderPageView),
                       backdrop: CGImage?, generation: Int, animated: Bool) {
         target.page.honbakoClearCrispPanel(animated: animated)
+        controls.panelSharpening?.cancel()
         guard let index = cursor.index, layout.panels.indices.contains(index),
               let imageFrame = target.page.honbakoImageFrame else {
             clearPanelState(endingFit: true, animated: animated)
@@ -277,6 +279,7 @@ extension ReaderViewController {
             page?.honbakoClearCrispPanel()
             page?.honbakoClearFocus(animated: zoom?.window != nil)
             guard let self, let zoom, controls.panelZoom === zoom else { return }
+            controls.panelSharpening?.cancel()
             controls.panelCursor = nil
             controls.panelZoom = nil
             controls.panelPageKey = nil
@@ -295,14 +298,17 @@ extension ReaderViewController {
         guard let shown = target.page.imageView.image?.cgImage else { return }
         let file = target.page.honbakoSourceFile
         let page = target.page
-        Task { [weak self] in
+        controls.panelSharpening = Task { [weak self] in
             let sharpens = HonbakoSharperPictures.isOn && HonbakoSharperPictures.hasPower
-            let crisp = await Task.detached(priority: .userInitiated) { () -> (image: CGImage, unitRect: CGRect)? in
+            let work = Task.detached(priority: .userInitiated) { () -> (image: CGImage, unitRect: CGRect)? in
+                guard !Task.isCancelled else { return nil }
                 let source = HonbakoPanelImages.sourceImage(file: file, shown: shown)
                 if sharpens, let sharper = await HonbakoPanelImages.sharperPanel(extent, of: source, targetPixels: pixels) { return sharper }
+                guard !Task.isCancelled else { return nil }
                 return HonbakoPanelImages.crispPanel(extent, of: source, targetPixels: pixels)
-            }.value
-            guard let self, let crisp, controls.panelGeneration == generation, controls.panelZoom === target.zoom,
+            }
+            let crisp = await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }
+            guard !Task.isCancelled, let self, let crisp, controls.panelGeneration == generation, controls.panelZoom === target.zoom,
                   controls.panelCursor == cursor, page.imageView.image?.cgImage === shown else { return }
             page.honbakoShowCrispPanel(crisp.image, panel: crisp.unitRect, parts: parts, shownWidth: shownWidth)
         }

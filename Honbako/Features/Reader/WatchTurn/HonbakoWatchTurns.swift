@@ -98,8 +98,8 @@ final class HonbakoWatchTurns {
         return isAway ? .away : reader.honbakoWatchPlace
     }
 
-    func take(_ message: HonbakoWatchMessage, at time: TimeInterval) {
-        keepLit()
+    func take(_ message: HonbakoWatchMessage, at time: TimeInterval, isFromWatch: Bool = true) {
+        if isFromWatch { keepLit() }
         if let step = follower.take(message, at: time) { play(step) }
     }
 

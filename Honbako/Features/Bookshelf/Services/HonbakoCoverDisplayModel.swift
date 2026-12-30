@@ -35,13 +35,13 @@ final class HonbakoCoverDisplayModel: ObservableObject {
     private let sharpen: Sharpener
 
     typealias Loader = @MainActor (HonbakoBook, HonbakoKit.Source?) async -> UIImage?
-    typealias Sharpener = @MainActor (UIImage, String) async -> UIImage?
+    typealias Sharpener = @MainActor (UIImage) async -> UIImage?
 
     init(writesDiagnostics: Bool = HonbakoProStore.personalFeaturesEnabled,
          loadCover: @escaping Loader = { await HonbakoCoverArtworkLoader.shared.loadDisplayCover(for: $0, source: $1) },
          sharpen: @escaping Sharpener = {
              try? await Task.sleep(for: .seconds(2))
-             return await HonbakoSharperPictures.shared.cover($0, key: $1)
+             return await HonbakoSharperPictures.shared.cover($0)
          }) {
         self.writesDiagnostics = writesDiagnostics
         self.loadCover = loadCover
@@ -66,7 +66,7 @@ final class HonbakoCoverDisplayModel: ObservableObject {
             if let loaded { image = loaded }
             status.imageState = image == nil ? "unavailable" : "ready"
             record("coverResolved")
-            guard let loaded, let sharper = await sharpen(loaded, "\(book.id)|\(volume ?? "")"), !Task.isCancelled else { return }
+            guard let loaded, let sharper = await sharpen(loaded), !Task.isCancelled else { return }
             image = sharper
             record("coverSharpened")
         }

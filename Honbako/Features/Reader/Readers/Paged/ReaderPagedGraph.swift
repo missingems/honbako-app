@@ -1169,9 +1169,9 @@ extension ReaderPagedViewController {
             guard let halves = cached[entry.canonicalPage],
                   halves.source == ReaderPagedSplitStore.source(of: entry.page),
                   !reused.contains(entry.canonicalPage) else { return [entry] }
-            return (rightFirst ? [halves.right, halves.left] : [halves.left, halves.right]).map { image in
+            return [rightFirst, !rightFirst].map { isRight in
                 var page = entry.page
-                page.half = image
+                page.half = .init(picture: isRight ? halves.right : halves.left, isRight: isRight)
                 return .init(canonicalPage: entry.canonicalPage, page: page, leaf: makeImageLeaf(), skipsProcessing: true)
             }
         }
@@ -1297,10 +1297,9 @@ extension ReaderPagedViewController {
                                         key: ReaderPagedSplitStore.key(manga: manga, chapter: chapter))
         }
         let rightFirst = (readingMode == .rtl) != defaults.bool(forKey: "Reader.reverseSplitOrder")
-        let images = rightFirst ? [split.right, split.left] : [split.left, split.right]
-        let halves = images.map { image in
+        let halves = [rightFirst, !rightFirst].map { isRight in
             var page = entry.page
-            page.half = image
+            page.half = .init(picture: isRight ? split.right : split.left, isRight: isRight)
             return ReaderPagedGraph.Entry(canonicalPage: entry.canonicalPage, page: page,
                                           leaf: makeImageLeaf(), skipsProcessing: true)
         }

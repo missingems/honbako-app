@@ -310,7 +310,7 @@ struct HonbakoReaderChaptersView: View {
     private func downloadChapter(_ chapter: HonbakoKit.Chapter) {
         guard HonbakoProStore.shared.hasPro else { requestedPro = .offline; return }
         guard let manga else { return }
-        Task { await OfflineKeeper.shared.keep([chapter], of: manga); await chapterState.refresh() }
+        Task { await NewChapterDownloads.shared.keep([chapter], of: manga); await chapterState.refresh() }
     }
 
     private func choose(_ chapter: HonbakoKit.Chapter, resumingTranslation: Bool,

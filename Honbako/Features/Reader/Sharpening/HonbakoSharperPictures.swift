@@ -1,3 +1,4 @@
+import CryptoKit
 import UIKit
 import VideoToolbox
 
@@ -43,6 +44,8 @@ final class HonbakoSharperPictures {
         !ProcessInfo.processInfo.isLowPowerModeEnabled && ProcessInfo.processInfo.thermalState.rawValue < ProcessInfo.ThermalState.serious.rawValue
     }
 
+    var isAllowed: () -> Bool = { HonbakoSharperPictures.hasPower }
+
     func cached(_ key: String) -> UIImage? { kept.object(forKey: key as NSString) }
 
     func sharper(_ picture: CGImage, by scale: CGFloat, key: String) async -> UIImage? {
@@ -75,11 +78,23 @@ final class HonbakoSharperPictures {
 
     nonisolated static let outerDisplay = CGSize(width: 1398, height: 2034)
 
-    func cover(_ cover: UIImage, key: String) async -> UIImage? {
+    func cover(_ cover: UIImage) async -> UIImage? {
+        guard isAllowed() else { return nil }
         guard let picture = cover.cgImage, cover.imageOrientation == .up else { return nil }
         let width = min(Self.outerDisplay.width, Self.outerDisplay.height * CGFloat(picture.width) / CGFloat(max(1, picture.height)))
         guard let scale = HonbakoPictureSharpener.scale(from: picture.width, toShow: width) else { return nil }
-        return await sharper(picture, by: scale, key: "cover|\(key)|\(picture.width)x\(picture.height)")
+        guard let print = await Task.detached(priority: .utility, operation: { Self.fingerprint(of: picture) }).value else { return nil }
+        return await sharper(picture, by: scale, key: "cover|\(print)|\(picture.width)x\(picture.height)")
+    }
+
+    nonisolated private static func fingerprint(of picture: CGImage) -> String? {
+        let width = 48, height = 72
+        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                      space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let pixels = context.data else { return nil }
+        context.interpolationQuality = .medium
+        context.draw(picture, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return SHA256.hash(data: Data(bytes: pixels, count: width * height * 4)).map { String(format: "%02x", $0) }.joined()
     }
 }
 

@@ -10,6 +10,10 @@ actor NewChapterDownloads {
     struct Record: Codable, Equatable, Sendable {
         var known: Set<String>?
         var saved: Set<String> = []
+
+        func leaving(_ chapters: Set<String>) -> Self {
+            known.map { Self(known: $0.union(chapters), saved: saved.subtracting(chapters)) } ?? self
+        }
     }
 
     private struct Line: Codable { let book: MangaIdentifier, record: Record }
@@ -39,6 +43,16 @@ actor NewChapterDownloads {
         save()
     }
 
+    func keep(_ chapters: [HonbakoKit.Chapter], of book: HonbakoKit.Manga) async {
+        guard await allowed() else { return }
+        if let record = records[book.identifier] {
+            let left = record.leaving(Set(chapters.map(\.key)))
+            records[book.identifier] = left
+            if left != record { save() }
+        }
+        await keeper.keep(chapters, of: book)
+    }
+
     func settle(_ book: HonbakoKit.Manga) async {
         let id = book.identifier
         guard let record = records[id], await allowed(), let stored = await Stored.of(id) else { return }
@@ -49,10 +63,14 @@ actor NewChapterDownloads {
         guard !Task.isCancelled, records[id] == record else { return }
         if !plan.stopped.isEmpty { await keeper.stopNew(of: id, only: plan.stopped) }
         if !plan.fetched.isEmpty { await keeper.keep(plan.fetched, of: book, byItself: true) }
-        guard records[id] == record else { return await keeper.stopNew(of: id) }
-        records[id] = plan.record
-        if plan.record != record { save() }
-        await ReadDownloads.clear(plan.cleared.map { .init(sourceKey: id.sourceKey, mangaKey: id.mangaKey, chapterKey: $0) })
+        let asked = (records[id]?.known ?? []).subtracting(record.known ?? [])
+        guard records[id] == record.leaving(asked) else { return await keeper.stopNew(of: id) }
+        let settled = plan.record.leaving(asked)
+        if settled != records[id] {
+            records[id] = settled
+            save()
+        }
+        await ReadDownloads.clear(plan.cleared.filter { !asked.contains($0) }.map { .init(sourceKey: id.sourceKey, mangaKey: id.mangaKey, chapterKey: $0) })
     }
 
     private var file: URL { shelf.root.appendingPathComponent(".new-chapters.json") }

@@ -295,6 +295,58 @@ private final class OfflineRig: Sendable {
         #expect(rig.states("one").last == .kept && !rig.states("one").contains(.failed))
     }
 
+    @Test("Time that ran out for the reader's own downloads holds back those, and not new chapters that iOS gave time for")
+    func outOfTimeInATurn() async throws {
+        let rig = OfflineRig(), keeper = rig.keeper()
+        await rig.site.close("mine", "new")
+        await keeper.connectionChanged(to: .wifi)
+        await keeper.keep([.init(key: "mine")], of: rig.book(from: "elsewhere"))
+        try await rig.until("The site is asked") { await rig.site.asked == ["mine"] }
+        await keeper.appIsBehind()
+        await keeper.hold(.outOfTime)
+        await keeper.keep([.init(key: "new")], of: rig.book(), byItself: true)
+        #expect(await keeper.state(of: rig.id("new")) == .held)
+
+        await keeper.turnBegan()
+        try await rig.until("The new one is asked for") { await rig.site.asked == ["mine", "new"] }
+        await rig.site.open()
+        await keeper.newOnesAreDone()
+        #expect(rig.shelf.has(rig.id("new")))
+        #expect(await keeper.state(of: rig.id("mine", from: "elsewhere")) == .held)
+        await keeper.turnEnded()
+        await keeper.appIsInFront()
+        try await rig.until("Both are kept") { rig.states("mine").last == .kept }
+    }
+
+    @Test("A chapter the reader asks for themselves is theirs, and never cleared for a newer one", .sharedStore)
+    func askedForByTheReader() async throws {
+        let scope = try SharedStoreScope()
+        defer { scope.cleanUp() }
+        let rig = OfflineRig(), keeper = rig.keeper(), id = scope.series("s"), book = rig.book("s", from: id.sourceKey)
+        let downloads = NewChapterDownloads(shelf: rig.shelf, keeper: keeper, allowed: { true })
+        func list(_ count: Int) async {
+            let chapters = (1...count).reversed().map { HonbakoKit.Chapter(key: "\($0)", chapterNumber: Float($0)) }
+            await LibraryDatabase.shared.seriesWrites.perform { context in
+                if context.book(id).isOnShelf { _ = context.book(id).keepChapters(chapters) } else { context.book(id).shelve(book, with: chapters) }
+                context.keep("test")
+            }
+        }
+        func kept() -> Set<String> { rig.shelf.names(in: rig.shelf.place(of: id)) }
+        await list(1)
+        await downloads.turn(true, for: id)
+        await list(11)
+        await downloads.settle(book)
+        #expect(await keeper.listed(of: id).count == 10)
+        await downloads.keep((2...11).map { .init(key: "\($0)", chapterNumber: Float($0)) }, of: book)
+        try await rig.until("All are kept") { kept().count == 10 }
+        await ReadingRecord.finish(["2", "3", "4"].map { .init(sourceKey: id.sourceKey, mangaKey: id.mangaKey, chapterKey: $0) })
+        await keeper.connectionChanged(to: .wifi)
+        await list(14)
+        await downloads.settle(book)
+        await keeper.newOnesAreDone()
+        #expect(kept() == Set((2...14).map(String.init)))
+    }
+
     @Test("What the reader asks for comes before new chapters, on any connection, and a new one they ask for is theirs")
     func readersFirst() async throws {
         let rig = OfflineRig(), keeper = rig.keeper()

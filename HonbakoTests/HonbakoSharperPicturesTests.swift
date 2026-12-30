@@ -86,6 +86,7 @@ struct HonbakoSharperPicturesTests {
         let saved = UserDefaults.standard.object(forKey: HonbakoSharperPictures.setting)
         defer { UserDefaults.standard.set(saved, forKey: HonbakoSharperPictures.setting) }
         let pictures = HonbakoSharperPictures { picture, _ in picture }
+        pictures.isAllowed = { true }
         let view = HonbakoSharperPageView(pictures: pictures)
         var isStill = false, changes = 0, asked = 0
         (pictures.isStill, view.onChange, view.onSetting) = ({ isStill }, { changes += 1 }, { asked += 1 })
@@ -98,7 +99,6 @@ struct HonbakoSharperPicturesTests {
 
         UserDefaults.standard.set(true, forKey: HonbakoSharperPictures.setting)
         view.follow(page, key: "p", in: frame, scale: 3)
-        guard HonbakoSharperPictures.hasPower else { return }
         try await Task.sleep(for: .milliseconds(250))
         #expect(view.image == nil, "A page is moving")
         isStill = true
@@ -122,10 +122,77 @@ struct HonbakoSharperPicturesTests {
             await asked.add(Double(scale))
             return picture
         }
-        #expect(await pictures.cover(UIImage(cgImage: Self.picture(1398, 2034)), key: "a") == nil)
-        #expect(await pictures.cover(UIImage(), key: "b") == nil)
-        #expect(await pictures.cover(UIImage(cgImage: Self.picture(466, 678)), key: "c") != nil)
+        pictures.isAllowed = { true }
+        #expect(await pictures.cover(UIImage(cgImage: Self.picture(1398, 2034))) == nil)
+        #expect(await pictures.cover(UIImage()) == nil)
+        #expect(await pictures.cover(UIImage(cgImage: Self.picture(466, 678))) != nil)
         #expect(abs(await asked.value - 3) < 0.01)
+    }
+
+    @Test("A new cover of the same size is made sharper itself, the same one only once, and none without power")
+    func anotherCover() async throws {
+        let asked = Counter()
+        let pictures = HonbakoSharperPictures { picture, _ in
+            await asked.add()
+            return picture
+        }
+        pictures.isAllowed = { false }
+        let old = UIImage(cgImage: Self.picture(466, 678, white: 0.2)), new = UIImage(cgImage: Self.picture(466, 678, white: 0.8))
+        #expect(await pictures.cover(old) == nil)
+        #expect(await asked.value == 0)
+        pictures.isAllowed = { true }
+        let first = try #require(await pictures.cover(old))
+        #expect(await pictures.cover(new)?.cgImage === new.cgImage)
+        #expect(await pictures.cover(UIImage(cgImage: Self.picture(466, 678, white: 0.2))) === first)
+        #expect(await asked.value == 2)
+    }
+
+    @Test("A page opened without power is made sharper once there is some", .timeLimit(.minutes(1)))
+    func powerComesBack() async throws {
+        let saved = UserDefaults.standard.object(forKey: HonbakoSharperPictures.setting)
+        defer { UserDefaults.standard.set(saved, forKey: HonbakoSharperPictures.setting) }
+        UserDefaults.standard.set(true, forKey: HonbakoSharperPictures.setting)
+        let pictures = HonbakoSharperPictures { picture, _ in picture }
+        var hasPower = false
+        (pictures.isStill, pictures.isAllowed) = ({ true }, { hasPower })
+        let view = HonbakoSharperPageView(pictures: pictures)
+        let page = UIImage(cgImage: Self.picture(100, 150)), frame = CGRect(x: 0, y: 0, width: 100, height: 150)
+        view.onSetting = { [weak view] in view?.follow(page, key: "p", in: frame, scale: 3) }
+        view.follow(page, key: "p", in: frame, scale: 3)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(view.image == nil)
+        hasPower = true
+        NotificationCenter.default.post(name: .NSProcessInfoPowerStateDidChange, object: nil)
+        while view.image == nil { try await Task.sleep(for: .milliseconds(20)) }
+    }
+
+    @Test("Never two pictures at once, also when one is asked for as another ends", .timeLimit(.minutes(1)))
+    func oneAtATime() async {
+        let sharpener = HonbakoPictureSharpener(), gauge = Gauge(), picture = Self.picture(8, 8)
+        await withTaskGroup(of: Void.self) { group in
+            for _ in 0..<6 {
+                group.addTask {
+                    for _ in 0..<20 {
+                        let work = Task { await sharpener.sharpened(picture, by: 2) {
+                            await gauge.enter()
+                            await Task.yield()
+                            await gauge.leave()
+                            withUnsafeCurrentTask { $0?.cancel() }
+                        } }
+                        _ = await work.value
+                    }
+                }
+            }
+        }
+        #expect(await gauge.most == 1)
+        #expect(await gauge.count == 120)
+    }
+
+    private actor Gauge {
+        private var inside = 0
+        private(set) var most = 0, count = 0
+        func enter() { (inside, count) = (inside + 1, count + 1); most = max(most, inside) }
+        func leave() { inside -= 1 }
     }
 
     private actor Counter {

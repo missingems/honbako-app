@@ -549,6 +549,7 @@ struct HonbakoWatchTurnReaderTests {
         try await Task.sleep(for: .milliseconds(1200))
         #expect(reader.honbakoPagesForWatch == nil, "Still held, no other hand may take it")
         #expect(reader.pageInFocus == start)
+        #expect(!turns.keepsLit, "The finger is on the iPhone itself, which stays lit as long as after any touch")
         backs.lift(1, time: CACurrentMediaTime())
         try await wait { reader.pageInFocus > start }
         try await Task.sleep(for: .milliseconds(900))

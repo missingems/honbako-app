@@ -57,7 +57,7 @@ final class HonbakoReaderActionsModel: ObservableObject {
         defer { busy = false }
         let chosen = all ? chapters.filter { !$0.locked } : [chapter].filter { !$0.locked }
         guard !chosen.isEmpty else { message = String(localized: "This source has no downloadable chapters."); return }
-        await OfflineKeeper.shared.keep(all ? chosen.reversed() : chosen, of: manga)
+        await NewChapterDownloads.shared.keep(all ? chosen.reversed() : chosen, of: manga)
         message = nil
         await refresh()
     }
@@ -75,7 +75,7 @@ final class HonbakoReaderActionsModel: ObservableObject {
         guard !busy, HonbakoProStore.shared.hasPro else { return }
         busy = true
         defer { busy = false }
-        await OfflineKeeper.shared.keep(chosen.filter { !$0.locked }, of: manga)
+        await NewChapterDownloads.shared.keep(chosen.filter { !$0.locked }, of: manga)
         message = nil
         await refresh()
     }

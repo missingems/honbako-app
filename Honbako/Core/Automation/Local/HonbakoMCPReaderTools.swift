@@ -182,7 +182,7 @@ enum HonbakoMCPReaderTools {
         }
         let open = chosen.filter { $0.canRead && !$0.chapter.locked }
         guard !open.isEmpty else { throw Failure(409, "chapter_locked", "These chapters can’t be read here") }
-        await OfflineKeeper.shared.keep(open.map(\.chapter), of: book.manga)
+        await NewChapterDownloads.shared.keep(open.map(\.chapter), of: book.manga)
         return .object(["asked": .number(Double(open.count)), "locked": .number(Double(chosen.count - open.count)),
                         "note": .string("They are saved one at a time. honbako_get_book shows how each one stands.")])
     }

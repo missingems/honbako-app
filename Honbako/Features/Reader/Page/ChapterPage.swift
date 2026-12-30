@@ -6,9 +6,22 @@ struct ChapterPage: Hashable {
     let chapterKey: String
     var index: Int
     var content: HonbakoKit.Page.Leaf
-    var half: UIImage?
+    struct Half: Hashable {
+        let picture: UIImage, isRight: Bool
+    }
+    var half: Half?
 
     var key: String { "\(chapterKey)|\(index)" }
+
+    var pictureKey: String {
+        let file = switch content {
+        case .at(let url, _): url.absoluteString
+        case .packed(let path, let archive): "\(archive.absoluteString)|\(path)"
+        case .drawn(let picture): "\(ObjectIdentifier(picture).hashValue)"
+        case .written: ""
+        }
+        return "\(sourceKey)|\(key)|\(file)" + (half.map { $0.isRight ? "|right" : "|left" } ?? "")
+    }
 
     var isWriting: Bool {
         switch content {
@@ -18,7 +31,7 @@ struct ChapterPage: Hashable {
         }
     }
 
-    var shown: HonbakoKit.Page.Leaf { half.map { .drawn($0) } ?? content }
+    var shown: HonbakoKit.Page.Leaf { half.map { .drawn($0.picture) } ?? content }
 
     var picture: UIImage? {
         if case .drawn(let picture) = shown { picture } else { nil }

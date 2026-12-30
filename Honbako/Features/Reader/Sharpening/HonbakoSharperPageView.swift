@@ -16,11 +16,21 @@ final class HonbakoSharperPageView: UIImageView {
         contentMode = .scaleToFill
         isHidden = true
         NotificationCenter.default.addObserver(self, selector: #selector(settingChanged), name: .init(HonbakoSharperPictures.setting), object: nil)
+        for name in [Notification.Name.NSProcessInfoPowerStateDidChange, ProcessInfo.thermalStateDidChangeNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(powerChanged), name: name, object: nil)
+        }
     }
 
     required init?(coder: NSCoder) { preconditionFailure("Honbako builds its screens in code") }
 
     deinit { work?.cancel() }
+
+    @objc nonisolated private func powerChanged() {
+        Task { @MainActor [weak self] in
+            guard let self, page != nil, wanted == nil, HonbakoSharperPictures.isOn, pictures.isAllowed() else { return }
+            onSetting?()
+        }
+    }
 
     @objc private func settingChanged() {
         let wasShown = image != nil
@@ -47,7 +57,7 @@ final class HonbakoSharperPageView: UIImageView {
             onChange?()
             return
         }
-        guard HonbakoSharperPictures.hasPower else { return }
+        guard pictures.isAllowed() else { return wanted = nil }
         work = Task { [weak self, pictures] in
             await pictures.rest()
             guard !Task.isCancelled, let made = await pictures.sharper(picture, by: step, key: name) else { return }

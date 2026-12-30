@@ -68,7 +68,8 @@ final class HonbakoBackSwipes {
     private func say(_ kind: HonbakoWatchMessage.Kind, _ travel: Double, _ speed: Double) {
         order += 1
         last = (travel, speed)
-        turns.take(.init(kind: kind, drag: drag, order: order, travel: travel, speed: speed), at: CACurrentMediaTime())
+        turns.take(.init(kind: kind, drag: drag, order: order, travel: travel, speed: speed), at: CACurrentMediaTime(),
+                   isFromWatch: false)
     }
 
     private func hold() {

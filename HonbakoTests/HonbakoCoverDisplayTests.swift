@@ -199,7 +199,7 @@ struct HonbakoCoverDisplayTests {
         let gate = HonbakoCoverBatchCompletion()
         let model = HonbakoCoverDisplayModel(writesDiagnostics: false) { book, _ in
             plain[book.coverVolume?.key ?? ""]
-        } sharpen: { cover, _ in
+        } sharpen: { cover in
             guard cover === plain["v1"] else { return nil }
             await gate.wait()
             return sharp

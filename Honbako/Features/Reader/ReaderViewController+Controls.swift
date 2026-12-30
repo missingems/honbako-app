@@ -27,6 +27,7 @@ final class ReaderShellControls {
     var panelCursor: HonbakoPanelCursor?
     weak var panelZoom: ZoomableScrollView?
     var panelTask: Task<Void, Never>?
+    var panelSharpening: Task<Void, Never>?
     var panelGeneration = 0
     var panelPageKey: String?
     var panelOwnTurn = false

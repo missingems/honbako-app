@@ -131,24 +131,30 @@ actor OfflineKeeper {
     }
 
     private var mayStartNew: Bool { isOnWiFi && (hasTurn || !isBehind) }
+    private func maySave(_ job: OfflineJob) -> Bool {
+        job.byItself ? mayStartNew && holds.subtracting(hasTurn ? [.outOfTime] : []).isEmpty : holds.isEmpty
+    }
+    private func stopWhatMayNot() {
+        for (source, now) in saving where list.jobs.first(where: { $0.id == now.chapter }).map(maySave) != true {
+            saving.removeValue(forKey: source)?.work?.cancel()
+        }
+    }
     private var isSavingNew: Bool { saving.values.contains { isNew($0.chapter) } }
     private func isNew(_ chapter: ChapterIdentifier) -> Bool { list.jobs.contains { $0.id == chapter && $0.byItself } }
 
     private func settleNew() {
         guard list.jobs.contains(where: \.byItself) else { return }
-        if !mayStartNew {
-            for (source, now) in saving where isNew(now.chapter) { saving.removeValue(forKey: source)?.work?.cancel() }
-        }
+        stopWhatMayNot()
         report(list.jobs.filter { $0.byItself && !$0.failed }.map(\.id))
         startWhatCan()
     }
 
     func hold(_ reason: Hold) {
-        guard holds.insert(reason).inserted, holds.count == 1 else { return }
-        for source in Array(saving.keys) { saving.removeValue(forKey: source)?.work?.cancel() }
+        guard holds.insert(reason).inserted else { return }
+        stopWhatMayNot()
         time?.giveBack()
         report(list.jobs.map(\.id))
-        tellWaiting()
+        startWhatCan()
     }
 
     func lift(_ reason: Hold) {
@@ -169,7 +175,7 @@ actor OfflineKeeper {
 
     private func state(of job: OfflineJob) -> OfflineState {
         if let now = saving[job.id.sourceKey], now.chapter == job.id { return now.state }
-        return job.failed ? .failed : holds.isEmpty && (mayStartNew || !job.byItself) ? .waiting : .held
+        return job.failed ? .failed : maySave(job) ? .waiting : .held
     }
 
     private func states(_ jobs: [OfflineJob]) -> [String: OfflineState] {
@@ -188,9 +194,9 @@ actor OfflineKeeper {
 
     private func startWhatCan() {
         defer { tellWaiting() }
-        guard mayStart, holds.isEmpty else { return }
-        for job in list.next(besides: Set(saving.keys), where: { mayStartNew || !$0.byItself }) { start(job) }
-        if saving.isEmpty || list.waiting == 0 {
+        guard mayStart else { return }
+        for job in list.next(besides: Set(saving.keys), where: maySave) { start(job) }
+        if holds.isEmpty, saving.isEmpty || list.waiting == 0 {
             savedSinceIdle = 0
             time?.giveBack()
         }
@@ -204,7 +210,7 @@ actor OfflineKeeper {
 
     private func goOn() {
         startWhatCan()
-        if !saving.isEmpty, list.waiting > 0 { time?.ask { [weak self] in await self?.hold(.outOfTime) } }
+        if holds.isEmpty, !saving.isEmpty, list.waiting > 0 { time?.ask { [weak self] in await self?.hold(.outOfTime) } }
     }
 
     private func start(_ job: OfflineJob) {

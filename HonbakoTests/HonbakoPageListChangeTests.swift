@@ -106,6 +106,24 @@ struct HonbakoPageListChangeTests {
         }
     }
 
+    @Test("A picture is known by its book, its file and its half, not by its number alone")
+    func pictureKeys() {
+        let site = URL(string: "https://pages.example/a/3.jpg")!, archive = URL(fileURLWithPath: "/books/a.cbz")
+        func page(_ content: HonbakoKit.Page.Leaf, source: String = "site") -> ChapterPage {
+            .init(sourceKey: source, chapterKey: "1", index: 2, content: content)
+        }
+        let whole = page(.at(site))
+        #expect(whole.pictureKey == page(.at(site)).pictureKey)
+        var left = whole, right = whole, again = whole
+        left.half = .init(picture: UIImage(), isRight: false)
+        right.half = .init(picture: UIImage(), isRight: true)
+        again.half = .init(picture: UIImage(), isRight: true)
+        #expect(right.pictureKey == again.pictureKey, "Cut anew it is the same half")
+        let others = [whole, left, right, page(.at(site), source: "other"), page(.at(URL(string: "https://pages.example/b/3.jpg")!)),
+                      page(.packed("3.jpg", in: archive)), page(.packed("3.jpg", in: URL(fileURLWithPath: "/books/b.cbz")))]
+        #expect(Set(others.map(\.pictureKey)).count == others.count)
+    }
+
     @Test("Two open pages lie as they lay while today's list comes in: no cover, no note, the same leaves and pairs, and nothing asked again")
     func openSpreadStays() async throws {
         try await withPager(size: PagedFixture.landscape, files: 13, wide: [5, 10]) { rig, files in

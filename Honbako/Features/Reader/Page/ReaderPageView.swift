@@ -473,8 +473,7 @@ class ReaderPageView: UIView {
 
     var honbakoPanelKey: String? {
         guard let page = currentPage, let image = imageView.image else { return nil }
-        let half = page.picture.map { "|\(ObjectIdentifier($0).hashValue)" } ?? ""
-        return "\(page.key)|\(Int(image.size.width))x\(Int(image.size.height))\(half)"
+        return "\(page.pictureKey)|\(Int(image.size.width))x\(Int(image.size.height))"
     }
 
     var honbakoImageFrame: CGRect? {

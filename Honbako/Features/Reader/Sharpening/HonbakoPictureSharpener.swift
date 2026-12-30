@@ -19,11 +19,9 @@ actor HonbakoPictureSharpener {
     private var waiting: [CheckedContinuation<Void, Never>] = []
 
     func sharpened(_ picture: CGImage, by scale: CGFloat, rest: @Sendable () async -> Void = {}) async -> CGImage? {
-        if isBusy { await withCheckedContinuation { waiting.append($0) } }
-        isBusy = true
+        if isBusy { await withCheckedContinuation { waiting.append($0) } } else { isBusy = true }
         defer {
-            isBusy = false
-            waiting.popLast()?.resume()
+            if let next = waiting.popLast() { next.resume() } else { isBusy = false }
         }
         await rest()
         guard !Task.isCancelled else { return nil }
