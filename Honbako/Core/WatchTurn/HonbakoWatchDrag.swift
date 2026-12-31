@@ -49,10 +49,10 @@ struct HonbakoWatchDrag {
 
     mutating func rest(at time: TimeInterval) -> [HonbakoWatchMessage] { isTurning ? moved(at: time) : [] }
 
-    mutating func lift(at time: TimeInterval) -> [HonbakoWatchMessage] {
+    mutating func lift(at time: TimeInterval, tap: HonbakoWatchMessage.Kind = .next) -> [HonbakoWatchMessage] {
         guard let path else { return [] }
         defer { release() }
-        guard isTurning else { return strayed || time - pressedAt > Self.longestTap ? [] : [turn(.next)] }
+        guard isTurning else { return strayed || time - pressedAt > Self.longestTap ? [] : [turn(tap)] }
         let there = path.reading(at: time)
         return [message(.ended, travel: page(there.travel), speed: there.speed, at: time)]
     }

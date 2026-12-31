@@ -131,7 +131,10 @@ extension HonbakoWatchLink: WCSessionDelegate {
     }
 
     nonisolated func session(_ session: WCSession, didReceiveMessageData data: Data) {
-        guard let message = HonbakoWatchMessage(data: data) else { return }
+        guard let message = HonbakoWatchMessage(data: data) else {
+            if let call = HonbakoRemoteWire.read(HonbakoRemoteCall.self, data) { Task { @MainActor in _ = await HonbakoRemoteHub.shared.answer(call) } }
+            return
+        }
         onMain { _ = $0.received?(message) }
     }
 
@@ -139,6 +142,14 @@ extension HonbakoWatchLink: WCSessionDelegate {
         if let message = HonbakoWatchMessage(data: data), message.kind.isPress {
             nonisolated(unsafe) let reply = replyHandler
             return onMain { reply(Data([$0.received?(message) == true ? 1 : 0])) }
+        }
+        if let call = HonbakoRemoteWire.read(HonbakoRemoteCall.self, data) {
+            nonisolated(unsafe) let reply = replyHandler
+            Task { @MainActor in
+                let answer = await HonbakoRemoteHub.shared.answer(call)
+                reply(Data([answer == .page(taken: true) ? 1 : 0]))
+            }
+            return
         }
         replyHandler(Data([1]))
         self.session(session, didReceiveMessageData: data)
@@ -149,6 +160,11 @@ extension HonbakoWatchLink: WCSessionDelegate {
     }
 
     nonisolated func answer(_ message: [String: Any], _ reply: @escaping ([String: Any]) -> Void) {
+        if let call = (message[HonbakoRemoteCall.entry] as? Data).flatMap({ HonbakoRemoteWire.read(HonbakoRemoteCall.self, $0) }) {
+            nonisolated(unsafe) let reply = reply
+            Task { @MainActor in reply([HonbakoRemoteCall.entry: HonbakoRemoteWire.data(await HonbakoRemoteHub.shared.answer(call))]) }
+            return
+        }
         guard message[HonbakoWatchPlace.question] != nil else { return reply([:]) }
         nonisolated(unsafe) let reply = reply
         onMain { reply($0.place?.values ?? [:]) }

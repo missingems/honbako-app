@@ -61,6 +61,32 @@ final class HonbakoWatchTurns {
     var takesHand: Bool { reader != nil && UIApplication.shared.applicationState == .active }
     var readerOrientation: UIInterfaceOrientation { reader?.viewIfLoaded?.window?.windowScene?.effectiveGeometry.interfaceOrientation ?? .unknown }
 
+    struct Room {
+        var place: () -> HonbakoWatchPlace?
+        var turn: (_ left: Bool) -> Void
+    }
+    var room: Room?
+
+    var placeForRemote: HonbakoWatchPlace {
+        room?.place() ?? reader.map { isAway ? .away : $0.honbakoWatchPlace } ?? .closed
+    }
+
+    func takeFromRemote(_ message: HonbakoWatchMessage) -> Bool {
+        if let place = room?.place() {
+            if let step = follower.take(message, at: CACurrentMediaTime()) { playInRoom(step, nextIsLeft: place.nextIsLeft) }
+            return true
+        }
+        guard takesHand else { return false }
+        take(message, at: CACurrentMediaTime())
+        return true
+    }
+
+    func start() {
+        guard Self.isOffered else { return }
+        if UIApplication.shared.applicationState == .background { link.open() } else { link.open(after: .seconds(3)) }
+        link.tell(place)
+    }
+
     func shows(_ reader: any HonbakoWatchReader) {
         let isNew = self.reader !== reader
         if isNew { letGo() }
@@ -129,6 +155,17 @@ final class HonbakoWatchTurns {
         let left = travel > 0
         if HonbakoPageTurnIntent.shouldComplete(progress: min(1, abs(travel)), velocity: speed * (left ? 1 : -1) * width, distance: width) {
             turnOnce(left: left)
+        }
+    }
+
+    private func playInRoom(_ step: HonbakoWatchFollower.Step, nextIsLeft: Bool) {
+        switch step {
+            case .next: room?.turn(nextIsLeft)
+            case .turned(let left): room?.turn(left)
+            case .swiped(let travel, let speed), .ended(let travel, let speed):
+                let onward = speed * (travel > 0 ? 1 : -1)
+                if onward > 1 || (abs(travel) > 0.3 && onward > -1) { room?.turn(travel > 0) }
+            case .began, .cancelled: break
         }
     }
 

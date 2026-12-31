@@ -20,6 +20,27 @@ final class PhoneLink: NSObject {
     private var kept: [Kept] = []
     private let log = Logger(subsystem: "com.missingems.honbaku.watchkitapp", category: "delay")
 
+    var target = HonbakoRemoteDevice.phone.id
+
+    private func payload(_ message: HonbakoWatchMessage) -> Data {
+        guard target != HonbakoRemoteDevice.phone.id else { return message.data }
+        return HonbakoRemoteWire.data(HonbakoRemoteCall(device: target, ask: .page(message.data)))
+    }
+
+    func call(_ ask: HonbakoRemoteAsk, on device: String) async -> HonbakoRemoteAnswer? {
+        let session = WCSession.default
+        guard session.activationState == .activated, session.isReachable else { return nil }
+        let call = HonbakoRemoteWire.data(HonbakoRemoteCall(device: device, ask: ask))
+        return await withCheckedContinuation { answered in
+            session.sendMessage([HonbakoRemoteCall.entry: call], replyHandler: { @Sendable values in
+                answered.resume(returning: (values[HonbakoRemoteCall.entry] as? Data).flatMap { HonbakoRemoteWire.read(HonbakoRemoteAnswer.self, $0) })
+            }, errorHandler: { @Sendable [log] error in
+                log.error("No answer: \(error.localizedDescription, privacy: .public)")
+                answered.resume(returning: nil)
+            })
+        }
+    }
+
     func open() {
         WCSession.default.delegate = self
         WCSession.default.activate()
@@ -55,7 +76,7 @@ final class PhoneLink: NSObject {
         let session = WCSession.default
         guard session.activationState == .activated, session.isReachable else { return }
         guard message.kind == .moved else {
-            session.sendMessageData(message.data, replyHandler: nil, errorHandler: nil)
+            session.sendMessageData(payload(message), replyHandler: nil, errorHandler: nil)
             return
         }
         let start = ContinuousClock.now
@@ -67,7 +88,7 @@ final class PhoneLink: NSObject {
         let answered: @Sendable (Bool) -> Void = { [weak self] arrived in
             Task { @MainActor in self?.answered(number, after: arrived ? start.duration(to: .now) : nil) }
         }
-        session.sendMessageData(message.data, replyHandler: { @Sendable _ in answered(true) },
+        session.sendMessageData(payload(message), replyHandler: { @Sendable _ in answered(true) },
                                 errorHandler: { @Sendable _ in answered(false) })
     }
 
@@ -77,7 +98,7 @@ final class PhoneLink: NSObject {
         for index in kept.indices where !kept[index].isUnderWay {
             kept[index].isUnderWay = true
             let message = kept[index].message
-            session.sendMessageData(message.data, replyHandler: { @Sendable [weak self] answer in
+            session.sendMessageData(payload(message), replyHandler: { @Sendable [weak self] answer in
                 let taken = answer.first == 1
                 Task { @MainActor in self?.settle(message, taken: taken) }
             }, errorHandler: { @Sendable [weak self] _ in

@@ -430,6 +430,7 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_honbako-mcp._tcp</string>
+		<string>_honbako-remote._tcp</string>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict>

@@ -1257,3 +1257,7 @@
 "Turn on Download New Chapters for a book, and up to 10 new chapters are saved over Wi-Fi as you read." = "为一本书打开“下载新章节”，最多 10 个新章节会随着阅读通过 Wi-Fi 保存。";
 "Romaji for Every Japanese Book" = "每本日文书都有罗马字";
 "Romaji on Page now works for your own files and your server’s books. It is larger, and easier to see on dark art." = "页面罗马字现在也适用于你自己的文件和服务器上的书。文字更大，在深色画面上也更清楚。";
+"Let “%@” Turn Pages Here?" = "允许“%@”在此设备上翻页吗？";
+"Its Apple Watch can turn pages, see your library and open books from it." = "与其配对的 Apple Watch 可以翻页、查看书库并打开其中的书。";
+"Allow" = "允许";
+"Forget Allowed iPhones" = "移除已允许的 iPhone";

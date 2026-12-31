@@ -6,6 +6,7 @@ struct HonbakoReadingSettingsView: View {
     @AppStorage(HonbakoCoverDisplayPreferences.showCoverKey) private var showMangaCover = false
     @State private var requestedPro: HonbakoProFeature?
     @ObservedObject private var pro = HonbakoProStore.shared
+    @ObservedObject private var remote = HonbakoRemoteHost.shared
 
     var body: some View {
         List {
@@ -41,6 +42,15 @@ struct HonbakoReadingSettingsView: View {
                 } footer: {
                     if HonbakoDeviceModel.isPhoneDuo {
                         Text("Shows the cover on the outer display while you read. This uses the camera; no photos or video are recorded or saved. Each manga can override this in its Cover Mode menu.")
+                    }
+                }
+
+                if HonbakoRemoteHost.isOffered {
+                    Section {
+                        Toggle(NSLocalizedString("reader.watchTurns"), isOn: Binding(get: { remote.isOn }, set: { remote.turn(on: $0) }))
+                            .accessibilityIdentifier("Honbako.Settings.Remote")
+                        if let failure = remote.failure { Text(failure).foregroundStyle(.secondary) }
+                        if !remote.known.isEmpty { Button("Forget Allowed iPhones", role: .destructive) { remote.forgetAll() } }
                     }
                 }
             }

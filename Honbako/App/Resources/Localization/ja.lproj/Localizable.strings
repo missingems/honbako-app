@@ -1257,3 +1257,7 @@
 "Turn on Download New Chapters for a book, and up to 10 new chapters are saved over Wi-Fi as you read." = "本ごとに「新着チャプターをダウンロード」をオンにすると、読み進めるのに合わせて最大10話がWi-Fiで保存されます。";
 "Romaji for Every Japanese Book" = "すべての日本語の本にローマ字";
 "Romaji on Page now works for your own files and your server’s books. It is larger, and easier to see on dark art." = "ページのローマ字表示が、自分のファイルやサーバの本でも使えるようになりました。文字が大きくなり、暗い絵の上でも見やすくなりました。";
+"Let “%@” Turn Pages Here?" = "“%@”にこのデバイスのページめくりを許可しますか？";
+"Its Apple Watch can turn pages, see your library and open books from it." = "ペアリングされたApple Watchで、ページをめくったり、ライブラリを見て本を開いたりできます。";
+"Allow" = "許可";
+"Forget Allowed iPhones" = "許可したiPhoneを削除";

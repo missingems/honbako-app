@@ -1,3 +1,3 @@
 "CFBundleDisplayName" = "Honbako";
 "NSCameraUsageDescription" = "Honbako 會在你閱讀時啟用相機，以便在外螢幕顯示漫畫封面。不會錄製或儲存照片及影片。";
-"NSLocalNetworkUsageDescription" = "連接你在區域網路中選擇的個人漫畫伺服器。";
+"NSLocalNetworkUsageDescription" = "連接你在區域網路中選擇的個人漫畫伺服器，以及你要翻頁的自己的裝置。";

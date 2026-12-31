@@ -41,6 +41,7 @@
 		A9A48EACE03B49498F7E0BEC /* HonbakoUpdatesWidgetEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64BED0FA79C145FC9C6CF0EE; };
 		FBE969B40DB140C0813FDD50 /* HonbakoPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D6E26A47BC43639770364E; };
 		C0DEA7C40000000000000021 /* HonbakoWatchMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEA7C40000000000000011 /* HonbakoWatchMessage.swift */; };
+		C0DEA7C40000000000000023 /* HonbakoRemoteWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEA7C40000000000000013 /* HonbakoRemoteWords.swift */; };
 		C0DEA7C40000000000000022 /* HonbakoWatchDrag.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEA7C40000000000000012 /* HonbakoWatchDrag.swift */; };
 		C0DEA7C40000000000000031 /* HonbakoWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = C0DEA7C40000000000000001 /* HonbakoWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -91,6 +92,7 @@
 		64BED0FA79C145FC9C6CF0EE /* HonbakoUpdatesWidgetEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HonbakoUpdatesWidgetEntryView.swift; sourceTree = "<group>"; };
 		A2D6E26A47BC43639770364E /* HonbakoPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HonbakoPalette.swift; sourceTree = "<group>"; };
 		C0DEA7C40000000000000011 /* HonbakoWatchMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HonbakoWatchMessage.swift; sourceTree = "<group>"; };
+		C0DEA7C40000000000000013 /* HonbakoRemoteWords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HonbakoRemoteWords.swift; sourceTree = "<group>"; };
 		C0DEA7C40000000000000012 /* HonbakoWatchDrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HonbakoWatchDrag.swift; sourceTree = "<group>"; };
 		C0DEA7C40000000000000001 /* HonbakoWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HonbakoWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -185,7 +187,7 @@
 		};
 		1E56DFF56271414BA8CFF8F0 /* HonbakoWidgets */ = {isa = PBXGroup; children = (165936365AE947778CAEFE67, 5EEA427204A049E49DCA1647, 4ACBA2DC7BE94D1FB88B82DD, F6EFA6A814B44EBE8DA7D8A3, 3793F662E87848C19AC0AA46, F1DB790DA27B4AEFA7446E57, FD240C84E1374B10A23E17E6, 64BED0FA79C145FC9C6CF0EE, 4805BCD73AD64E24A31428D0, 33F585FA174B4D13AECC5998, 2BF8A3CB61B64D64B3B079C4, 5E1F000000000000000000A1, ); path = HonbakoWidgets; sourceTree = "<group>"; };
 		385F661E5A9842BFA77DF961 /* Widget Shared */ = {isa = PBXGroup; children = (A2D6E26A47BC43639770364E, E95BA5D337CC4BB8872B4545, A763F7BC32074F1B9B21FAB0, B1C1C4AA9FD0458DBCDA384E, DA4E1FE17887437DB88245AE, 852A4D640E614BE0BFA69719, 852A4D640E614BE0BFA6971A, 8F3989B4F3DD472383E83926, 30855FCE436B479CBD863DEB, 5E1F000000000000000000B1, 5E1F000000000000000000C1, ); name = "Widget Shared"; path = Honbako/Core/Widgets/Shared; sourceTree = "<group>"; };
-		C0DEA7C40000000000000004 /* Watch Shared */ = {isa = PBXGroup; children = (C0DEA7C40000000000000011 /* HonbakoWatchMessage.swift */, C0DEA7C40000000000000012 /* HonbakoWatchDrag.swift */, ); name = "Watch Shared"; path = Honbako/Core/WatchTurn; sourceTree = "<group>"; };
+		C0DEA7C40000000000000004 /* Watch Shared */ = {isa = PBXGroup; children = (C0DEA7C40000000000000011 /* HonbakoWatchMessage.swift */, C0DEA7C40000000000000012 /* HonbakoWatchDrag.swift */, C0DEA7C40000000000000013 /* HonbakoRemoteWords.swift */, ); name = "Watch Shared"; path = Honbako/Core/WatchTurn; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -438,7 +440,7 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		505BDFB82DAA4C1289C71036 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (FBE969B40DB140C0813FDD50, E6C239B5282E4FDF944250F3, EB5348406171439AB93315D9, B304ED6FF23B4B7DB085D404, 4AA71FF5B94D493BA0D5F6F0, 346D96C97D9A4E4D96ED5C67, 4C57A452CFA9406B9624605C, 0D5AEC6A1B984ED096023BDF, A9A48EACE03B49498F7E0BEC, A2C02699AED045ACBB135805, 0B5B76142BE24C05AB0D0742, 7B5B98BFB0124388A2083327, 17E4EA9317FD42B4B0C90998, A92C32A3207C4E28A4D4738A, 8F5F21D3868946CDABB821EB, 8F5F21D3868946CDABB821EC, EBA867A33D8A4EC7A3ACC73D, BC174C9BDFDA45D19026DFBD, 5E1F000000000000000000A2, 5E1F000000000000000000B2, 5E1F000000000000000000C2, ); runOnlyForDeploymentPostprocessing = 0; };
-		C0DEA7C40000000000000007 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (C0DEA7C40000000000000021 /* HonbakoWatchMessage.swift in Sources */, C0DEA7C40000000000000022 /* HonbakoWatchDrag.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
+		C0DEA7C40000000000000007 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (C0DEA7C40000000000000021 /* HonbakoWatchMessage.swift in Sources */, C0DEA7C40000000000000022 /* HonbakoWatchDrag.swift in Sources */, C0DEA7C40000000000000023 /* HonbakoRemoteWords.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */

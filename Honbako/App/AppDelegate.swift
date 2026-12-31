@@ -42,6 +42,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             Self.startProStore()
         }
 
+        HonbakoWatchTurns.shared.start()
+        HonbakoRemoteHost.shared.start()
+
         let interruptedRefresh = AppNotes.isLookingForChapters.value
         if interruptedRefresh { AppNotes.isLookingForChapters.value = false }
 
